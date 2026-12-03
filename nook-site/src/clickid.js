@@ -1,4 +1,6 @@
-/* Nook ad click ID v1.4 (24 Nov 2026, code review: a Meta click is flagged as paid only when the landing link carries
+/* Nook ad click ID v1.5 (4 Dec 2026: links to Lodgify also carry the Meta click ID as fbclid, marketing consent only, so the
+   pixel on Lodgify can tie payment-page visits and bookings to the ad click; Meta's own pixel there sets its cookie from it.)
+   v1.4 (24 Nov 2026, code review: a Meta click is flagged as paid only when the landing link carries
    our Meta ads' utm_medium=paid_social (Facebook and Instagram add the same fbclid to organic links); the backup click
    message on the way to Lodgify now goes for Meta and gbraid/wbraid visitors too; the gbraid/wbraid click time no longer
    resets when the landing page is reopened; stored click IDs with a time in the future are ignored, and are deleted if
@@ -182,6 +184,10 @@
       var c = window.nookConsent && window.nookConsent(); if (!c) return;
       var u = new URL(a.href, location.href);
       u.searchParams.set('nook_c', 'a' + (c.analytics ? 1 : 0) + 'm' + (c.marketing ? 1 : 0));
+      if (c.marketing && !u.searchParams.get('fbclid')) {          // v1.5
+        var k = kept(), id = fbclidOf(metaClick()) || (k && k.m ? fbclidOf(k.m.fbc) : '');
+        if (id) u.searchParams.set('fbclid', id);
+      }
       a.href = u.toString();
     } catch (e) {}
   }

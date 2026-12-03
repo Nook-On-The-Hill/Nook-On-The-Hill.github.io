@@ -1,4 +1,6 @@
-/* Nook cookie consent v4 (18 Nov 2026): Google Consent Mode v2, with a notice-and-opt-out mode for Australia
+/* Nook cookie consent v4.1 (4 Dec 2026: turning Marketing off after the Meta Pixel has loaded on the page now stops it
+   straight away (fbq consent revoke), not just from the next page; turning it back on grants it again.)
+   v4 (18 Nov 2026): Google Consent Mode v2, with a notice-and-opt-out mode for Australia
    Who sees what:
    - Visitors whose browser timezone is Australia/*: a notice. Analytics and Marketing are ON by default and
      they can switch anything off with "Choose" (or "Turn all off"). Australia has no cookie-consent law.
@@ -16,7 +18,7 @@
   var EXPIRY_DAYS  = 365;
   var GA_IDS = ['AW-11103955582', 'G-DGMBTL7S96'];
   var LINKER = { domains: ['nookonthehill.lodgify.com', 'checkout.lodgify.com'] };
-  var gaLoaded = false, metaLoaded = false;
+  var gaLoaded = false, metaLoaded = false, metaRevoked = false;
 
   function isAustralia() {
     try { return /^Australia\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) { return false; }
@@ -107,6 +109,11 @@
 
   function applyConsent(prefs) {
     updateGoogleConsent(prefs);
+    // v4.1: the pixel can't be unloaded, so tell it to stop (and to start again if Marketing comes back on)
+    try {
+      if (!prefs.marketing && metaLoaded && typeof window.fbq === 'function') { window.fbq('consent', 'revoke'); metaRevoked = true; }
+      else if (prefs.marketing && metaRevoked && typeof window.fbq === 'function') { window.fbq('consent', 'grant'); metaRevoked = false; }
+    } catch (e) {}
     loadMeta(!!prefs.marketing);
   }
 
