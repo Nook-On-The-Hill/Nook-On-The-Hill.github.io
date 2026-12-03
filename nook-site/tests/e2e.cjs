@@ -150,6 +150,13 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await s.page.click('#book'); await s.page.waitForTimeout(300);
   mb = s.beacons.map(b => JSON.parse(b));
   test('v1.4: a Meta visitor heading to Lodgify also sends the backup click message', mb.length === 2 && mb[1].note === 'book_click' && mb[1].metaPaid === true, JSON.stringify(mb));
+  const hrefFb = await s.page.evaluate(() => document.getElementById('book').href);
+  test('v1.5: link to Lodgify carries the Meta click ID (fbclid) for a marketing-consent visitor', new URL(hrefFb).searchParams.get('fbclid') === FB, hrefFb);
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/?fbclid=' + FB, storage: { nook_consent: '{"analytics":true,"marketing":false}', nook_consent_date: new Date().toISOString() } });
+  await s.page.click('#book'); await s.page.waitForTimeout(200);
+  const hrefNo = await s.page.evaluate(() => document.getElementById('book').href);
+  test('v1.5: marketing off: no fbclid on the Lodgify link', !/fbclid=/.test(hrefNo) && /nook_c=a1m0/.test(hrefNo), hrefNo);
   await s.ctx.close();
   s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/?fbclid=' + FB, cookies: ['_ga=GA1.1.387258230.1795229525'] });
   await s.page.waitForTimeout(700);
@@ -199,6 +206,9 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   let E = await evs(s.page);
   test('Events: Book the Nook link counts nook_book_click (book_page) with the button text', E.some(x => x.e === 'nook_book_click' && x.nook_stage === 'book_page' && x.nook_button === 'Book the Nook'), JSON.stringify(E));
   const ds = E.find(x => x.e === 'nook_date_search') || {};
+  const fbq = await s.page.evaluate(() => Array.from((window.fbq && window.fbq.queue) || []).map(a => Array.from(a)));
+  const ms = fbq.filter(a => a[0] === 'track' && a[1] === 'Search');
+  test('v1.2: Search to Lodgify also sends Meta one standard Search event with the stay details, no exact dates', ms.length === 1 && ms[0][2].nights === 3 && ms[0][2].arrival_day === 'Mon' && ms[0][2].valid_stay === 'yes' && ms[0][2].lead === '91+' && !/2027-03-1/.test(JSON.stringify(ms[0][2])), JSON.stringify(fbq));
   test('Events: Search to Lodgify counts a checkout book click and the dates searched (month, nights, guests, day, lead)', E.some(x => x.e === 'nook_book_click' && x.nook_stage === 'checkout' && x.nook_button === 'Search') && ds.nook_stay_month === '2027-03' && /^2027-03-\d{2}$/.test(ds.nook_arrival || '') && /^2027-03-\d{2}$/.test(ds.nook_departure || '') && ds.nook_nights === 3 && ds.nook_adults === 2 && ds.nook_arrival_day === 'Mon' && ds.nook_lead === '91+' && ds.nook_where === 'book_page' && ds.nook_result === 'searched', JSON.stringify(E));
   await s.page.click('#ig'); await s.page.click('#fb'); await s.page.click('#yt'); await s.page.click('#yt');
   await s.page.click('#submit');                                  // no email typed yet: not counted
@@ -224,6 +234,19 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   s = await visit(browser, 'Australia/Melbourne', { html: EV_HTML, storage: { nook_consent: '{"analytics":false,"marketing":false}', nook_consent_date: new Date().toISOString() } });
   await s.page.click('#tobook'); await s.page.click('#search'); await s.page.waitForTimeout(100);
   test('Events: analytics turned off, nothing sent', (await evs(s.page)).length === 0);
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { html: EV_HTML, storage: { nook_consent: '{"analytics":true,"marketing":false}', nook_consent_date: new Date().toISOString() } });
+  await s.page.click('#search'); await s.page.waitForTimeout(100);
+  test('v1.2: marketing off: no Meta Search event (Google date search still counted)', !(await s.page.evaluate(() => !!window.fbq)) && (await evs(s.page)).some(x => x.e === 'nook_date_search'));
+  await s.ctx.close();
+  // v4.1 consent: turning Marketing off after the pixel loaded revokes it on the page; back on grants it again
+  s = await visit(browser, 'Australia/Melbourne');
+  await s.page.evaluate(() => window.nookDecline()); await s.page.waitForTimeout(100);
+  let q = await s.page.evaluate(() => Array.from((window.fbq && window.fbq.queue) || []).map(a => Array.from(a).join(' ')));
+  test('v4.1: decline after the pixel loaded sends fbq consent revoke', q.includes('consent revoke'), JSON.stringify(q));
+  await s.page.evaluate(() => window.nookAcceptAll()); await s.page.waitForTimeout(100);
+  q = await s.page.evaluate(() => Array.from((window.fbq && window.fbq.queue) || []).map(a => Array.from(a).join(' ')));
+  test('v4.1: accepting again grants it, and the pixel is not set up twice', q.includes('consent grant') && q.filter(x => /^init /.test(x)).length === 1, JSON.stringify(q));
   await s.ctx.close();
   // 10. Phone width: banner fits
   const ctx = await browser.newContext({ timezoneId: 'Australia/Melbourne', viewport: { width: 375, height: 700 } }); const pg = await ctx.newPage();

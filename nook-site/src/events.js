@@ -1,4 +1,8 @@
-/* Nook website events v1.0 (25 Nov 2026)
+/* Nook website events v1.2 (4 Dec 2026: the /book Search click also sends Meta a standard "Search" event, marketing consent
+   only, with nights, arrival day, how far ahead, guests, stay month and whether it is a valid stay (2+ nights, not a
+   Saturday or Sunday check-in), never the exact dates. Trial beside the codeless Initiate checkout rule, which the ad set
+   still optimises for; v1.1 (3 Dec): exact arrival and departure on nook_date_search.)
+   v1.0 (25 Nov 2026)
    Small Google Analytics events that show what visitors do on the way to booking. Sent only when the visitor
    has allowed analytics cookies. Nothing personal: no names, emails, phone numbers or message text, only which
    button, which kind of enquiry, which section and the dates searched (month, nights, guests, how far ahead).
@@ -27,6 +31,17 @@
     params.transport_type = 'beacon';
     try { window.gtag('event', name, params); } catch (e) { return false; }
     return true;
+  }
+  // v1.2: Meta trial event. Marketing consent and the pixel only; nothing personal and no exact dates.
+  function metaSearch(s) {
+    try {
+      var c = window.nookConsent && window.nookConsent();
+      if (!(c && c.marketing) || typeof window.fbq !== 'function') return false;
+      var valid = s.nook_nights >= 2 && s.nook_arrival_day !== 'Sat' && s.nook_arrival_day !== 'Sun';
+      window.fbq('track', 'Search', { content_category: 'stay', nights: s.nook_nights, arrival_day: s.nook_arrival_day,
+        lead: s.nook_lead, adults: s.nook_adults, stay_month: s.nook_stay_month, valid_stay: valid ? 'yes' : 'no' });
+      return true;
+    } catch (e) { return false; }
   }
   function clean(v, n) { return String(v || '').replace(/\s+/g, ' ').trim().substring(0, n || 40); }
   function label(a) { return clean(a.innerText || a.getAttribute('aria-label') || a.getAttribute('title') || '', 40) || '(image)'; }
@@ -59,7 +74,7 @@
     if (/(^|\.)lodgify\.com$/.test(host)) {
       send('nook_book_click', { nook_stage: 'checkout', nook_button: label(a) });
       var s = stay(u);
-      if (s) { s.nook_where = 'book_page'; s.nook_result = 'searched'; send('nook_date_search', s); }
+      if (s) { metaSearch(s); s.nook_where = 'book_page'; s.nook_result = 'searched'; send('nook_date_search', s); }
       return;
     }
     if (/nookonthehill\.com\.au$/.test(host) && /^\/book\/?$/.test(u.pathname) && !/^\/book\/?$/.test(location.pathname)) {

@@ -2,10 +2,12 @@
 (function () {
   if (window.__nookSite) return;
   if (document.getElementById('nook-cookie-banner')) { console.warn('Nook: old cookie banner code is still pasted in Showit; remove it so only the loader line remains.'); return; }
-  window.__nookSite = 7;
+  window.__nookSite = 8;
 
 try {
-/* Nook cookie consent v4 (18 Nov 2026): Google Consent Mode v2, with a notice-and-opt-out mode for Australia
+/* Nook cookie consent v4.1 (4 Dec 2026: turning Marketing off after the Meta Pixel has loaded on the page now stops it
+   straight away (fbq consent revoke), not just from the next page; turning it back on grants it again.)
+   v4 (18 Nov 2026): Google Consent Mode v2, with a notice-and-opt-out mode for Australia
    Who sees what:
    - Visitors whose browser timezone is Australia/*: a notice. Analytics and Marketing are ON by default and
      they can switch anything off with "Choose" (or "Turn all off"). Australia has no cookie-consent law.
@@ -23,7 +25,7 @@ try {
   var EXPIRY_DAYS  = 365;
   var GA_IDS = ['AW-11103955582', 'G-DGMBTL7S96'];
   var LINKER = { domains: ['nookonthehill.lodgify.com', 'checkout.lodgify.com'] };
-  var gaLoaded = false, metaLoaded = false;
+  var gaLoaded = false, metaLoaded = false, metaRevoked = false;
 
   function isAustralia() {
     try { return /^Australia\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) { return false; }
@@ -114,6 +116,11 @@ try {
 
   function applyConsent(prefs) {
     updateGoogleConsent(prefs);
+    // v4.1: the pixel can't be unloaded, so tell it to stop (and to start again if Marketing comes back on)
+    try {
+      if (!prefs.marketing && metaLoaded && typeof window.fbq === 'function') { window.fbq('consent', 'revoke'); metaRevoked = true; }
+      else if (prefs.marketing && metaRevoked && typeof window.fbq === 'function') { window.fbq('consent', 'grant'); metaRevoked = false; }
+    } catch (e) {}
     loadMeta(!!prefs.marketing);
   }
 
@@ -251,7 +258,9 @@ try {
 } catch (e) { try { console.warn('Nook: gift script failed', e); } catch (x) {} }
 
 try {
-/* Nook ad click ID v1.4 (24 Nov 2026, code review: a Meta click is flagged as paid only when the landing link carries
+/* Nook ad click ID v1.5 (4 Dec 2026: links to Lodgify also carry the Meta click ID as fbclid, marketing consent only, so the
+   pixel on Lodgify can tie payment-page visits and bookings to the ad click; Meta's own pixel there sets its cookie from it.)
+   v1.4 (24 Nov 2026, code review: a Meta click is flagged as paid only when the landing link carries
    our Meta ads' utm_medium=paid_social (Facebook and Instagram add the same fbclid to organic links); the backup click
    message on the way to Lodgify now goes for Meta and gbraid/wbraid visitors too; the gbraid/wbraid click time no longer
    resets when the landing page is reopened; stored click IDs with a time in the future are ignored, and are deleted if
@@ -435,6 +444,10 @@ try {
       var c = window.nookConsent && window.nookConsent(); if (!c) return;
       var u = new URL(a.href, location.href);
       u.searchParams.set('nook_c', 'a' + (c.analytics ? 1 : 0) + 'm' + (c.marketing ? 1 : 0));
+      if (c.marketing && !u.searchParams.get('fbclid')) {          // v1.5
+        var k = kept(), id = fbclidOf(metaClick()) || (k && k.m ? fbclidOf(k.m.fbc) : '');
+        if (id) u.searchParams.set('fbclid', id);
+      }
       a.href = u.toString();
     } catch (e) {}
   }
@@ -445,7 +458,11 @@ try {
 } catch (e) { try { console.warn('Nook: clickid script failed', e); } catch (x) {} }
 
 try {
-/* Nook website events v1.0 (25 Nov 2026)
+/* Nook website events v1.2 (4 Dec 2026: the /book Search click also sends Meta a standard "Search" event, marketing consent
+   only, with nights, arrival day, how far ahead, guests, stay month and whether it is a valid stay (2+ nights, not a
+   Saturday or Sunday check-in), never the exact dates. Trial beside the codeless Initiate checkout rule, which the ad set
+   still optimises for; v1.1 (3 Dec): exact arrival and departure on nook_date_search.)
+   v1.0 (25 Nov 2026)
    Small Google Analytics events that show what visitors do on the way to booking. Sent only when the visitor
    has allowed analytics cookies. Nothing personal: no names, emails, phone numbers or message text, only which
    button, which kind of enquiry, which section and the dates searched (month, nights, guests, how far ahead).
@@ -474,6 +491,17 @@ try {
     params.transport_type = 'beacon';
     try { window.gtag('event', name, params); } catch (e) { return false; }
     return true;
+  }
+  // v1.2: Meta trial event. Marketing consent and the pixel only; nothing personal and no exact dates.
+  function metaSearch(s) {
+    try {
+      var c = window.nookConsent && window.nookConsent();
+      if (!(c && c.marketing) || typeof window.fbq !== 'function') return false;
+      var valid = s.nook_nights >= 2 && s.nook_arrival_day !== 'Sat' && s.nook_arrival_day !== 'Sun';
+      window.fbq('track', 'Search', { content_category: 'stay', nights: s.nook_nights, arrival_day: s.nook_arrival_day,
+        lead: s.nook_lead, adults: s.nook_adults, stay_month: s.nook_stay_month, valid_stay: valid ? 'yes' : 'no' });
+      return true;
+    } catch (e) { return false; }
   }
   function clean(v, n) { return String(v || '').replace(/\s+/g, ' ').trim().substring(0, n || 40); }
   function label(a) { return clean(a.innerText || a.getAttribute('aria-label') || a.getAttribute('title') || '', 40) || '(image)'; }
@@ -506,7 +534,7 @@ try {
     if (/(^|\.)lodgify\.com$/.test(host)) {
       send('nook_book_click', { nook_stage: 'checkout', nook_button: label(a) });
       var s = stay(u);
-      if (s) { s.nook_where = 'book_page'; s.nook_result = 'searched'; send('nook_date_search', s); }
+      if (s) { metaSearch(s); s.nook_where = 'book_page'; s.nook_result = 'searched'; send('nook_date_search', s); }
       return;
     }
     if (/nookonthehill\.com\.au$/.test(host) && /^\/book\/?$/.test(u.pathname) && !/^\/book\/?$/.test(location.pathname)) {
