@@ -2,8 +2,9 @@
 (function () {
   if (window.__nookSite) return;
   if (document.getElementById('nook-cookie-banner')) { console.warn('Nook: old cookie banner code is still pasted in Showit; remove it so only the loader line remains.'); return; }
-  window.__nookSite = 6;
+  window.__nookSite = 7;
 
+try {
 /* Nook cookie consent v4 (18 Nov 2026): Google Consent Mode v2, with a notice-and-opt-out mode for Australia
    Who sees what:
    - Visitors whose browser timezone is Australia/*: a notice. Analytics and Marketing are ON by default and
@@ -175,7 +176,9 @@
   else start();
 })();
 
+} catch (e) { try { console.warn('Nook: consent script failed', e); } catch (x) {} }
 
+try {
 /* Nook gift certificate source tracking v1.1 (28 Oct 2026)
    Notes how each visit arrived (Google ad, Meta ad, Instagram, Visit Grampians...). When someone clicks a
    gift certificate (any buy.stripe.com link) it adds that to the Stripe link as client_reference_id, so
@@ -245,7 +248,9 @@
   document.addEventListener('click', onPress, true);
 })();
 
+} catch (e) { try { console.warn('Nook: gift script failed', e); } catch (x) {} }
 
+try {
 /* Nook ad click ID v1.4 (24 Nov 2026, code review: a Meta click is flagged as paid only when the landing link carries
    our Meta ads' utm_medium=paid_social (Facebook and Instagram add the same fbclid to organic links); the backup click
    message on the way to Lodgify now goes for Meta and gbraid/wbraid visitors too; the gbraid/wbraid click time no longer
@@ -437,14 +442,17 @@
   document.addEventListener('click', onPress, true);
 })();
 
+} catch (e) { try { console.warn('Nook: clickid script failed', e); } catch (x) {} }
 
+try {
 /* Nook website events v1.0 (25 Nov 2026)
    Small Google Analytics events that show what visitors do on the way to booking. Sent only when the visitor
    has allowed analytics cookies. Nothing personal: no names, emails, phone numbers or message text, only which
    button, which kind of enquiry, which section and the dates searched (month, nights, guests, how far ahead).
    - nook_book_click   any Book button: to the book page (nook_stage book_page) or to Lodgify (checkout).
                        Google Analytics stopped counting clicks to Lodgify once the two sites were linked.
-   - nook_date_search  the Search button on the book page, with the dates chosen in Lodgify's search bar.
+   - nook_date_search  the Search button on the book page, with the dates chosen in Lodgify's search bar
+                       (exact arrival and departure too, so the vault can judge each search against bookings as they stood then).
    - nook_enquiry      contact form sent (form), Instagram or Facebook link, email or phone link.
    - nook_signup       newsletter form sent (MailerLite).
    - nook_engage       first use of the gallery slideshow, the YouTube video link, and the key sections read
@@ -478,7 +486,7 @@
     var A = new Date(a + 'T12:00:00'), D = new Date(d + 'T12:00:00'), today = new Date(); today.setHours(12, 0, 0, 0);
     var nights = Math.round((D - A) / 864e5), ahead = Math.round((A - today) / 864e5);
     if (!(nights > 0 && nights < 60)) return null;
-    return { nook_stay_month: a.substring(0, 7), nook_nights: nights, nook_adults: Number(u.searchParams.get('adults')) || 0,
+    return { nook_arrival: a, nook_departure: d, nook_stay_month: a.substring(0, 7), nook_nights: nights, nook_adults: Number(u.searchParams.get('adults')) || 0,
              nook_arrival_day: DAYS[A.getDay()],
              nook_lead: ahead < 0 ? 'past' : ahead <= 7 ? '0-7' : ahead <= 30 ? '8-30' : ahead <= 90 ? '31-90' : '91+' };
   }
@@ -548,4 +556,5 @@
   window.__nookEvents = 1;
 })();
 
+} catch (e) { try { console.warn('Nook: events script failed', e); } catch (x) {} }
 })();
