@@ -4,7 +4,8 @@
    button, which kind of enquiry, which section and the dates searched (month, nights, guests, how far ahead).
    - nook_book_click   any Book button: to the book page (nook_stage book_page) or to Lodgify (checkout).
                        Google Analytics stopped counting clicks to Lodgify once the two sites were linked.
-   - nook_date_search  the Search button on the book page, with the dates chosen in Lodgify's search bar.
+   - nook_date_search  the Search button on the book page, with the dates chosen in Lodgify's search bar
+                       (exact arrival and departure too, so the vault can judge each search against bookings as they stood then).
    - nook_enquiry      contact form sent (form), Instagram or Facebook link, email or phone link.
    - nook_signup       newsletter form sent (MailerLite).
    - nook_engage       first use of the gallery slideshow, the YouTube video link, and the key sections read
@@ -38,7 +39,7 @@
     var A = new Date(a + 'T12:00:00'), D = new Date(d + 'T12:00:00'), today = new Date(); today.setHours(12, 0, 0, 0);
     var nights = Math.round((D - A) / 864e5), ahead = Math.round((A - today) / 864e5);
     if (!(nights > 0 && nights < 60)) return null;
-    return { nook_stay_month: a.substring(0, 7), nook_nights: nights, nook_adults: Number(u.searchParams.get('adults')) || 0,
+    return { nook_arrival: a, nook_departure: d, nook_stay_month: a.substring(0, 7), nook_nights: nights, nook_adults: Number(u.searchParams.get('adults')) || 0,
              nook_arrival_day: DAYS[A.getDay()],
              nook_lead: ahead < 0 ? 'past' : ahead <= 7 ? '0-7' : ahead <= 30 ? '8-30' : ahead <= 90 ? '31-90' : '91+' };
   }

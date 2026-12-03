@@ -199,7 +199,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   let E = await evs(s.page);
   test('Events: Book the Nook link counts nook_book_click (book_page) with the button text', E.some(x => x.e === 'nook_book_click' && x.nook_stage === 'book_page' && x.nook_button === 'Book the Nook'), JSON.stringify(E));
   const ds = E.find(x => x.e === 'nook_date_search') || {};
-  test('Events: Search to Lodgify counts a checkout book click and the dates searched (month, nights, guests, day, lead)', E.some(x => x.e === 'nook_book_click' && x.nook_stage === 'checkout' && x.nook_button === 'Search') && ds.nook_stay_month === '2027-03' && ds.nook_nights === 3 && ds.nook_adults === 2 && ds.nook_arrival_day === 'Mon' && ds.nook_lead === '91+' && ds.nook_where === 'book_page' && ds.nook_result === 'searched', JSON.stringify(E));
+  test('Events: Search to Lodgify counts a checkout book click and the dates searched (month, nights, guests, day, lead)', E.some(x => x.e === 'nook_book_click' && x.nook_stage === 'checkout' && x.nook_button === 'Search') && ds.nook_stay_month === '2027-03' && /^2027-03-\d{2}$/.test(ds.nook_arrival || '') && /^2027-03-\d{2}$/.test(ds.nook_departure || '') && ds.nook_nights === 3 && ds.nook_adults === 2 && ds.nook_arrival_day === 'Mon' && ds.nook_lead === '91+' && ds.nook_where === 'book_page' && ds.nook_result === 'searched', JSON.stringify(E));
   await s.page.click('#ig'); await s.page.click('#fb'); await s.page.click('#yt'); await s.page.click('#yt');
   await s.page.click('#submit');                                  // no email typed yet: not counted
   await s.page.fill('#em', 'guest@example.com'); await s.page.fill('#msg', 'Hello there'); await s.page.click('#submit');

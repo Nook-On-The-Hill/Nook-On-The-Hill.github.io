@@ -5,13 +5,15 @@ const js = s => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n\s*/
 const consent = r('consent.js')
   .replace("'__NOOK_CSS__'", () => "'" + js(r('banner.css')) + "'")
   .replace("'__NOOK_HTML__'", () => "'" + js(r('banner.html')) + "'");
+// Each module runs in its own try/catch, so an error in one (say the gift page) can't stop the others loading.
+const guard = (name, code) => 'try {\n' + code + "\n} catch (e) { try { console.warn('Nook: " + name + " script failed', e); } catch (x) {} }";
 const out = [
   '/* Nook On The Hill website scripts. Built from src/ by build.cjs: edit the files in src/, not this one. */',
   '(function () {',
   '  if (window.__nookSite) return;',
   "  if (document.getElementById('nook-cookie-banner')) { console.warn('Nook: old cookie banner code is still pasted in Showit; remove it so only the loader line remains.'); return; }",
-  '  window.__nookSite = 6;', '',
-  consent, '', r('gift.js'), '', r('clickid.js'), '', r('events.js'),
+  '  window.__nookSite = 7;', '',
+  guard('consent', consent), '', guard('gift', r('gift.js')), '', guard('clickid', r('clickid.js')), '', guard('events', r('events.js')),
   '})();', ''
 ].join('\n');
 const file = path.join(__dirname, 'dist', 'nook-site.js');
