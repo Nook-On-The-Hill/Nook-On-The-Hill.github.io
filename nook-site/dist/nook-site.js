@@ -2,7 +2,7 @@
 (function () {
   if (window.__nookSite) return;
   if (document.getElementById('nook-cookie-banner')) { console.warn('Nook: old cookie banner code is still pasted in Showit; remove it so only the loader line remains.'); return; }
-  window.__nookSite = 8;
+  window.__nookSite = 9;
 
 try {
 /* Nook cookie consent v4.1 (4 Dec 2026: turning Marketing off after the Meta Pixel has loaded on the page now stops it
@@ -458,7 +458,9 @@ try {
 } catch (e) { try { console.warn('Nook: clickid script failed', e); } catch (x) {} }
 
 try {
-/* Nook website events v1.2 (4 Dec 2026: the /book Search click also sends Meta a standard "Search" event, marketing consent
+/* Nook website events v1.3 (5 Dec 2026: newsletter sign-ups also counted from the Flodesk footer form, which replaces MailerLite.
+   Flodesk's boxes have random names and no email type, so the sign-up counts when any box in the form holds an email address.)
+   v1.2 (4 Dec 2026: the /book Search click also sends Meta a standard "Search" event, marketing consent
    only, with nights, arrival day, how far ahead, guests, stay month and whether it is a valid stay (2+ nights, not a
    Saturday or Sunday check-in), never the exact dates. Trial beside the codeless Initiate checkout rule, which the ad set
    still optimises for; v1.1 (3 Dec): exact arrival and departure on nook_date_search.)
@@ -471,7 +473,7 @@ try {
    - nook_date_search  the Search button on the book page, with the dates chosen in Lodgify's search bar
                        (exact arrival and departure too, so the vault can judge each search against bookings as they stood then).
    - nook_enquiry      contact form sent (form), Instagram or Facebook link, email or phone link.
-   - nook_signup       newsletter form sent (MailerLite).
+   - nook_signup       newsletter form sent (Flodesk footer form; MailerLite still recognised until it is removed).
    - nook_engage       first use of the gallery slideshow, the YouTube video link, and the key sections read
                        (seen for 2 seconds): what's included, reviews, awards, press, the end of the page. */
 (function () {
@@ -550,16 +552,20 @@ try {
     var boxes = document.querySelectorAll('textarea, input[type="text"], input[type="email"]');
     for (var i = 0; i < boxes.length; i++) {
       var b = boxes[i];
-      if (b.closest && b.closest('.ml-block-form, #nook-cookie-modal')) continue;
+      if (b.closest && b.closest('.ml-block-form, [id^="fd-form-"], #nook-cookie-modal')) continue;
       if (/e-?mail/i.test(b.placeholder || b.name || '') && /\S+@\S+\.\S+/.test(b.value || '')) return true;
     }
     return false;
   }
   function onSubmit(ev) {
     var f = ev.target;
-    if (!f || !f.matches || !f.matches('form.ml-block-form, form[action*="mailerlite"]')) return;
-    var e = f.querySelector('input[type="email"], input[name*="email"]');
-    if (e && /\S+@\S+\.\S+/.test(e.value || '')) send('nook_signup', {}, 'signup');
+    if (!f || !f.matches) return;
+    var flodesk = !!(f.closest && f.closest('[id^="fd-form-"]'));
+    if (!flodesk && !f.matches('form.ml-block-form, form[action*="mailerlite"]')) return;
+    var boxes = f.querySelectorAll('input[type="email"], input[name*="email"], input[type="text"]');
+    for (var i = 0; i < boxes.length; i++) {
+      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((boxes[i].value || '').trim())) { send('nook_signup', { nook_form: flodesk ? 'flodesk' : 'mailerlite' }, 'signup'); return; }
+    }
   }
 
   // Sections read: half the section, or half the screen for tall sections, in view for 2 seconds, once per page.

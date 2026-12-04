@@ -198,6 +198,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
 <a id="yt" href="https://www.youtube.com/watch?v=x" onclick="return false">video</a>
 <textarea placeholder="email" id="em"></textarea><textarea placeholder="your message" id="msg"></textarea><a id="submit" href="#" onclick="return false">SUBMIT</a>
 <form class="ml-block-form" action="https://assets.mailerlite.com/jsonp/1/forms/2/subscribe" onsubmit="return false"><input type="email" name="fields[email]" id="mlemail"></form>
+<div id="fd-form-abc123"><div class="ff-abc123"><form class="ff-abc123__form" novalidate onsubmit="return false"><input type="text" name="H0bAMW4" id="fdemail"><input type="text" name="Mmpsd" id="fdname"><button type="submit" id="fdsub">Subscribe</button></form></div></div>
 <div class="se-img cycle-slide" id="gal" style="width:50px;height:50px">pic</div>
 <div style="height:1500px">spacer</div><div id="what-s-included" style="height:3000px">included</div><div id="footer-10" style="height:200px">end</div>`;
   const evs = async p => (await p.evaluate(() => Array.from(window.dataLayer || []).filter(a => a[0] === 'event' && /^nook_(book_click|date_search|enquiry|signup|engage)$/.test(a[1])).map(a => Object.assign({ e: a[1] }, a[2] || {}))));
@@ -213,6 +214,8 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await s.page.click('#ig'); await s.page.click('#fb'); await s.page.click('#yt'); await s.page.click('#yt');
   await s.page.click('#submit');                                  // no email typed yet: not counted
   await s.page.fill('#em', 'guest@example.com'); await s.page.fill('#msg', 'Hello there'); await s.page.click('#submit');
+  await s.page.click('#fdsub');                                   // Flodesk form, nothing typed: not counted
+  await s.page.fill('#fdname', 'Sam'); await s.page.fill('#fdemail', 'fd@example.com'); await s.page.click('#fdsub');
   await s.page.fill('#mlemail', 'sub@example.com'); await s.page.evaluate(() => document.querySelector('.ml-block-form').requestSubmit());
   await s.page.click('#gal'); await s.page.click('#gal'); await s.page.waitForTimeout(100);
   E = await evs(s.page);
@@ -221,6 +224,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   test('Events: YouTube link counted once per page', cnt('nook_engage', 'nook_what', 'video') === 1, JSON.stringify(E));
   test('Events: contact form counted only once an email is filled in', cnt('nook_enquiry', 'nook_method', 'form') === 1, JSON.stringify(E));
   test('Events: newsletter sign-up counted', cnt('nook_signup') === 1, JSON.stringify(E));
+  test('v1.3: Flodesk footer form sign-up counted (only once an email is typed), marked flodesk', cnt('nook_signup', 'nook_form', 'flodesk') === 1, JSON.stringify(E));
   test('Events: gallery use counted once per page', cnt('nook_engage', 'nook_what', 'gallery') === 1, JSON.stringify(E));
   test('Events: nothing personal is sent (no email address or message text)', !/example\.com|Hello there/.test(JSON.stringify(await s.page.evaluate(() => Array.from(window.dataLayer).map(a => Array.from(a))))));
   await s.page.evaluate(() => document.getElementById('what-s-included').scrollIntoView()); await s.page.waitForTimeout(2400);
