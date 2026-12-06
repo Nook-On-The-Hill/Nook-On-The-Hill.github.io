@@ -12,3 +12,8 @@ GitHub Pages tells browsers to keep it for 10 minutes, so a push to main reaches
 - `src/banner.css`, `src/banner.html`: the banner's look and wording.
 - Edit `src/`, run `node build.cjs`, run `npm test`. On push to main, a GitHub Action tests the code and refreshes jsDelivr's cache (live within minutes).
 - Roll back by reverting the commit. Public on purpose (jsDelivr needs that); nothing secret belongs here.
+
+## Also in this repo
+
+- `llms.txt` (repo root): the Nook's summary for AI tools, published at https://nook-on-the-hill.github.io/llms.txt. Cloudflare serves it at https://nookonthehill.com.au/llms.txt (Tom Parkes set up the Cloudflare side). Edit it here and push to main; it updates within about an hour. Keep it factual: awards with category and year, review count with month, prices only as they appear on the website.
+
