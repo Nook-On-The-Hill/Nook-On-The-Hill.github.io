@@ -12,8 +12,8 @@ const out = [
   '(function () {',
   '  if (window.__nookSite) return;',
   "  if (document.getElementById('nook-cookie-banner')) { console.warn('Nook: old cookie banner code is still pasted in Showit; remove it so only the loader line remains.'); return; }",
-  '  window.__nookSite = 9;', '',
-  guard('consent', consent), '', guard('gift', r('gift.js')), '', guard('clickid', r('clickid.js')), '', guard('events', r('events.js')),
+  '  window.__nookSite = 10;', '',
+  guard('consent', consent), '', guard('gift', r('gift.js')), '', guard('clickid', r('clickid.js')), '', guard('events', r('events.js')), '', guard('blocks', r('blocks.js')),
   '})();', ''
 ].join('\n');
 const file = path.join(__dirname, 'dist', 'nook-site.js');
