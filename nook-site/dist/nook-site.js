@@ -690,6 +690,8 @@ try {
     card = el('div', 'position:relative;z-index:5;box-sizing:border-box;max-width:600px;margin:12px auto 0;padding:16px;' +
       'background:#fbf7f1;border:1px solid #d9c3a0;border-radius:8px;text-align:left;font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#2b2116;');
     card.id = 'nook-block-prompt';
+    var w = bar.querySelector('section') || bar;                // as wide as Lodgify's bar
+    if (w.getBoundingClientRect().width > 200) card.style.maxWidth = Math.round(w.getBoundingClientRect().width) + 'px';
     card.appendChild(el('div', 'font-family:"Roboto Slab",Georgia,serif;font-size:16px;line-height:1.35;margin:0 0 6px;', 'Midweek stays run Monday to Thursday'));
     card.appendChild(el('div', 'font-size:14px;line-height:1.5;margin:0 0 12px;color:#4a4036;',
       PACKAGE + ' is 3 nights for ' + PRICE + (SAME_PRICE ? ', the same as the 2 nights you picked' : '') + '. Stay ' + s.extra + ' night too?'));
