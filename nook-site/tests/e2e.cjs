@@ -255,7 +255,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await s.ctx.close();
   // 9c. Nearest-block prompt v1.0 (8 Dec 2026): preview only until LIVE is set
   const LBASE = 'https://checkout.lodgify.com/en/nookonthehill/449094/reservation?currency=AUD';
-  const BLK_HTML = `<div class="si-embed"><div id="lodgify-search-bar"><section id="portable-search-bar"><a class="primary" id="lsearch" href="${LBASE}" onclick="return false">Search</a></section></div></div><div id="pop"></div>`;
+  const BLK_HTML = `<div class="se" id="se8" style="position:absolute;transform:scale(1)"><div class="si-embed"><div id="lodgify-search-bar"><section id="portable-search-bar"><a class="primary" id="lsearch" href="${LBASE}" onclick="return false">Search</a></section></div></div></div><div id="pop"></div>`;
   const pick = async (p, a, d) => { await p.evaluate(([b, a, d]) => document.getElementById('lsearch').setAttribute('href', b + '&arrival=' + a + '&departure=' + d + '&adults=2'), [LBASE, a, d]); await p.waitForTimeout(200); };
   const prompt = p => p.evaluate(() => { const c = document.getElementById('nook-block-prompt'); const g = document.getElementById('nook-block-go'); return c ? { text: c.innerText, href: g && g.href, go: g && g.innerText } : null; });
   const cells = (p, list) => p.evaluate(list => { document.getElementById('pop').innerHTML = list.map(([l, c], i) => '<div data-testid="calendar-calendar-cell-' + i + '" aria-label="' + l + '" class="' + c + ' css-x"></div>').join(''); }, list);
@@ -285,8 +285,10 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await cells(s.page, [['Monday, 22 February 2027', 'disabled unavailable'], ['Tuesday, 23 February 2027', 'selected selection-start']]); await s.page.waitForTimeout(200);
   await pick(s.page, '2027-02-23', '2027-02-25'); const sel = await prompt(s.page);
   test('Blocks: no card when the calendar showed the extra night booked; days greyed after a check-in is picked are ignored', !bk && !!sel, JSON.stringify([bk, sel]));
-  await pick(s.page, '2027-03-02', '2027-03-04'); await s.page.click('#nook-block-keep'); await s.page.waitForTimeout(150);
+  await pick(s.page, '2027-03-02', '2027-03-04'); const zOn = await s.page.evaluate(() => document.getElementById('se8').style.zIndex);
+  await s.page.click('#nook-block-keep'); await s.page.waitForTimeout(150);
   const gone1 = !(await prompt(s.page));
+  test('Blocks: the search bar element is lifted above the text below while the card shows, then put back', zOn === '30' && (await s.page.evaluate(() => document.getElementById('se8').style.zIndex)) === '', zOn);
   await pick(s.page, '2027-03-08', '2027-03-10'); const back = await prompt(s.page);
   await pick(s.page, '2027-03-02', '2027-03-04'); const stillKept = !(await prompt(s.page));
   test('Blocks: Keep my dates hides it for those dates; other dates still get it', gone1 && !!back && stillKept);
