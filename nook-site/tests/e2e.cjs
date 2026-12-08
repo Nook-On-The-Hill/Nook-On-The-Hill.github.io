@@ -280,6 +280,10 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await pick(s.page, '2027-03-30', '2027-04-01'); const ea = await prompt(s.page);
   await pick(s.page, '2027-04-05', '2027-04-07'); const ea2 = await prompt(s.page);
   test('Blocks: no card over Christmas or Easter 2027 (Easter Monday 29 Mar), shown the week after', !xm && !ea && !!ea2);
+  const hol = [];
+  for (const [a, d] of [['2027-01-26', '2027-01-28'], ['2027-03-09', '2027-03-11'], ['2027-06-15', '2027-06-17'], ['2027-11-01', '2027-11-03'], ['2027-04-26', '2027-04-28'], ['2028-04-24', '2028-04-26']]) { await pick(s.page, a, d); if (await prompt(s.page)) hol.push(a); }
+  await pick(s.page, '2027-03-16', '2027-03-18'); const afterLab = await prompt(s.page);
+  test('Blocks v1.1: no card over public holidays (Australia Day Tue 26 Jan, Labour Day Mon 8 Mar, King\'s Birthday Mon 14 Jun, Cup eve Mon 1 Nov 2027, Anzac Tue 25 Apr 2028; Mon 26 Apr 2027 after a Sunday Anzac is not), shown the week after', hol.length === 1 && hol[0] === '2027-04-26' && !!afterLab, JSON.stringify(hol));
   await cells(s.page, [['Monday, 15 February 2027', 'unavailable'], ['Tuesday, 16 February 2027', ''], ['Wednesday, 17 February 2027', '']]); await s.page.waitForTimeout(200);
   await pick(s.page, '2027-02-16', '2027-02-18'); const bk = await prompt(s.page);
   await cells(s.page, [['Monday, 22 February 2027', 'disabled unavailable'], ['Tuesday, 23 February 2027', 'selected selection-start']]); await s.page.waitForTimeout(200);
@@ -289,7 +293,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await s.page.click('#nook-block-keep'); await s.page.waitForTimeout(150);
   const gone1 = !(await prompt(s.page));
   test('Blocks: the search bar element is lifted above the text below while the card shows, then put back', zOn === '30' && (await s.page.evaluate(() => document.getElementById('se8').style.zIndex)) === '', zOn);
-  await pick(s.page, '2027-03-08', '2027-03-10'); const back = await prompt(s.page);
+  await pick(s.page, '2027-03-15', '2027-03-17'); const back = await prompt(s.page);
   await pick(s.page, '2027-03-02', '2027-03-04'); const stillKept = !(await prompt(s.page));
   test('Blocks: Keep my dates hides it for those dates; other dates still get it', gone1 && !!back && stillKept);
   await s.page.goto('http://nook.test/book'); await s.page.waitForTimeout(300); await pick(s.page, '2027-02-08', '2027-02-10');
@@ -325,6 +329,8 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   test('Blocks: card fits a phone screen', !!(await prompt(s.page)) && await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await s.page.locator('#nook-block-prompt').screenshot({ path: process.env.NOOK_BLOCK_SHOT || '/tmp/nook-block-phone.png' });
   await s.ctx.close();
+  const pv = fs.readFileSync(path.join(__dirname, '..', 'preview', 'book.html'), 'utf8');
+  test('Blocks: test copy of the book page has the real Lodgify bar, the prompt from src, and is kept out of search engines', /id="lodgify-search-bar"/.test(pv) && /data-website-id="414082"/.test(pv) && /src="\.\.\/src\/blocks\.js/.test(pv) && /noindex/.test(pv) && /nook_preview_blocks/.test(pv));
   // 10. Phone width: banner fits
   const ctx = await browser.newContext({ timezoneId: 'Australia/Melbourne', viewport: { width: 375, height: 700 } }); const pg = await ctx.newPage();
   await pg.route('**/*', r => { const u = r.request().url(); r.fulfill(u.startsWith('http://nook.test/') ? { contentType: 'text/html', body: PAGE() } : /jsdelivr/.test(u) ? { contentType: 'application/javascript', body: bundle } : { contentType: 'application/javascript', body: '' }); });
