@@ -1,4 +1,4 @@
-/* Nook nearest-block prompt v1.0 (8 Dec 2026)
+/* Nook nearest-block prompt v1.1 (8 Dec 2026; v1.1 skips public holidays)
    On the book page, when a guest picks Mon to Wed or Tue to Thu in Lodgify's search bar, a card under the bar says
    the Midweek Reset runs Monday to Thursday, with one button that opens the Lodgify checkout for the whole block.
    "Keep my dates" hides it and the guest carries on as before. Two midweek nights cost the same as the Midweek Reset
@@ -6,7 +6,9 @@
    PREVIEW FIRST: the card shows only in a browser that has opened any page with ?nook_preview=blocks (remembered
    on that device until ?nook_preview=off). Set LIVE to true to show it to every visitor.
    Not shown over Christmas (18 Dec to 3 Jan) or Easter (Thursday before Good Friday to the Tuesday after), when the
-   4-night minimum applies; not when the extra night is in the past; not when the calendar showed it as booked.
+   4-night minimum applies, or when a block night is a Victorian public holiday or the night before one (3-night
+   minimum and every night $750, Benj 8 Dec 2026: Australia Day, Labour Day, Anzac Day, King's Birthday, Grand Final
+   Friday, Melbourne Cup); not when the extra night is in the past; not when the calendar showed it as booked.
    When LIVE, visitors who allow analytics send nook_block_prompt with nook_result shown, switched or kept, plus the
    stay month, nights and arrival day. Nothing personal and no exact dates. Preview sends no prompt events. */
 (function () {
@@ -39,11 +41,20 @@
         l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
     return new Date(Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1, 12));
   }
+  function nth(y, m, wd, n) { var d = new Date(Date.UTC(y, m, 1, 12)); return add(d, (wd - d.getUTCDay() + 7) % 7 + 7 * (n - 1)); }
+  function holidays(y) {
+    var aus = new Date(Date.UTC(y, 0, 26, 12)), w = aus.getUTCDay();
+    if (w === 6) aus = add(aus, 2); else if (w === 0) aus = add(aus, 1);   // Monday after when on a weekend
+    var sep30 = new Date(Date.UTC(y, 8, 30, 12)), lastSat = add(sep30, -((sep30.getUTCDay() + 1) % 7));
+    return [aus, nth(y, 2, 1, 2), new Date(Date.UTC(y, 3, 25, 12)), nth(y, 5, 1, 2), add(lastSat, -1), nth(y, 10, 2, 1)].map(ymd);
+  }
   function special(night) {
     var m = night.getUTCMonth(), dd = night.getUTCDate();
     if ((m === 11 && dd >= 18) || (m === 0 && dd <= 3)) return true;
     var e = easter(night.getUTCFullYear());
-    return night >= add(e, -3) && night <= add(e, 1);
+    if (night >= add(e, -3) && night <= add(e, 1)) return true;
+    var h = holidays(night.getUTCFullYear());                    // the holiday and the night before it
+    return h.indexOf(ymd(night)) >= 0 || h.indexOf(ymd(add(night, 1))) >= 0;
   }
 
   // Nights the calendar showed as booked. Read only while nothing is selected: once a check-in is picked, Lodgify

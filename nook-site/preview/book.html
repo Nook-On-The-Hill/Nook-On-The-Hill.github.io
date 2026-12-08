@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Test page: midweek prompt (not the real website)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:300,400&amp;display=swap">
+<style>
+body { margin: 0; background: #3b362f; color: #f3e4d0; font-family: "Roboto Slab", Georgia, serif; min-height: 100vh; }
+.test { background: #c9a46a; color: #2b2116; font: 14px/1.4 Arial, sans-serif; padding: 10px 14px; text-align: center; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 60px; }
+.top { display: flex; justify-content: center; margin-bottom: 24px; }
+.top span { border: 1px solid #f3e4d0; padding: 8px 16px; letter-spacing: 1px; }
+.pk { text-align: center; font-size: 15px; letter-spacing: .75px; line-height: 1.7; margin-top: 28px; }
+.pk hr { width: 70%; border: 0; border-top: 1px solid #f3e4d0; margin: 14px auto; }
+.tips { font: 14px/1.6 Arial, sans-serif; color: #e8dccb; margin-top: 32px; border-top: 1px solid #6b5d4d; padding-top: 16px; }
+.tips ul { padding-left: 20px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<!-- Test copy of the book page for the nearest-block prompt (src/blocks.js). Not linked from the website. -->
+<div class="test">Test page, not the real website. The calendar and checkout are the real ones, so stop before paying.</div>
+<div class="wrap">
+<div class="top"><span>Book the Nook</span></div>
+<div class="si-embed">
+<div id="lodgify-search-bar" data-website-id="414082" data-language-code="en" data-checkout-page-url="https://checkout.lodgify.com/nookonthehill/en/#/449094" data-dates-check-in-label="Check-in" data-dates-check-out-label="Check-out" data-guests-counter-label="Guests" data-guests-input-singular-label="{{NumberOfGuests}} guest" data-guests-input-plural-label="{{NumberOfGuests}} guests" data-location-input-label="Location" data-search-button-label="Search" data-dates-input-min-stay-tooltip-text="{&quot;one&quot;:&quot;Minimum {minStay} night&quot;,&quot;other&quot;:&quot;Minimum {minStay} nights&quot;}" data-guests-breakdown-label="Guests" data-adults-label="{&quot;one&quot;:&quot;adult&quot;,&quot;other&quot;:&quot;adults&quot;}" data-adults-description="Ages {minAge} or above" data-children-label="{&quot;one&quot;:&quot;child&quot;,&quot;other&quot;:&quot;children&quot;}" data-children-description="Ages {minAge}-{maxAge}" data-children-not-allowed-label="Not suitable for children" data-infants-label="{&quot;one&quot;:&quot;infant&quot;,&quot;other&quot;:&quot;infants&quot;}" data-infants-description="Under {maxAge}" data-infants-not-allowed-label="Not suitable for infants" data-pets-label="{&quot;one&quot;:&quot;pet&quot;,&quot;other&quot;:&quot;pets&quot;}" data-pets-not-allowed-label="Not allowed" data-done-label="Done" data-new-tab="false" data-version="stable" data-has-guests-breakdown=""></div>
+</div>
+<div class="pk">The Weekend Sanctuary<br>2 nights $1500<br>Friday to Sunday<hr>The Midweek Reset<br>3 nights $1300<br>Monday to Thursday</div>
+<div class="tips">What to try:
+<ul>
+<li>Mon to Wed, or Tue to Thu: the card appears under Search.</li>
+<li>A block (Mon to Thu, Fri to Sun), Fri to Mon, Thu to Sun, or dates over Christmas, Easter or a public holiday: no card.</li>
+<li>"Keep my dates" hides it. "Book" opens the real checkout with the block dates.</li>
+</ul>
+</div>
+</div>
+<script>try { localStorage.setItem('nook_preview_blocks', '1'); } catch (e) {}</script>
+<script src="https://app.lodgify.com/portable-search-bar/stable/renderPortableSearchBar.js" defer></script>
+<script src="../src/blocks.js?v=1.1" defer></script>
+</body>
+</html>
