@@ -4,14 +4,15 @@ const bundle = fs.readFileSync(path.join(__dirname, '..', 'dist', 'nook-site.js'
 const PAGE = extra => `<!doctype html><html><body>${extra || ''}<a id="gift" href="https://buy.stripe.com/abc" onclick="return false">Gift</a><a id="cs" href="/privacy-policy#cookie-settings">Cookie settings</a><a id="book" href="https://nookonthehill.lodgify.com/x" onclick="return false">Book</a><script src="https://cdn.jsdelivr.net/gh/x/nook-site.js"></script></body></html>`;
 const results = []; const test = (n, ok, info) => { results.push(ok); console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + (info || ''))); };
 
-async function visit(browser, tz, { url = 'http://nook.test/', storage, html, after, cookies } = {}) {
-  const ctx = await browser.newContext({ timezoneId: tz }); const page = await ctx.newPage(); const hits = [], beacons = [];
+async function visit(browser, tz, { url = 'http://nook.test/', storage, html, after, cookies, js, clock, viewport } = {}) {
+  const ctx = await browser.newContext(Object.assign({ timezoneId: tz }, viewport ? { viewport } : {})); const page = await ctx.newPage(); const hits = [], beacons = [];
+  if (clock) await page.clock.setFixedTime(new Date(clock));
   if (cookies) await page.addInitScript(c => { c.forEach(x => { document.cookie = x + '; path=/'; }); }, cookies);
   await page.route('**/*', r => {
     const u = r.request().url(); hits.push(u);
     if (/script\.google\.com/.test(u)) { beacons.push(r.request().postData() || ''); return r.fulfill({ contentType: 'text/plain', body: 'ok' }); }
     if (u.startsWith('http://nook.test/')) return r.fulfill({ contentType: 'text/html', body: PAGE(html) });
-    if (/jsdelivr/.test(u)) return r.fulfill({ contentType: 'application/javascript', body: bundle });
+    if (/jsdelivr/.test(u)) return r.fulfill({ contentType: 'application/javascript', body: js || bundle });
     return r.fulfill({ contentType: 'application/javascript', body: '' });
   });
   if (storage) await page.addInitScript(s => { for (const k in s) localStorage.setItem(k, s[k]); }, storage);
@@ -251,6 +252,78 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await s.page.evaluate(() => window.nookAcceptAll()); await s.page.waitForTimeout(100);
   q = await s.page.evaluate(() => Array.from((window.fbq && window.fbq.queue) || []).map(a => Array.from(a).join(' ')));
   test('v4.1: accepting again grants it, and the pixel is not set up twice', q.includes('consent grant') && q.filter(x => /^init /.test(x)).length === 1, JSON.stringify(q));
+  await s.ctx.close();
+  // 9c. Nearest-block prompt v1.0 (8 Dec 2026): preview only until LIVE is set
+  const LBASE = 'https://checkout.lodgify.com/en/nookonthehill/449094/reservation?currency=AUD';
+  const BLK_HTML = `<div class="se" id="se8" style="position:absolute;transform:scale(1)"><div class="si-embed"><div id="lodgify-search-bar"><section id="portable-search-bar"><a class="primary" id="lsearch" href="${LBASE}" onclick="return false">Search</a></section></div></div></div><div id="pop"></div>`;
+  const pick = async (p, a, d) => { await p.evaluate(([b, a, d]) => document.getElementById('lsearch').setAttribute('href', b + '&arrival=' + a + '&departure=' + d + '&adults=2'), [LBASE, a, d]); await p.waitForTimeout(200); };
+  const prompt = p => p.evaluate(() => { const c = document.getElementById('nook-block-prompt'); const g = document.getElementById('nook-block-go'); return c ? { text: c.innerText, href: g && g.href, go: g && g.innerText } : null; });
+  const cells = (p, list) => p.evaluate(list => { document.getElementById('pop').innerHTML = list.map(([l, c], i) => '<div data-testid="calendar-calendar-cell-' + i + '" aria-label="' + l + '" class="' + c + ' css-x"></div>').join(''); }, list);
+  const bpe = p => p.evaluate(() => Array.from(window.dataLayer || []).filter(a => a[0] === 'event' && a[1] === 'nook_block_prompt').map(a => a[2]));
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: BLK_HTML });
+  await pick(s.page, '2027-02-08', '2027-02-10');
+  test('Blocks: without the preview link, no card (live is off)', !(await prompt(s.page)) && !(await s.page.evaluate(() => window.__nookBlocks)));
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=blocks', html: BLK_HTML });
+  await pick(s.page, '2027-02-08', '2027-02-10');
+  let P = await prompt(s.page);
+  test('Blocks: preview, Mon to Wed shows the card offering Wednesday night, same price, Mon 8 to Thu 11', !!P && /Midweek stays run Monday to Thursday/.test(P.text) && /3 nights for \$1,300, the same as the 2 nights you picked\. Stay Wednesday night too\?/.test(P.text) && P.go === 'Book Mon 8 Feb to Thu 11 Feb', JSON.stringify(P));
+  const gu = P && new URL(P.href);
+  test('Blocks: the button opens the Lodgify checkout for the block, keeping guests and currency', !!gu && gu.hostname === 'checkout.lodgify.com' && gu.searchParams.get('arrival') === '2027-02-08' && gu.searchParams.get('departure') === '2027-02-11' && gu.searchParams.get('adults') === '2' && gu.searchParams.get('currency') === 'AUD', P && P.href);
+  test('Blocks: preview remembered on this device, and preview sends no prompt events', (await s.page.evaluate(() => localStorage.getItem('nook_preview_blocks'))) === '1' && (await bpe(s.page)).length === 0);
+  await pick(s.page, '2027-02-09', '2027-02-11'); P = await prompt(s.page);
+  test('Blocks: Tue to Thu offers Monday night, Mon 8 to Thu 11', !!P && /Stay Monday night too\?/.test(P.text) && /arrival=2027-02-08&departure=2027-02-11/.test(P.href), JSON.stringify(P));
+  let none = true;
+  for (const [a, d] of [['2027-02-08', '2027-02-11'], ['2027-02-12', '2027-02-14'], ['2027-02-11', '2027-02-14'], ['2027-02-12', '2027-02-15'], ['2027-02-10', '2027-02-12'], ['2027-02-08', '2027-02-09']]) { await pick(s.page, a, d); if (await prompt(s.page)) none = a + ' ' + d; }
+  test('Blocks: no card for blocks, extra-night stays, Wed to Fri or one night', none === true, String(none));
+  await pick(s.page, '2026-12-21', '2026-12-23'); const xm = await prompt(s.page);
+  await pick(s.page, '2027-03-30', '2027-04-01'); const ea = await prompt(s.page);
+  await pick(s.page, '2027-04-05', '2027-04-07'); const ea2 = await prompt(s.page);
+  test('Blocks: no card over Christmas or Easter 2027 (Easter Monday 29 Mar), shown the week after', !xm && !ea && !!ea2);
+  await cells(s.page, [['Monday, 15 February 2027', 'unavailable'], ['Tuesday, 16 February 2027', ''], ['Wednesday, 17 February 2027', '']]); await s.page.waitForTimeout(200);
+  await pick(s.page, '2027-02-16', '2027-02-18'); const bk = await prompt(s.page);
+  await cells(s.page, [['Monday, 22 February 2027', 'disabled unavailable'], ['Tuesday, 23 February 2027', 'selected selection-start']]); await s.page.waitForTimeout(200);
+  await pick(s.page, '2027-02-23', '2027-02-25'); const sel = await prompt(s.page);
+  test('Blocks: no card when the calendar showed the extra night booked; days greyed after a check-in is picked are ignored', !bk && !!sel, JSON.stringify([bk, sel]));
+  await pick(s.page, '2027-03-02', '2027-03-04'); const zOn = await s.page.evaluate(() => document.getElementById('se8').style.zIndex);
+  await s.page.click('#nook-block-keep'); await s.page.waitForTimeout(150);
+  const gone1 = !(await prompt(s.page));
+  test('Blocks: the search bar element is lifted above the text below while the card shows, then put back', zOn === '30' && (await s.page.evaluate(() => document.getElementById('se8').style.zIndex)) === '', zOn);
+  await pick(s.page, '2027-03-08', '2027-03-10'); const back = await prompt(s.page);
+  await pick(s.page, '2027-03-02', '2027-03-04'); const stillKept = !(await prompt(s.page));
+  test('Blocks: Keep my dates hides it for those dates; other dates still get it', gone1 && !!back && stillKept);
+  await s.page.goto('http://nook.test/book'); await s.page.waitForTimeout(300); await pick(s.page, '2027-02-08', '2027-02-10');
+  const kept2 = !!(await prompt(s.page));
+  await s.page.goto('http://nook.test/book?nook_preview=off'); await s.page.waitForTimeout(300); await pick(s.page, '2027-02-08', '2027-02-10');
+  test('Blocks: preview stays on across pages until ?nook_preview=off', kept2 && !(await prompt(s.page)) && (await s.page.evaluate(() => localStorage.getItem('nook_preview_blocks'))) === null);
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=blocks', html: BLK_HTML, clock: '2027-02-09T10:00:00+11:00' });
+  await pick(s.page, '2027-02-09', '2027-02-11'); const past = await prompt(s.page);
+  await pick(s.page, '2027-02-15', '2027-02-17'); const next = await prompt(s.page);
+  test('Blocks: no card when the Monday is already past (Tue 9 Feb picked on Tue 9 Feb)', !past && !!next);
+  await s.ctx.close();
+  const live = bundle.replace('var LIVE = false;', 'var LIVE = true;');
+  test('Blocks: the LIVE switch is in the built file', live !== bundle);
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: BLK_HTML, js: live });
+  await pick(s.page, '2027-02-08', '2027-02-10'); await s.page.waitForTimeout(100);
+  await s.page.evaluate(() => document.addEventListener('click', e => { if (e.target.closest('#nook-block-go')) e.preventDefault(); }, true));
+  await s.page.click('#nook-block-go'); await s.page.waitForTimeout(150);
+  let B = await bpe(s.page);
+  const dsb = (await evs(s.page)).filter(x => x.e === 'nook_date_search').pop() || {};
+  test('Blocks live: shown and switched sent once each, with month, nights and day only', B.filter(x => x.nook_result === 'shown').length === 1 && B.filter(x => x.nook_result === 'switched').length === 1 && B[0].nook_arrival_day === 'Mon' && B[0].nook_nights === 2 && B[0].nook_stay_month === '2027-02' && !/2027-02-1/.test(JSON.stringify(B)), JSON.stringify(B));
+  test('Blocks live: the switch also counts as a book-page date search for the block', dsb.nook_arrival === '2027-02-08' && dsb.nook_departure === '2027-02-11' && dsb.nook_where === 'book_page', JSON.stringify(dsb));
+  await pick(s.page, '2027-02-16', '2027-02-18'); await s.page.click('#nook-block-keep'); await s.page.waitForTimeout(100);
+  B = await bpe(s.page);
+  test('Blocks live: Keep my dates sent as kept', B.filter(x => x.nook_result === 'kept').length === 1 && B.filter(x => x.nook_result === 'shown').length === 2, JSON.stringify(B));
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: BLK_HTML, js: live, storage: { nook_consent: '{"analytics":false,"marketing":false}', nook_consent_date: new Date().toISOString() } });
+  await pick(s.page, '2027-02-08', '2027-02-10');
+  test('Blocks live: analytics off, card still shows but nothing is sent', !!(await prompt(s.page)) && (await bpe(s.page)).length === 0);
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=blocks', html: BLK_HTML, viewport: { width: 375, height: 700 } });
+  await s.page.evaluate(() => { document.cookie = 'x=1'; const b = document.querySelector('#nook-cookie-banner'); if (b) b.remove(); }); await pick(s.page, '2027-02-08', '2027-02-10');
+  test('Blocks: card fits a phone screen', !!(await prompt(s.page)) && await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await s.page.locator('#nook-block-prompt').screenshot({ path: process.env.NOOK_BLOCK_SHOT || '/tmp/nook-block-phone.png' });
   await s.ctx.close();
   // 10. Phone width: banner fits
   const ctx = await browser.newContext({ timezoneId: 'Australia/Melbourne', viewport: { width: 375, height: 700 } }); const pg = await ctx.newPage();
