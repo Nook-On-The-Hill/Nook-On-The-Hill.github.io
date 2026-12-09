@@ -601,12 +601,12 @@ try {
    The card shows only when Monday to Thursday costs no more than the 2 nights picked, and quotes that price. So
    weeks the Midweek Reset promotion doesn't cover (public holidays, Christmas, weeks not yet added in Lodgify),
    minimum stays, bookings and price changes all just mean no card. No answer within 4 seconds means no card.
-   PREVIEW FIRST: the card shows only in a browser that has opened any page with ?nook_preview=blocks (remembered
-   on that device until ?nook_preview=off). Set LIVE to true to show it to every visitor.
+   LIVE for every visitor since 9 Dec 2026 (Benj's yes). Set LIVE to false to switch it off again; then it shows only
+   in a browser that has opened any page with ?nook_preview=blocks (remembered until ?nook_preview=off).
    When LIVE, visitors who allow analytics send nook_block_prompt with nook_result shown, switched or kept, plus the
    stay month, nights and arrival day. Nothing personal and no exact dates. Preview sends no prompt events. */
 (function () {
-  var LIVE = false;
+  var LIVE = true;
   var PACKAGE = 'The Midweek Reset';
   var PRICE_URL = 'https://checkout.lodgify.com/api/v2/websites/nookonthehill/rentals/449094/price';
   var KEY = 'nook_preview_blocks';
