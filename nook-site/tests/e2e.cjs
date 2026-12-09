@@ -4,6 +4,9 @@ const bundle = fs.readFileSync(path.join(__dirname, '..', 'dist', 'nook-site.js'
 const PAGE = extra => `<!doctype html><html><body>${extra || ''}<a id="gift" href="https://buy.stripe.com/abc" onclick="return false">Gift</a><a id="cs" href="/privacy-policy#cookie-settings">Cookie settings</a><a id="book" href="https://nookonthehill.lodgify.com/x" onclick="return false">Book</a><script src="https://cdn.jsdelivr.net/gh/x/nook-site.js"></script></body></html>`;
 const results = []; const test = (n, ok, info) => { results.push(ok); console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + (info || ''))); };
 
+// Lodgify price service stand-in: Mon to Thu with the Midweek Reset is $1,300, other stays $650 a night.
+let priceFn = null; const priceCalls = [];
+const defaultPrice = (a, d) => { const n = Math.round((new Date(d) - new Date(a)) / 864e5); return n === 3 && new Date(a + 'T12:00:00Z').getUTCDay() === 1 ? 1300 : n * 650; };
 async function visit(browser, tz, { url = 'http://nook.test/', storage, html, after, cookies, js, clock, viewport } = {}) {
   const ctx = await browser.newContext(Object.assign({ timezoneId: tz }, viewport ? { viewport } : {})); const page = await ctx.newPage(); const hits = [], beacons = [];
   if (clock) await page.clock.setFixedTime(new Date(clock));
@@ -13,6 +16,12 @@ async function visit(browser, tz, { url = 'http://nook.test/', storage, html, af
     if (/script\.google\.com/.test(u)) { beacons.push(r.request().postData() || ''); return r.fulfill({ contentType: 'text/plain', body: 'ok' }); }
     if (u.startsWith('http://nook.test/')) return r.fulfill({ contentType: 'text/html', body: PAGE(html) });
     if (/jsdelivr/.test(u)) return r.fulfill({ contentType: 'application/javascript', body: js || bundle });
+    if (/checkout\.lodgify\.com\/api\/v2\/websites\/nookonthehill\/rentals\/449094\/price\?/.test(u)) {
+      const q = new URL(u).searchParams; priceCalls.push(q.get('arrival') + '|' + q.get('departure'));
+      let v = (priceFn || defaultPrice)(q.get('arrival'), q.get('departure')); const delay = v && typeof v === 'object' ? v.delay : 0; if (v && typeof v === 'object') v = v.value;
+      const res = v === null ? { status: 400, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '{}' } : { headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify({ propertyId: 449094, rentalPrice: { totalWithPromotions: v, total: v } }) };
+      return delay ? setTimeout(() => r.fulfill(res).catch(() => {}), delay) : r.fulfill(res);
+    }
     return r.fulfill({ contentType: 'application/javascript', body: '' });
   });
   if (storage) await page.addInitScript(s => { for (const k in s) localStorage.setItem(k, s[k]); }, storage);
@@ -256,7 +265,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   // 9c. Nearest-block prompt v1.0 (8 Dec 2026): preview only until LIVE is set
   const LBASE = 'https://checkout.lodgify.com/en/nookonthehill/449094/reservation?currency=AUD';
   const BLK_HTML = `<div class="se" id="se8" style="position:absolute;transform:scale(1)"><div class="si-embed"><div id="lodgify-search-bar"><section id="portable-search-bar"><a class="primary" id="lsearch" href="${LBASE}" onclick="return false">Search</a></section></div></div></div><div id="pop"></div>`;
-  const pick = async (p, a, d) => { await p.evaluate(([b, a, d]) => document.getElementById('lsearch').setAttribute('href', b + '&arrival=' + a + '&departure=' + d + '&adults=2'), [LBASE, a, d]); await p.waitForTimeout(200); };
+  const pick = async (p, a, d) => { await p.evaluate(([b, a, d]) => document.getElementById('lsearch').setAttribute('href', b + '&arrival=' + a + '&departure=' + d + '&adults=2'), [LBASE, a, d]); await p.waitForTimeout(300); };
   const prompt = p => p.evaluate(() => { const c = document.getElementById('nook-block-prompt'); const g = document.getElementById('nook-block-go'); return c ? { text: c.innerText, href: g && g.href, go: g && g.innerText } : null; });
   const cells = (p, list) => p.evaluate(list => { document.getElementById('pop').innerHTML = list.map(([l, c], i) => '<div data-testid="calendar-calendar-cell-' + i + '" aria-label="' + l + '" class="' + c + ' css-x"></div>').join(''); }, list);
   const bpe = p => p.evaluate(() => Array.from(window.dataLayer || []).filter(a => a[0] === 'event' && a[1] === 'nook_block_prompt').map(a => a[2]));
@@ -276,14 +285,25 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   let none = true;
   for (const [a, d] of [['2027-02-08', '2027-02-11'], ['2027-02-12', '2027-02-14'], ['2027-02-11', '2027-02-14'], ['2027-02-12', '2027-02-15'], ['2027-02-10', '2027-02-12'], ['2027-02-08', '2027-02-09']]) { await pick(s.page, a, d); if (await prompt(s.page)) none = a + ' ' + d; }
   test('Blocks: no card for blocks, extra-night stays, Wed to Fri or one night', none === true, String(none));
-  await pick(s.page, '2026-12-21', '2026-12-23'); const xm = await prompt(s.page);
-  await pick(s.page, '2027-03-30', '2027-04-01'); const ea = await prompt(s.page);
-  await pick(s.page, '2027-04-05', '2027-04-07'); const ea2 = await prompt(s.page);
-  test('Blocks: no card over Christmas or Easter 2027 (Easter Monday 29 Mar), shown the week after', !xm && !ea && !!ea2);
-  const hol = [];
-  for (const [a, d] of [['2027-01-26', '2027-01-28'], ['2027-03-09', '2027-03-11'], ['2027-06-15', '2027-06-17'], ['2027-11-01', '2027-11-03'], ['2027-04-26', '2027-04-28'], ['2028-04-24', '2028-04-26']]) { await pick(s.page, a, d); if (await prompt(s.page)) hol.push(a); }
-  await pick(s.page, '2027-03-16', '2027-03-18'); const afterLab = await prompt(s.page);
-  test('Blocks v1.1: no card over public holidays (Australia Day Tue 26 Jan, Labour Day Mon 8 Mar, King\'s Birthday Mon 14 Jun, Cup eve Mon 1 Nov 2027, Anzac Tue 25 Apr 2028; Mon 26 Apr 2027 after a Sunday Anzac is not), shown the week after', hol.length === 1 && hol[0] === '2027-04-26' && !!afterLab, JSON.stringify(hol));
+  priceFn = (a, d) => (a === '2027-03-15' && d === '2027-03-18') ? 1950 : defaultPrice(a, d);
+  await pick(s.page, '2027-03-15', '2027-03-17'); const dear = await prompt(s.page);
+  priceFn = (a, d) => (a === '2027-03-22' && d === '2027-03-25') ? null : defaultPrice(a, d);
+  await pick(s.page, '2027-03-23', '2027-03-25'); const noBlock = await prompt(s.page);
+  priceFn = (a, d) => (a === '2027-04-06' && d === '2027-04-08') ? null : defaultPrice(a, d);
+  await pick(s.page, '2027-04-06', '2027-04-08'); const noPicked = await prompt(s.page);
+  test('Blocks v1.2: no card when Mon to Thu costs more (Midweek Reset not set up that week), or Lodgify says either stay cannot be booked', !dear && !noBlock && !noPicked, JSON.stringify([dear, noBlock, noPicked]));
+  priceFn = (a, d) => (a === '2027-04-12' && d === '2027-04-15') ? 1400 : (a === '2027-04-12' ? 1400 : defaultPrice(a, d));
+  await pick(s.page, '2027-04-12', '2027-04-14'); P = await prompt(s.page);
+  test('Blocks v1.2: the card quotes the price Lodgify gives for the block', !!P && /3 nights for \$1,400, the same as the 2 nights you picked/.test(P.text), JSON.stringify(P));
+  priceFn = (a, d) => (a === '2027-04-20' && d === '2027-04-22') ? 1500 : defaultPrice(a, d);
+  await pick(s.page, '2027-04-20', '2027-04-22'); P = await prompt(s.page);
+  test('Blocks v1.2: a block cheaper than the dates picked says less than', !!P && /3 nights for \$1,300, less than the 2 nights you picked/.test(P.text), JSON.stringify(P));
+  priceFn = (a, d) => (a === '2027-05-03' && d === '2027-05-06') ? { value: 1300, delay: 5500 } : defaultPrice(a, d);
+  await pick(s.page, '2027-05-03', '2027-05-05'); await s.page.waitForTimeout(5000); const slow = await prompt(s.page);
+  priceFn = null;
+  test('Blocks v1.2: no card when Lodgify takes longer than 4 seconds to answer', !slow, JSON.stringify(slow));
+  const calls = priceCalls.length; await pick(s.page, '2027-02-08', '2027-02-10'); await pick(s.page, '2027-05-10', '2027-05-12'); await pick(s.page, '2027-02-08', '2027-02-10');
+  test('Blocks v1.2: prices asked once per stay, then remembered', !!(await prompt(s.page)) && priceCalls.length - calls === 2, String(priceCalls.length - calls));
   await cells(s.page, [['Monday, 15 February 2027', 'unavailable'], ['Tuesday, 16 February 2027', ''], ['Wednesday, 17 February 2027', '']]); await s.page.waitForTimeout(200);
   await pick(s.page, '2027-02-16', '2027-02-18'); const bk = await prompt(s.page);
   await cells(s.page, [['Monday, 22 February 2027', 'disabled unavailable'], ['Tuesday, 23 February 2027', 'selected selection-start']]); await s.page.waitForTimeout(200);
@@ -293,7 +313,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await s.page.click('#nook-block-keep'); await s.page.waitForTimeout(150);
   const gone1 = !(await prompt(s.page));
   test('Blocks: the search bar element is lifted above the text below while the card shows, then put back', zOn === '30' && (await s.page.evaluate(() => document.getElementById('se8').style.zIndex)) === '', zOn);
-  await pick(s.page, '2027-03-15', '2027-03-17'); const back = await prompt(s.page);
+  await pick(s.page, '2027-05-17', '2027-05-19'); const back = await prompt(s.page);
   await pick(s.page, '2027-03-02', '2027-03-04'); const stillKept = !(await prompt(s.page));
   test('Blocks: Keep my dates hides it for those dates; other dates still get it', gone1 && !!back && stillKept);
   await s.page.goto('http://nook.test/book'); await s.page.waitForTimeout(300); await pick(s.page, '2027-02-08', '2027-02-10');
