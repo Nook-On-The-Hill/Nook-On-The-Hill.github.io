@@ -1,4 +1,7 @@
-/* Nook date alerts card v1.0 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval")
+/* Nook date alerts card v1.1 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
+   never tap a greyed-out date, so the calendar now says so: while it shows booked dates, a note sits just under it, "Greyed-out
+   dates are booked. Tap one and we'll email you if it comes free." (tapping the note opens the card with no dates yet), and on a
+   computer, pointing at a booked date shows "Booked. Tap to get an email if it comes free.")
    On the book page, a guest who taps a greyed-out (taken) date in Lodgify's calendar, before picking a check-in, gets a card
    under the search bar: "These nights are taken. Cancellations do happen..." with check-in (the tapped date, moved back to
    the Friday if it was a weekend), check-out (the end of that block), first name, email and a tick to agree.
@@ -58,12 +61,12 @@
     return '';
   }
 
-  function send(result, arr, dep) {
+  function send(result, arr, dep, where) {
     if (!LIVE) { try { console.info('[Nook] date alert (preview, not sent):', result); } catch (e) {} return; }
     try {
       var c = window.nookConsent && window.nookConsent();
       if (!(c && c.analytics) || typeof window.gtag !== 'function') return;
-      var A = day(arr), D = day(dep), p = { nook_result: result, transport_type: 'beacon' };
+      var A = day(arr), D = day(dep), p = { nook_result: result, nook_where: where || 'tapped_date', transport_type: 'beacon' };
       if (A && D) { p.nook_stay_month = arr.substring(0, 7); p.nook_nights = Math.round((D - A) / 864e5); p.nook_arrival_day = DAY[A.getUTCDay()]; }
       window.gtag('event', 'nook_date_alert', p);
     } catch (e) {}
@@ -86,7 +89,7 @@
     return w;
   }
 
-  function open(arr, dep) {
+  function open(arr, dep, where) {
     var bar = document.getElementById('lodgify-search-bar');
     if (!bar) return;
     remove();
@@ -95,7 +98,7 @@
     card.id = 'nook-alert-card';
     var btn = bar.querySelector('a[href*="lodgify.com"]');      // as wide as Lodgify's Search button
     if (btn && btn.offsetWidth > 200) card.style.maxWidth = btn.offsetWidth + 'px';
-    card.appendChild(el('div', 'font-family:"Roboto Slab",Georgia,serif;font-size:16px;line-height:1.35;margin:0 0 6px;', 'These nights are taken'));
+    card.appendChild(el('div', 'font-family:"Roboto Slab",Georgia,serif;font-size:16px;line-height:1.35;margin:0 0 6px;', arr ? 'These nights are taken' : 'Dates already booked?'));
     var body = el('div');
     body.appendChild(el('div', 'font-size:14px;line-height:1.5;margin:0 0 12px;color:#4a4036;',
       'Cancellations do happen. Leave your details and we\u2019ll email you if your dates come free.'));
@@ -132,7 +135,7 @@
       var payload = JSON.stringify({ kind: 'alert', arrival: f.arr, departure: f.dep, firstName: f.name, email: f.email, consent: true,
                                      hp: hp.value, page: location.pathname.substring(0, 60), v: '1' });
       var done = function () {
-        send('signed_up', f.arr, f.dep);
+        send('signed_up', f.arr, f.dep, where);
         body.textContent = '';
         var t = el('div', 'font-size:14px;line-height:1.5;margin:0 0 10px;color:#4a4036;', 'Done. If those nights come free, you\u2019ll hear from us.');
         t.id = 'nook-alert-done'; body.appendChild(t);
@@ -148,7 +151,7 @@
     bar.parentNode.insertBefore(card, bar.nextSibling);
     lift(bar);
     var k = (arr || '') + '|' + (dep || '');
-    if (!shownFor[k]) { shownFor[k] = 1; send('shown', arr, dep); }
+    if (!shownFor[k]) { shownFor[k] = 1; send('shown', arr, dep, where); }
     setTimeout(function () { try { card && card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 150);
   }
 
@@ -174,10 +177,69 @@
     var b = around(d);
     setTimeout(function () {
       try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (x) {}
-      open(ymd(b.arr), ymd(b.dep));
+      open(ymd(b.arr), ymd(b.dep), 'tapped_date');
     }, 0);
   }
   document.addEventListener('pointerdown', onTap, true);
+
+  // v1.1: tell guests the greyed-out dates can be watched. Only before a check-in is picked, and only while the calendar shows
+  // a booked date after today. Both pieces sit on the page itself (not inside Lodgify's calendar), placed by its position.
+  function booked(c) {
+    if (!/(^|\s)unavailable(\s|$)/.test(c.className) || /outside-visible-range/.test(c.className)) return false;
+    var m = /(\d{1,2}) ([A-Z][a-z]+) (\d{4})/.exec(c.getAttribute('aria-label') || ''), mi = m ? MONTHS.indexOf(m[2]) : -1;
+    return mi >= 0 && new Date(Date.UTC(+m[3], mi, +m[1], 12)) > today();
+  }
+  var hint = null, tip = null;
+  function hideHint() { if (hint && hint.parentNode) hint.parentNode.removeChild(hint); hint = null; }
+  function hideTip() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); tip = null; }
+  function update() {
+    var cells = document.querySelectorAll('[data-testid^="calendar-calendar-cell-"]'), any = false;
+    for (var i = 0; i < cells.length; i++) {
+      if (/(^|\s)selected(\s|$)/.test(cells[i].className)) { any = false; break; }
+      if (!any && booked(cells[i])) any = true;
+    }
+    if (!any || card) { hideHint(); if (!cells.length) hideTip(); return; }   // not while the card is already open
+    var box = cells[0].closest('[role="dialog"]') || cells[0].closest('[data-testid="calendar-range-calendar"]') || cells[0].parentNode, r = box.getBoundingClientRect();
+    if (!r.width) { hideHint(); return; }
+    if (!hint) {
+      hint = el('div', 'position:fixed;z-index:1001;box-sizing:border-box;padding:10px 12px;background:#fbf7f1;border:1px solid #d9c3a0;border-radius:8px;' +
+        'box-shadow:0 4px 14px rgba(43,33,22,.15);font-family:"Plus Jakarta Sans",Arial,sans-serif;font-size:13px;line-height:1.4;color:#2b2116;cursor:pointer;text-align:left;');
+      hint.id = 'nook-alert-hint'; hint.setAttribute('role', 'button'); hint.tabIndex = 0;
+      hint.appendChild(document.createTextNode('Greyed-out dates are booked. '));
+      hint.appendChild(el('span', 'text-decoration:underline;', 'Tap one and we\u2019ll email you if it comes free.'));
+      var go = function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        hideHint(); hideTip();
+        try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (x) {}
+        open('', '', 'calendar_note');
+      };
+      hint.addEventListener('pointerdown', go);               // pointerdown: Lodgify closes its calendar on a tap outside it, which would take the note away before a click
+      hint.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') go(e); });
+      document.body.appendChild(hint);
+    }
+    hint.style.left = Math.max(8, r.left) + 'px';
+    hint.style.width = Math.min(r.width, window.innerWidth - 16) + 'px';
+    var h = hint.offsetHeight || 40, below = r.bottom + 6, above = r.top - h - 6;
+    hint.style.top = (below + h <= window.innerHeight - 4 ? below : above >= 4 ? above : r.bottom - h - 6) + 'px';
+  }
+  setInterval(update, 300);
+  if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+    document.addEventListener('mouseover', function (e) {
+      var c = e.target && e.target.closest && e.target.closest('[data-testid^="calendar-calendar-cell-"]');
+      if (!c || !booked(c) || document.querySelector('[data-testid^="calendar-calendar-cell-"].selected')) { hideTip(); return; }
+      var r = c.getBoundingClientRect();
+      if (!tip) {
+        tip = el('div', 'position:fixed;z-index:1002;pointer-events:none;box-sizing:border-box;max-width:240px;padding:6px 9px;background:#2b2116;color:#fbf7f1;' +
+          'border-radius:6px;font-family:"Plus Jakarta Sans",Arial,sans-serif;font-size:12px;line-height:1.35;text-align:center;');
+        tip.id = 'nook-alert-tip';
+        tip.textContent = 'Booked. Tap to get an email if it comes free.';
+        document.body.appendChild(tip);
+      }
+      var w = tip.offsetWidth || 220;
+      tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+      tip.style.top = Math.max(4, r.top - (tip.offsetHeight || 30) - 6) + 'px';
+    }, true);
+  }
   window.__nookAlerts = isPreview ? 'preview' : 'live';
   window.__nookAlertsOpen = open;                              // for the test page
 })();
