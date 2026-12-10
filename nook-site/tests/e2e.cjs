@@ -402,7 +402,8 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, clock: ALR_CLOCK, viewport: { width: 375, height: 700 } });
   await s.page.evaluate(() => { const b = document.querySelector('#nook-cookie-banner'); if (b) b.remove(); });
   await sized(s.page, [['Saturday, 13 February 2027', 'unavailable']]); await tapCell(s.page, 0);
-  test('Alerts: card fits a phone screen', !!(await acard(s.page)) && await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  test('Alerts: card fits a phone screen, date boxes inside the card', !!(await acard(s.page)) && await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) &&
+    await s.page.evaluate(() => { const c = document.getElementById('nook-alert-card').getBoundingClientRect(); return ['nook-alert-arr', 'nook-alert-dep'].every(id => document.getElementById(id).getBoundingClientRect().right <= c.right - 10); }));
   await s.page.locator('#nook-alert-card').screenshot({ path: process.env.NOOK_ALERT_SHOT || '/tmp/nook-alert-phone.png' });
   await s.ctx.close();
   // v1.1 (Benj): the calendar says booked dates can be watched: a note under it, and a tooltip on a computer.
@@ -411,7 +412,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, clock: ALR_CLOCK });
   await dlg(s.page, [['Saturday, 12 December 2026', 'disabled unavailable'], ['Monday, 14 December 2026', 'unavailable'], ['Friday, 18 December 2026', '']]); await s.page.waitForTimeout(450);
   const H1 = await hintText(s.page), hb = await s.page.evaluate(() => { const h = document.getElementById('nook-alert-hint').getBoundingClientRect(), d = document.getElementById('dlg').getBoundingClientRect(); return [Math.round(h.top - d.bottom), Math.round(h.width - d.width)]; });
-  test('Alerts v1.1: while the calendar shows a booked date, a note sits just under it', H1 === 'Greyed-out dates are booked. Tap one and we’ll email you if it comes free.' && hb[0] >= 0 && hb[0] <= 10 && hb[1] === 0, JSON.stringify([H1, hb]));
+  test('Alerts v1.1: while the calendar shows a booked date, a note sits just under it', H1 === 'Crossed-out dates are booked. Tap one and we’ll email you if it comes free.' && hb[0] >= 0 && hb[0] <= 10 && hb[1] === 0, JSON.stringify([H1, hb]));
   await s.page.hover('[data-testid="calendar-calendar-cell-1"]'); await s.page.waitForTimeout(100);
   const tipT = await s.page.evaluate(() => { const t = document.getElementById('nook-alert-tip'); return t ? t.textContent : null; });
   await s.page.hover('[data-testid="calendar-calendar-cell-2"]'); await s.page.waitForTimeout(100);

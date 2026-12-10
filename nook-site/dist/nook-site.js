@@ -762,8 +762,8 @@ try {
 
 try {
 /* Nook date alerts card v1.1 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
-   never tap a greyed-out date, so the calendar now says so: while it shows booked dates, a note sits just under it, "Greyed-out
-   dates are booked. Tap one and we'll email you if it comes free." (tapping the note opens the card with no dates yet), and on a
+   never tap a booked date, so the calendar now says so: while it shows booked dates (Lodgify crosses them out), a note sits
+   just under it, "Crossed-out dates are booked. Tap one and we'll email you if it comes free." (tapping the note opens the card with no dates yet), and on a
    computer, pointing at a booked date shows "Booked. Tap to get an email if it comes free.")
    On the book page, a guest who taps a greyed-out (taken) date in Lodgify's calendar, before picking a check-in, gets a card
    under the search bar: "These nights are taken. Cancellations do happen..." with check-in (the tapped date, moved back to
@@ -847,7 +847,7 @@ try {
   var INPUT = 'box-sizing:border-box;width:100%;padding:9px 10px;border:1px solid #cdb995;border-radius:6px;background:#fff;color:#2b2116;font:inherit;font-size:14px;';
   function field(label, input) {
     var w = el('label', 'display:block;font-size:12px;color:#6b5d4d;margin:0 0 8px;', label);
-    input.style.cssText = INPUT + 'margin-top:3px;display:block;';
+    input.style.cssText = INPUT + 'margin-top:3px;display:block;min-width:0;max-width:100%;';
     w.appendChild(input);
     return w;
   }
@@ -869,7 +869,7 @@ try {
     var ai = el('input'), di = el('input'), ni = el('input'), ei = el('input'), hp = el('input');
     ai.type = di.type = 'date'; ai.id = 'nook-alert-arr'; di.id = 'nook-alert-dep';
     ai.min = di.min = ymd(add(today(), 1)); ai.value = arr || ''; di.value = dep || '';
-    var c1 = field('Check-in', ai), c2 = field('Check-out', di); c1.style.flex = c2.style.flex = '1';
+    var c1 = field('Check-in', ai), c2 = field('Check-out', di); c1.style.flex = c2.style.flex = '1 1 0'; c1.style.minWidth = c2.style.minWidth = '0';
     row.appendChild(c1); row.appendChild(c2); body.appendChild(row);
     ni.type = 'text'; ni.id = 'nook-alert-name'; ni.autocomplete = 'given-name'; ni.maxLength = 40;
     ei.type = 'email'; ei.id = 'nook-alert-email'; ei.autocomplete = 'email'; ei.maxLength = 120;
@@ -968,7 +968,7 @@ try {
       hint = el('div', 'position:fixed;z-index:1001;box-sizing:border-box;padding:10px 12px;background:#fbf7f1;border:1px solid #d9c3a0;border-radius:8px;' +
         'box-shadow:0 4px 14px rgba(43,33,22,.15);font-family:"Plus Jakarta Sans",Arial,sans-serif;font-size:13px;line-height:1.4;color:#2b2116;cursor:pointer;text-align:left;');
       hint.id = 'nook-alert-hint'; hint.setAttribute('role', 'button'); hint.tabIndex = 0;
-      hint.appendChild(document.createTextNode('Greyed-out dates are booked. '));
+      hint.appendChild(document.createTextNode('Crossed-out dates are booked. '));
       hint.appendChild(el('span', 'text-decoration:underline;', 'Tap one and we\u2019ll email you if it comes free.'));
       var go = function (e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
