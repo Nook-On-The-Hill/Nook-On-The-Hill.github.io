@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Test page: midweek prompt (not the real website)</title>
+<title>Test page: midweek prompt and date alerts (not the real website)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:300,400&amp;display=swap">
 <style>
 :root { --ldg-psb-background: transparent; --ldg-psb-border-radius: 0.42em; --ldg-psb-box-shadow: none; --ldg-psb-padding: 14px; --ldg-psb-input-background: #ffffff; --ldg-psb-button-border-radius: 0px; --ldg-psb-color-primary: #f3e4d0; --ldg-psb-color-primary-lighter: #f9f2e8; --ldg-psb-color-primary-darker: #b26e3f; --ldg-psb-color-primary-contrast: #231d19; --ldg-semantic-color-primary: #f3e4d0; --ldg-semantic-color-primary-lighter: #f9f2e8; --ldg-semantic-color-primary-darker: #b26e3f; --ldg-semantic-color-primary-contrast: #231d19; --ldg-component-modal-z-index: 999; }
@@ -21,7 +21,7 @@ body { margin: 0; background: #3b362f; color: #f3e4d0; font-family: "Roboto Slab
 </style>
 </head>
 <body>
-<!-- Test copy of the book page for the nearest-block prompt (src/blocks.js). Not linked from the website. -->
+<!-- Test copy of the book page for the nearest-block prompt (src/blocks.js) and the date alerts card (src/alerts.js). Not linked from the website. -->
 <div class="test">Test page, not the real website. The calendar and checkout are the real ones, so stop before paying.</div>
 <div class="wrap">
 <div class="top"><span>Book the Nook</span></div>
@@ -34,11 +34,13 @@ body { margin: 0; background: #3b362f; color: #f3e4d0; font-family: "Roboto Slab
 <li>Mon to Wed, or Tue to Thu: the card appears under Search.</li>
 <li>A block (Mon to Thu, Fri to Sun), Fri to Mon, Thu to Sun, or dates over Christmas, Easter or a public holiday: no card.</li>
 <li>"Keep my dates" hides it. "Book" opens the real checkout with the block dates.</li>
+<li>Date alerts: before choosing a check-in, tap a greyed-out (booked) date. The card asks for your dates, first name and email. "Let me know" is real: it adds a row to the vault's Date Alerts tab and you get the confirmation email within the hour.</li>
 </ul>
 </div>
 </div>
-<script>try { localStorage.setItem('nook_preview_blocks', '1'); } catch (e) {}</script>
+<script>try { localStorage.setItem('nook_preview_blocks', '1'); localStorage.setItem('nook_preview_alerts', '1'); } catch (e) {}</script>
 <script src="https://app.lodgify.com/portable-search-bar/stable/renderPortableSearchBar.js" defer></script>
 <script src="../src/blocks.js?v=1.1" defer></script>
+<script src="../src/alerts.js?v=1.0" defer></script>
 </body>
 </html>
