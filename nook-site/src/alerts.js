@@ -1,4 +1,4 @@
-/* Nook date alerts card v1.4 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
+/* Nook date alerts card v1.5 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
    never tap a booked date, so the calendar now says so: while it shows booked dates (Lodgify crosses them out), a note sits
    just under it, "Crossed-out dates are booked. Tap one and we'll email you if it comes free." (tapping the note opens the card with no dates yet), and on a
    computer, pointing at a booked date shows "Booked. Tap to get an email if it comes free."
@@ -23,10 +23,11 @@
    Taps are found by position, so this works even if Lodgify ignores taps on taken dates.
    Visitors who allow analytics send nook_date_alert with nook_result shown or signed_up, plus the stay month, nights and
    arrival day of the dates in the card (no exact dates, nothing personal).
-   LIVE is false until Benj has tried it: the card shows only in a browser that has opened any page with
-   ?nook_preview=alerts (remembered until ?nook_preview=off). */
+   v1.5: LIVE since 11 Dec 2026 (Benj: "Just switch it on now please"), after the privacy policy line went up: every
+   visitor sees the note, the hover message and the card. Before that the card showed only in a browser that had opened
+   a page with ?nook_preview=alerts (still remembered, and harmless, until ?nook_preview=off). */
 (function () {
-  var LIVE = false;
+  var LIVE = true;
   var KEY = 'nook_preview_alerts';
   var BEACON = 'https://script.google.com/macros/s/AKfycbwzKneqmQGj6vO0p8qVPC8_wzbgkPPORdja6a8-LigkNpP4yIpcj3on9dCoqfOF1hTR_g/exec';
   var DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
