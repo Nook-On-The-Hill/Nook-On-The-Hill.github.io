@@ -1,8 +1,12 @@
-/* Nook date alerts card v1.1 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
+/* Nook date alerts card v1.2 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
    never tap a booked date, so the calendar now says so: while it shows booked dates (Lodgify crosses them out), a note sits
    just under it, "Crossed-out dates are booked. Tap one and we'll email you if it comes free." (tapping the note opens the card with no dates yet), and on a
-   computer, pointing at a booked date shows "Booked. Tap to get an email if it comes free.")
-   On the book page, a guest who taps a greyed-out (taken) date in Lodgify's calendar, before picking a check-in, gets a card
+   computer, pointing at a booked date shows "Booked. Tap to get an email if it comes free."
+   v1.2, Benj: Lodgify shows its own "Not available for check-in/check-out" tooltip on the same dates, so the two boxes
+   overlapped. While our tooltip shows, Lodgify's is hidden; on free weekend days ours doesn't show, so Lodgify's stays.
+   Also v1.2: on an iPhone the date boxes were taller than the other boxes and the check-out box ran past the card's edge;
+   all boxes are now 42px high with no browser styling, and 16px text on touch screens so Safari doesn't zoom in.)
+   On the book page, a guest who taps a crossed-out (taken) date in Lodgify's calendar, before picking a check-in, gets a card
    under the search bar: "These nights are taken. Cancellations do happen..." with check-in (the tapped date, moved back to
    the Friday if it was a weekend), check-out (the end of that block), first name, email and a tick to agree.
    The card checks the house rules (2 to 14 nights, no Saturday or Sunday check-in, no Friday or Saturday check-out, check-in
@@ -81,7 +85,19 @@
     card = null;
     if (lifted) { lifted.el.style.zIndex = lifted.z; lifted = null; }
   }
-  var INPUT = 'box-sizing:border-box;width:100%;padding:9px 10px;border:1px solid #cdb995;border-radius:6px;background:#fff;color:#2b2116;font:inherit;font-size:14px;';
+  // v1.2: a fixed height and no browser styling, so iPhone date boxes match the other fields and stay inside the card
+  // (Safari draws its own taller date box that ignores the card's width otherwise).
+  var INPUT = 'box-sizing:border-box;width:100%;height:42px;padding:9px 10px;border:1px solid #cdb995;border-radius:6px;background:#fff;color:#2b2116;' +
+    'font:inherit;font-size:14px;line-height:22px;-webkit-appearance:none;appearance:none;';
+  function cardCss() {
+    if (document.getElementById('nook-alert-css')) return;
+    var st = document.createElement('style'); st.id = 'nook-alert-css';
+    st.textContent = '#nook-alert-card input[type="date"]{min-width:0;text-align:left}' +
+      '#nook-alert-card input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:22px}' +
+      '#nook-alert-card input[type="date"]::-webkit-datetime-edit{padding:0}' +
+      '@media (pointer:coarse){#nook-alert-card input{font-size:16px!important}}';   // 16px stops iPhones zooming in when a box is tapped
+    (document.head || document.documentElement).appendChild(st);
+  }
   function field(label, input) {
     var w = el('label', 'display:block;font-size:12px;color:#6b5d4d;margin:0 0 8px;', label);
     input.style.cssText = INPUT + 'margin-top:3px;display:block;min-width:0;max-width:100%;';
@@ -92,7 +108,7 @@
   function open(arr, dep, where) {
     var bar = document.getElementById('lodgify-search-bar');
     if (!bar) return;
-    remove();
+    remove(); cardCss();
     card = el('div', 'position:relative;z-index:5;box-sizing:border-box;max-width:600px;margin:12px auto 0;padding:16px;' +
       'background:#fbf7f1;border:1px solid #d9c3a0;border-radius:8px;text-align:left;font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#2b2116;');
     card.id = 'nook-alert-card';
@@ -182,7 +198,7 @@
   }
   document.addEventListener('pointerdown', onTap, true);
 
-  // v1.1: tell guests the greyed-out dates can be watched. Only before a check-in is picked, and only while the calendar shows
+  // v1.1: tell guests the crossed-out dates can be watched. Only before a check-in is picked, and only while the calendar shows
   // a booked date after today. Both pieces sit on the page itself (not inside Lodgify's calendar), placed by its position.
   function booked(c) {
     if (!/(^|\s)unavailable(\s|$)/.test(c.className) || /outside-visible-range/.test(c.className)) return false;
@@ -191,7 +207,8 @@
   }
   var hint = null, tip = null;
   function hideHint() { if (hint && hint.parentNode) hint.parentNode.removeChild(hint); hint = null; }
-  function hideTip() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); tip = null; }
+  var TIP_ON = 'nook-alert-tip-on';                         // v1.2: hides Lodgify's own tooltip while ours shows
+  function hideTip() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); tip = null; document.documentElement.classList.remove(TIP_ON); }
   function update() {
     var cells = document.querySelectorAll('[data-testid^="calendar-calendar-cell-"]'), any = false;
     for (var i = 0; i < cells.length; i++) {
@@ -224,6 +241,9 @@
   }
   setInterval(update, 300);
   if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+    var css = document.createElement('style');
+    css.textContent = 'html.' + TIP_ON + ' [data-testid^="calendar-calendar-tooltip-"]{display:none!important}';
+    (document.head || document.documentElement).appendChild(css);
     document.addEventListener('mouseover', function (e) {
       var c = e.target && e.target.closest && e.target.closest('[data-testid^="calendar-calendar-cell-"]');
       if (!c || !booked(c) || document.querySelector('[data-testid^="calendar-calendar-cell-"].selected')) { hideTip(); return; }
@@ -235,6 +255,7 @@
         tip.textContent = 'Booked. Tap to get an email if it comes free.';
         document.body.appendChild(tip);
       }
+      document.documentElement.classList.add(TIP_ON);
       var w = tip.offsetWidth || 220;
       tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
       tip.style.top = Math.max(4, r.top - (tip.offsetHeight || 30) - 6) + 'px';

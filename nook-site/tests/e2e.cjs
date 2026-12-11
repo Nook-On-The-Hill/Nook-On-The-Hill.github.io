@@ -7,8 +7,8 @@ const results = []; const test = (n, ok, info) => { results.push(ok); console.lo
 // Lodgify price service stand-in: Mon to Thu with the Midweek Reset is $1,300, other stays $650 a night.
 let priceFn = null; const priceCalls = [];
 const defaultPrice = (a, d) => { const n = Math.round((new Date(d) - new Date(a)) / 864e5); return n === 3 && new Date(a + 'T12:00:00Z').getUTCDay() === 1 ? 1300 : n * 650; };
-async function visit(browser, tz, { url = 'http://nook.test/', storage, html, after, cookies, js, clock, viewport } = {}) {
-  const ctx = await browser.newContext(Object.assign({ timezoneId: tz }, viewport ? { viewport } : {})); const page = await ctx.newPage(); const hits = [], beacons = [];
+async function visit(browser, tz, { url = 'http://nook.test/', storage, html, after, cookies, js, clock, viewport, touch } = {}) {
+  const ctx = await browser.newContext(Object.assign({ timezoneId: tz }, viewport ? { viewport } : {}, touch ? { hasTouch: true, isMobile: true } : {})); const page = await ctx.newPage(); const hits = [], beacons = [];
   if (clock) await page.clock.setFixedTime(new Date(clock));
   if (cookies) await page.addInitScript(c => { c.forEach(x => { document.cookie = x + '; path=/'; }); }, cookies);
   await page.route('**/*', r => {
@@ -399,9 +399,11 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await fill(s.page, { 'nook-alert-name': 'Sarah', 'nook-alert-email': 'sarah@example.com' }); await s.page.check('#nook-alert-ok'); await s.page.click('#nook-alert-go'); await s.page.waitForTimeout(300);
   test('Alerts live: with analytics off the card still works (it is something the guest asked for) but sends no analytics', s.beacons.some(b => /"kind":"alert"/.test(b)) && (await ade(s.page)).length === 0);
   await s.ctx.close();
-  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, clock: ALR_CLOCK, viewport: { width: 375, height: 700 } });
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, clock: ALR_CLOCK, viewport: { width: 375, height: 700 }, touch: true });
   await s.page.evaluate(() => { const b = document.querySelector('#nook-cookie-banner'); if (b) b.remove(); });
   await sized(s.page, [['Saturday, 13 February 2027', 'unavailable']]); await tapCell(s.page, 0);
+  const boxes = await s.page.evaluate(() => ['nook-alert-arr', 'nook-alert-dep', 'nook-alert-name', 'nook-alert-email'].map(id => { const e = document.getElementById(id); return [Math.round(e.getBoundingClientRect().height), getComputedStyle(e).fontSize]; }));
+  test('Alerts v1.2: on a phone all four boxes are the same height, with 16px text so Safari doesn\'t zoom in', boxes.every(b => b[0] === 42 && b[1] === '16px'), JSON.stringify(boxes));
   test('Alerts: card fits a phone screen, date boxes inside the card', !!(await acard(s.page)) && await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) &&
     await s.page.evaluate(() => { const c = document.getElementById('nook-alert-card').getBoundingClientRect(); return ['nook-alert-arr', 'nook-alert-dep'].every(id => document.getElementById(id).getBoundingClientRect().right <= c.right - 10); }));
   await s.page.locator('#nook-alert-card').screenshot({ path: process.env.NOOK_ALERT_SHOT || '/tmp/nook-alert-phone.png' });
@@ -413,11 +415,15 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await dlg(s.page, [['Saturday, 12 December 2026', 'disabled unavailable'], ['Monday, 14 December 2026', 'unavailable'], ['Friday, 18 December 2026', '']]); await s.page.waitForTimeout(450);
   const H1 = await hintText(s.page), hb = await s.page.evaluate(() => { const h = document.getElementById('nook-alert-hint').getBoundingClientRect(), d = document.getElementById('dlg').getBoundingClientRect(); return [Math.round(h.top - d.bottom), Math.round(h.width - d.width)]; });
   test('Alerts v1.1: while the calendar shows a booked date, a note sits just under it', H1 === 'Crossed-out dates are booked. Tap one and we’ll email you if it comes free.' && hb[0] >= 0 && hb[0] <= 10 && hb[1] === 0, JSON.stringify([H1, hb]));
+  await s.page.evaluate(() => { const t = document.createElement('div'); t.id = 'lodgify-tip'; t.setAttribute('role', 'tooltip'); t.setAttribute('data-testid', 'calendar-calendar-tooltip-14-12'); t.style.cssText = 'position:absolute;z-index:100000;top:10px;left:10px'; t.textContent = 'Not available for check-in/check-out'; document.body.appendChild(t); });
+  const lodgifyTip = p => p.evaluate(() => getComputedStyle(document.getElementById('lodgify-tip')).display !== 'none');
   await s.page.hover('[data-testid="calendar-calendar-cell-1"]'); await s.page.waitForTimeout(100);
-  const tipT = await s.page.evaluate(() => { const t = document.getElementById('nook-alert-tip'); return t ? t.textContent : null; });
+  const tipT = await s.page.evaluate(() => { const t = document.getElementById('nook-alert-tip'); return t ? t.textContent : null; }), lodgifyHidden = !(await lodgifyTip(s.page));
   await s.page.hover('[data-testid="calendar-calendar-cell-2"]'); await s.page.waitForTimeout(100);
-  const tipGone = await s.page.evaluate(() => !document.getElementById('nook-alert-tip'));
+  const tipGone = await s.page.evaluate(() => !document.getElementById('nook-alert-tip')), lodgifyBack = await lodgifyTip(s.page);
   test('Alerts v1.1: pointing at a booked date shows "Booked. Tap to get an email if it comes free."; a free date shows nothing', tipT === 'Booked. Tap to get an email if it comes free.' && tipGone, String(tipT));
+  test('Alerts v1.2: Lodgify\'s own tooltip is hidden while ours shows, and comes back on other dates', lodgifyHidden && lodgifyBack, JSON.stringify([lodgifyHidden, lodgifyBack]));
+  await s.page.evaluate(() => document.getElementById('lodgify-tip').remove());
   await s.page.click('#nook-alert-hint'); await s.page.waitForTimeout(250); A = await acard(s.page);
   test('Alerts v1.1: tapping the note opens the card with no dates yet', !!A && /Dates already booked\?/.test(A.text) && A.arr === '' && A.dep === '' && !(await hintText(s.page)), JSON.stringify(A));
   await s.page.click('#nook-alert-close');
