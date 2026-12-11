@@ -371,6 +371,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await tapCell(s.page, 0); let A = await acard(s.page);
   test('Alerts: preview, tapping a taken Saturday (even one Lodgify ignores) opens the card for Fri 12 to Sun 14 Feb', !!A && /These nights are taken/.test(A.text) && /Cancellations do happen\. Leave your details and we’ll email you if your dates come free\./.test(A.text) && A.arr === '2027-02-12' && A.dep === '2027-02-14' && /Email me if these dates come free\. I can unsubscribe any time\./.test(A.text), JSON.stringify(A));
   await tapCell(s.page, 1); A = await acard(s.page);
+  test('Alerts v1.4: the card says the check-in and check-out days up front', /Check-in is Monday to Friday and check-out Sunday to Thursday, with a two-night minimum\./.test(A.text), A.text);
   test('Alerts: a taken Tuesday fills Tue to Thu', !!A && A.arr === '2027-02-16' && A.dep === '2027-02-18', JSON.stringify(A));
   await s.page.click('#nook-alert-close');
   await sized(s.page, [['Sunday, 13 December 2026', 'disabled unavailable']]); await tapCell(s.page, 0); A = await acard(s.page);
