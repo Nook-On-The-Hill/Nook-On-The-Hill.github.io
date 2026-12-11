@@ -1,4 +1,4 @@
-/* Nook date alerts card v1.3 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
+/* Nook date alerts card v1.4 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
    never tap a booked date, so the calendar now says so: while it shows booked dates (Lodgify crosses them out), a note sits
    just under it, "Crossed-out dates are booked. Tap one and we'll email you if it comes free." (tapping the note opens the card with no dates yet), and on a
    computer, pointing at a booked date shows "Booked. Tap to get an email if it comes free."
@@ -10,7 +10,9 @@
    Sunday check-in now moves to that weekend's Friday at once, with a note (or to the Monday after, if that Friday is today or
    past), and check-out is a list of the allowed days only, "Sun 14 Feb (2 nights)": 2 to 14 nights, never a Friday or
    Saturday. Check-in and check-out sit one under the other so the list fits a phone. Tapping a booked day of a weekend
-   whose Friday is today or past opens the card with no dates, rather than a check-in that can't be watched.)
+   whose Friday is today or past opens the card with no dates, rather than a check-in that can't be watched.
+   v1.4, Benj: a short line above the dates says the rules up front: "Check-in is Monday to Friday and check-out Sunday to
+   Thursday, with a two-night minimum.")
    On the book page, a guest who taps a crossed-out (taken) date in Lodgify's calendar, before picking a check-in, gets a card
    under the search bar: "These nights are taken. Cancellations do happen..." with check-in (the tapped date, moved back to
    the Friday if it was a weekend), check-out (the end of that block), first name, email and a tick to agree.
@@ -145,6 +147,9 @@
     var ai = el('input'), di = el('select'), ni = el('input'), ei = el('input'), hp = el('input');
     ai.type = 'date'; ai.id = 'nook-alert-arr'; di.id = 'nook-alert-dep';
     ai.min = ymd(add(today(), 1)); ai.max = ymd(add(today(), 400)); ai.value = arr || '';
+    var rules = el('div', 'font-size:12px;line-height:1.4;color:#6b5d4d;margin:-4px 0 10px;',
+      'Check-in is Monday to Friday and check-out Sunday to Thursday, with a two-night minimum.');
+    rules.id = 'nook-alert-rules'; body.appendChild(rules);
     body.appendChild(field('Check-in', ai));
     var note = el('div', 'display:none;font-size:12px;line-height:1.4;color:#6b5d4d;margin:-4px 0 8px;'); note.id = 'nook-alert-note'; note.setAttribute('role', 'status');
     body.appendChild(note);
