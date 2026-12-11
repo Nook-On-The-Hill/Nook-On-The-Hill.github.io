@@ -1,11 +1,16 @@
-/* Nook date alerts card v1.2 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
+/* Nook date alerts card v1.3 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
    never tap a booked date, so the calendar now says so: while it shows booked dates (Lodgify crosses them out), a note sits
    just under it, "Crossed-out dates are booked. Tap one and we'll email you if it comes free." (tapping the note opens the card with no dates yet), and on a
    computer, pointing at a booked date shows "Booked. Tap to get an email if it comes free."
    v1.2, Benj: Lodgify shows its own "Not available for check-in/check-out" tooltip on the same dates, so the two boxes
    overlapped. While our tooltip shows, Lodgify's is hidden; on free weekend days ours doesn't show, so Lodgify's stays.
    Also v1.2: on an iPhone the date boxes were taller than the other boxes and the check-out box ran past the card's edge;
-   all boxes are now 42px high with no browser styling, and 16px text on touch screens so Safari doesn't zoom in.)
+   all boxes are now 42px high with no browser styling, and 16px text on touch screens so Safari doesn't zoom in.
+   v1.3, Benj: guests could change the card's dates to a weekend check-in or a Friday or Saturday check-out. A Saturday or
+   Sunday check-in now moves to that weekend's Friday at once, with a note (or to the Monday after, if that Friday is today or
+   past), and check-out is a list of the allowed days only, "Sun 14 Feb (2 nights)": 2 to 14 nights, never a Friday or
+   Saturday. Check-in and check-out sit one under the other so the list fits a phone. Tapping a booked day of a weekend
+   whose Friday is today or past opens the card with no dates, rather than a check-in that can't be watched.)
    On the book page, a guest who taps a crossed-out (taken) date in Lodgify's calendar, before picking a check-in, gets a card
    under the search bar: "These nights are taken. Cancellations do happen..." with check-in (the tapped date, moved back to
    the Friday if it was a weekend), check-out (the end of that block), first name, email and a tick to agree.
@@ -41,11 +46,30 @@
   function add(d, n) { return new Date(d.getTime() + n * 864e5); }
   function today() { var t = new Date(); return new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate(), 12)); }
 
-  // The block around a tapped date: weekends start on the Friday, then check-out at the end of that block.
+  // House rules for the card's dates (v1.3): check-in Monday to Friday, check-out never a Friday or Saturday, 2 to 14 nights.
+  var BLOCK_NIGHTS = { 1: 3, 2: 2, 3: 4, 4: 3, 5: 2 };       // the usual block: Mon-Thu, Tue-Thu, Wed-Sun, Thu-Sun, Fri-Sun
+  // A Saturday or Sunday check-in moves to that weekend's Friday, or to the Monday after once that Friday is today or past.
+  function fixArr(A) {
+    var w = A.getUTCDay();
+    if (w !== 6 && w !== 0) return A;
+    var fri = add(A, w === 6 ? -1 : -2);
+    return fri > today() ? fri : add(A, w === 6 ? 2 : 1);
+  }
+  function short(d) {
+    var s = DAY[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()].substring(0, 3);
+    return d.getUTCFullYear() === today().getUTCFullYear() ? s : s + ' ' + d.getUTCFullYear();
+  }
+  function depChoices(A) {
+    var out = [];
+    for (var n = 2; n <= 14; n++) { var D = add(A, n), w = D.getUTCDay(); if (w !== 5 && w !== 6) out.push({ v: ymd(D), t: short(D) + ' (' + n + ' nights)' }); }
+    return out;
+  }
+  // The block around a tapped date: weekends start on the Friday, then check-out at the end of that block. Null when the
+  // tapped day is in a weekend whose Friday is today or past (that weekend can't be watched).
   function around(d) {
-    var w = d.getUTCDay(), a = w === 6 ? add(d, -1) : w === 0 ? add(d, -2) : d, aw = a.getUTCDay();
-    var nights = aw === 5 ? 2 : aw === 1 ? 3 : aw === 2 ? 2 : aw === 3 ? 4 : 3;     // Fri-Sun, Mon-Thu, Tue-Thu, Wed-Sun, Thu-Sun
-    return { arr: a, dep: add(a, nights) };
+    var a = fixArr(d);
+    if ((d.getUTCDay() === 6 || d.getUTCDay() === 0) && a.getUTCDay() !== 5) return null;
+    return { arr: a, dep: add(a, BLOCK_NIGHTS[a.getUTCDay()]) };
   }
 
   // What's wrong with the dates and details ('' if nothing). Matches the beacon's and NookOS's checks.
@@ -95,7 +119,7 @@
     st.textContent = '#nook-alert-card input[type="date"]{min-width:0;text-align:left}' +
       '#nook-alert-card input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:22px}' +
       '#nook-alert-card input[type="date"]::-webkit-datetime-edit{padding:0}' +
-      '@media (pointer:coarse){#nook-alert-card input{font-size:16px!important}}';   // 16px stops iPhones zooming in when a box is tapped
+      '@media (pointer:coarse){#nook-alert-card input,#nook-alert-card select{font-size:16px!important}}';   // 16px stops iPhones zooming in when a box is tapped
     (document.head || document.documentElement).appendChild(st);
   }
   function field(label, input) {
@@ -118,12 +142,41 @@
     var body = el('div');
     body.appendChild(el('div', 'font-size:14px;line-height:1.5;margin:0 0 12px;color:#4a4036;',
       'Cancellations do happen. Leave your details and we\u2019ll email you if your dates come free.'));
-    var row = el('div', 'display:flex;gap:8px;');
-    var ai = el('input'), di = el('input'), ni = el('input'), ei = el('input'), hp = el('input');
-    ai.type = di.type = 'date'; ai.id = 'nook-alert-arr'; di.id = 'nook-alert-dep';
-    ai.min = di.min = ymd(add(today(), 1)); ai.value = arr || ''; di.value = dep || '';
-    var c1 = field('Check-in', ai), c2 = field('Check-out', di); c1.style.flex = c2.style.flex = '1 1 0'; c1.style.minWidth = c2.style.minWidth = '0';
-    row.appendChild(c1); row.appendChild(c2); body.appendChild(row);
+    var ai = el('input'), di = el('select'), ni = el('input'), ei = el('input'), hp = el('input');
+    ai.type = 'date'; ai.id = 'nook-alert-arr'; di.id = 'nook-alert-dep';
+    ai.min = ymd(add(today(), 1)); ai.max = ymd(add(today(), 400)); ai.value = arr || '';
+    body.appendChild(field('Check-in', ai));
+    var note = el('div', 'display:none;font-size:12px;line-height:1.4;color:#6b5d4d;margin:-4px 0 8px;'); note.id = 'nook-alert-note'; note.setAttribute('role', 'status');
+    body.appendChild(note);
+    body.appendChild(field('Check-out', di));
+    di.style.background = '#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'8\'%3E%3Cpath d=\'M1 1l5 5 5-5\' fill=\'none\' stroke=\'%236b5d4d\' stroke-width=\'1.5\'/%3E%3C/svg%3E") no-repeat right 12px center';
+    di.style.paddingRight = '32px'; di.style.cursor = 'pointer';
+    // Check-out offers only the days the house rules allow; it keeps the guest's choice when it still fits.
+    var fillDep = function (A, want) {
+      var keep = want || di.value, pick = '', list = A ? depChoices(A) : [];
+      di.textContent = '';
+      if (!A) { var o0 = el('option', '', 'Choose check-in first'); o0.value = ''; di.appendChild(o0); di.value = ''; return; }
+      for (var i = 0; i < list.length; i++) { var o = el('option', '', list[i].t); o.value = list[i].v; di.appendChild(o); if (list[i].v === keep) pick = keep; }
+      di.value = pick || ymd(add(A, BLOCK_NIGHTS[A.getUTCDay()] || 2));
+    };
+    var lastArr = arr || '';                                  // the 'input' and 'change' events both fire for one pick
+    var onArr = function () {
+      if (ai.value === lastArr) return;
+      var A = day(ai.value);
+      note.textContent = ''; note.style.display = 'none';
+      if (!A) { lastArr = ai.value; fillDep(null); return; }
+      var F = fixArr(A);
+      if (F.getTime() !== A.getTime()) {
+        ai.value = ymd(F);
+        note.textContent = F.getUTCDay() === 5 ? 'Weekend stays start on a Friday, so check-in is now ' + short(F) + '.'
+                                               : 'Weekend check-ins are on Fridays, so the next check-in is ' + short(F) + '.';
+        note.style.display = 'block';
+      }
+      lastArr = ai.value;
+      fillDep(F);
+    };
+    ai.addEventListener('change', onArr); ai.addEventListener('input', onArr);
+    fillDep(day(arr || ''), dep || '');
     ni.type = 'text'; ni.id = 'nook-alert-name'; ni.autocomplete = 'given-name'; ni.maxLength = 40;
     ei.type = 'email'; ei.id = 'nook-alert-email'; ei.autocomplete = 'email'; ei.maxLength = 120;
     body.appendChild(field('First name', ni)); body.appendChild(field('Email', ei));
@@ -193,7 +246,7 @@
     var b = around(d);
     setTimeout(function () {
       try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (x) {}
-      open(ymd(b.arr), ymd(b.dep), 'tapped_date');
+      open(b ? ymd(b.arr) : '', b ? ymd(b.dep) : '', 'tapped_date');
     }, 0);
   }
   document.addEventListener('pointerdown', onTap, true);

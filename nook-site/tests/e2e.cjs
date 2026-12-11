@@ -357,7 +357,9 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   const sized = (p, list) => p.evaluate(list => { document.getElementById('pop').innerHTML = list.map(([l, c], i) => '<div data-testid="calendar-calendar-cell-' + i + '" aria-label="' + l + '" class="' + c + ' css-x" style="display:inline-block;width:40px;height:40px;' + (/unavailable/.test(c) ? 'pointer-events:none;' : '') + '"></div>').join(''); }, list);
   const tapCell = async (p, i) => { const b = await p.locator('[data-testid="calendar-calendar-cell-' + i + '"]').boundingBox(); await p.mouse.click(b.x + 20, b.y + 20); await p.waitForTimeout(250); };
   const acard = p => p.evaluate(() => { const c = document.getElementById('nook-alert-card'); if (!c) return null; const v = id => (document.getElementById(id) || {}).value; return { text: c.innerText, arr: v('nook-alert-arr'), dep: v('nook-alert-dep'), msg: (document.getElementById('nook-alert-msg') || {}).textContent }; });
-  const fill = async (p, o) => { for (const [id, v] of Object.entries(o)) await p.fill('#' + id, v); };
+  const fill = async (p, o) => { for (const [id, v] of Object.entries(o)) { if ((await p.$eval('#' + id, e => e.tagName)) === 'SELECT') await p.selectOption('#' + id, v); else await p.fill('#' + id, v); } };
+  const deps = p => p.evaluate(() => Array.from(document.querySelectorAll('#nook-alert-dep option')).map(o => [o.value, o.textContent]));
+  const note = p => p.evaluate(() => { const n = document.getElementById('nook-alert-note'); return n && n.style.display !== 'none' ? n.textContent : ''; });
   const ade = p => p.evaluate(() => Array.from(window.dataLayer || []).filter(a => a[0] === 'event' && a[1] === 'nook_date_alert').map(a => a[2]));
   test('Alerts: off in the built file until Benj has tried it (LIVE false), and the live copy differs', /var LIVE = false;\n  var KEY = 'nook_preview_alerts';/.test(bundle) && alrOn !== bundle);
   s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: BLK_HTML, clock: ALR_CLOCK });
@@ -370,15 +372,34 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   test('Alerts: preview, tapping a taken Saturday (even one Lodgify ignores) opens the card for Fri 12 to Sun 14 Feb', !!A && /These nights are taken/.test(A.text) && /Cancellations do happen\. Leave your details and we’ll email you if your dates come free\./.test(A.text) && A.arr === '2027-02-12' && A.dep === '2027-02-14' && /Email me if these dates come free\. I can unsubscribe any time\./.test(A.text), JSON.stringify(A));
   await tapCell(s.page, 1); A = await acard(s.page);
   test('Alerts: a taken Tuesday fills Tue to Thu', !!A && A.arr === '2027-02-16' && A.dep === '2027-02-18', JSON.stringify(A));
-  await s.page.click('#nook-alert-close'); await tapCell(s.page, 2); const freeTap = await acard(s.page);
+  await s.page.click('#nook-alert-close');
+  await sized(s.page, [['Sunday, 13 December 2026', 'disabled unavailable']]); await tapCell(s.page, 0); A = await acard(s.page);
+  test('Alerts v1.3: tapping this weekend when its Friday is today opens the card with no dates (that weekend can\'t be watched)', !!A && /Dates already booked\?/.test(A.text) && A.arr === '' && A.dep === '', JSON.stringify(A));
+  await s.page.click('#nook-alert-close');
+  await sized(s.page, [['Saturday, 13 February 2027', 'unavailable'], ['Tuesday, 16 February 2027', 'unavailable'], ['Monday, 22 February 2027', ''], ['Thursday, 10 December 2026', 'unavailable']]);
+  await tapCell(s.page, 2); const freeTap = await acard(s.page);
   await tapCell(s.page, 3); const pastTap = await acard(s.page);
   await sized(s.page, [['Saturday, 13 February 2027', 'unavailable'], ['Friday, 19 February 2027', 'selected selection-start']]); await tapCell(s.page, 0); const selTap = await acard(s.page);
   test('Alerts: no card for a free day, a past day, or once a check-in is picked (grey then means something else)', !freeTap && !pastTap && !selTap, JSON.stringify([freeTap, pastTap, selTap]));
   await sized(s.page, [['Saturday, 13 February 2027', 'unavailable']]); await tapCell(s.page, 0);
+  // v1.3 (Benj): the card's own dates can't break the house rules.
+  const D0 = await deps(s.page);
+  test('Alerts v1.3: check-out is a list of allowed days only (2 to 14 nights, never a Friday or Saturday), with the nights shown',
+    D0.length === 10 && D0[0][0] === '2027-02-14' && D0[0][1] === 'Sun 14 Feb 2027 (2 nights)' && D0.every(([v]) => ![5, 6].includes(new Date(v + 'T12:00:00Z').getUTCDay())) && D0[D0.length - 1][0] === '2027-02-25' && (await acard(s.page)).dep === '2027-02-14', JSON.stringify(D0));
+  await fill(s.page, { 'nook-alert-arr': '2027-02-13' }); await s.page.waitForTimeout(50);
+  let A13 = await acard(s.page), N13 = await note(s.page);
+  test('Alerts v1.3: picking a Saturday check-in moves it to that Friday at once and says why', A13.arr === '2027-02-12' && N13 === 'Weekend stays start on a Friday, so check-in is now Fri 12 Feb 2027.' && A13.dep === '2027-02-14', JSON.stringify([A13.arr, A13.dep, N13]));
+  await fill(s.page, { 'nook-alert-dep': '2027-02-16' }); await fill(s.page, { 'nook-alert-arr': '2027-02-15' }); await s.page.waitForTimeout(50);
+  A13 = await acard(s.page);
+  test('Alerts v1.3: a new check-in drops a check-out that no longer fits and offers the usual block (Mon to Thu); the note clears', A13.arr === '2027-02-15' && A13.dep === '2027-02-18' && (await note(s.page)) === '', JSON.stringify(A13));
+  await fill(s.page, { 'nook-alert-dep': '2027-02-21' }); await fill(s.page, { 'nook-alert-arr': '2027-02-17' }); await s.page.waitForTimeout(50);
+  test('Alerts v1.3: a check-out that still fits is kept when check-in changes', (await acard(s.page)).dep === '2027-02-21');
+  await fill(s.page, { 'nook-alert-arr': '2026-12-13' }); await s.page.waitForTimeout(50);
+  A13 = await acard(s.page);
+  test('Alerts v1.3: a Sunday check-in in a weekend whose Friday is today moves to the Monday', A13.arr === '2026-12-14' && A13.dep === '2026-12-17' && (await note(s.page)) === 'Weekend check-ins are on Fridays, so the next check-in is Mon 14 Dec.', JSON.stringify([A13, await note(s.page)]));
   const msgFor = async o => { await fill(s.page, Object.assign({ 'nook-alert-arr': '2027-02-12', 'nook-alert-dep': '2027-02-14', 'nook-alert-name': 'Sarah', 'nook-alert-email': 'sarah@example.com' }, o)); await s.page.click('#nook-alert-go'); await s.page.waitForTimeout(80); return (await acard(s.page)).msg; };
-  const msgs = [await msgFor({ 'nook-alert-arr': '2027-02-13', 'nook-alert-dep': '2027-02-15' }), await msgFor({ 'nook-alert-arr': '2027-02-10', 'nook-alert-dep': '2027-02-12' }),
-    await msgFor({ 'nook-alert-dep': '2027-02-13' }), await msgFor({ 'nook-alert-name': '' }), await msgFor({ 'nook-alert-email': 'sarah@' }), await msgFor({})];
-  test('Alerts: house rules and details checked in the card, in plain words', msgs[0] === 'Check-in can’t be a Saturday or Sunday.' && msgs[1] === 'Check-out can’t be a Friday or Saturday.' && msgs[2] === 'Stays are 2 nights or more.' && msgs[3] === 'Add your first name.' && msgs[4] === 'Check your email address.' && msgs[5] === 'Tick the box so we can email you.' && s.beacons.length === 0, JSON.stringify(msgs));
+  const msgs = [await msgFor({ 'nook-alert-arr': '2026-12-10', 'nook-alert-dep': '2026-12-13' }), await msgFor({ 'nook-alert-name': '' }), await msgFor({ 'nook-alert-email': 'sarah@' }), await msgFor({})];
+  test('Alerts: details checked in the card, in plain words', msgs[0] === 'Check-in needs to be tomorrow or later.' && msgs[1] === 'Add your first name.' && msgs[2] === 'Check your email address.' && msgs[3] === 'Tick the box so we can email you.' && s.beacons.length === 0, JSON.stringify(msgs));
   await s.page.check('#nook-alert-ok'); await s.page.click('#nook-alert-go'); await s.page.waitForTimeout(300);
   const sentA = s.beacons.map(b => { try { return JSON.parse(b); } catch (e) { return {}; } }).filter(b => b.kind === 'alert');
   A = await acard(s.page);
