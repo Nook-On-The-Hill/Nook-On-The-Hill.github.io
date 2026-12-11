@@ -353,7 +353,8 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   test('Blocks: test copy of the book page has the real Lodgify bar, the prompt from src, and is kept out of search engines', /id="lodgify-search-bar"/.test(pv) && /data-website-id="414082"/.test(pv) && /src="\.\.\/src\/blocks\.js/.test(pv) && /noindex/.test(pv) && /nook_preview_blocks/.test(pv));
   // 9d. Date alerts card v1.0 (11 Dec 2026): preview only until LIVE is set. Today is pinned to Fri 11 Dec 2026.
   const ALR_CLOCK = '2026-12-11T10:00:00+11:00';
-  const alrOn = bundle.replace("var LIVE = false;\n  var KEY = 'nook_preview_alerts';", "var LIVE = true;\n  var KEY = 'nook_preview_alerts';");
+  // v1.5: the built file is live; the preview-only behaviour is still tested on an off copy.
+  const alrOn = bundle, alrOff = bundle.replace("var LIVE = true;\n  var KEY = 'nook_preview_alerts';", "var LIVE = false;\n  var KEY = 'nook_preview_alerts';");
   const sized = (p, list) => p.evaluate(list => { document.getElementById('pop').innerHTML = list.map(([l, c], i) => '<div data-testid="calendar-calendar-cell-' + i + '" aria-label="' + l + '" class="' + c + ' css-x" style="display:inline-block;width:40px;height:40px;' + (/unavailable/.test(c) ? 'pointer-events:none;' : '') + '"></div>').join(''); }, list);
   const tapCell = async (p, i) => { const b = await p.locator('[data-testid="calendar-calendar-cell-' + i + '"]').boundingBox(); await p.mouse.click(b.x + 20, b.y + 20); await p.waitForTimeout(250); };
   const acard = p => p.evaluate(() => { const c = document.getElementById('nook-alert-card'); if (!c) return null; const v = id => (document.getElementById(id) || {}).value; return { text: c.innerText, arr: v('nook-alert-arr'), dep: v('nook-alert-dep'), msg: (document.getElementById('nook-alert-msg') || {}).textContent }; });
@@ -361,12 +362,12 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   const deps = p => p.evaluate(() => Array.from(document.querySelectorAll('#nook-alert-dep option')).map(o => [o.value, o.textContent]));
   const note = p => p.evaluate(() => { const n = document.getElementById('nook-alert-note'); return n && n.style.display !== 'none' ? n.textContent : ''; });
   const ade = p => p.evaluate(() => Array.from(window.dataLayer || []).filter(a => a[0] === 'event' && a[1] === 'nook_date_alert').map(a => a[2]));
-  test('Alerts: off in the built file until Benj has tried it (LIVE false), and the live copy differs', /var LIVE = false;\n  var KEY = 'nook_preview_alerts';/.test(bundle) && alrOn !== bundle);
-  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: BLK_HTML, clock: ALR_CLOCK });
+  test('Alerts v1.5: live in the built file (LIVE true, Benj 11 Dec 2026), and the off copy differs', /var LIVE = true;\n  var KEY = 'nook_preview_alerts';/.test(bundle) && alrOff !== bundle);
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: BLK_HTML, js: alrOff, clock: ALR_CLOCK });
   await sized(s.page, [['Saturday, 13 February 2027', 'unavailable']]); await tapCell(s.page, 0);
   test('Alerts: without the preview link, tapping a taken date does nothing', !(await acard(s.page)) && !(await s.page.evaluate(() => window.__nookAlerts)));
   await s.ctx.close();
-  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, clock: ALR_CLOCK });
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, js: alrOff, clock: ALR_CLOCK });
   await sized(s.page, [['Saturday, 13 February 2027', 'unavailable'], ['Tuesday, 16 February 2027', 'unavailable'], ['Monday, 22 February 2027', ''], ['Thursday, 10 December 2026', 'unavailable']]);
   await tapCell(s.page, 0); let A = await acard(s.page);
   test('Alerts: preview, tapping a taken Saturday (even one Lodgify ignores) opens the card for Fri 12 to Sun 14 Feb', !!A && /These nights are taken/.test(A.text) && /Cancellations do happen\. Leave your details and we’ll email you if your dates come free\./.test(A.text) && A.arr === '2027-02-12' && A.dep === '2027-02-14' && /Email me if these dates come free\. I can unsubscribe any time\./.test(A.text), JSON.stringify(A));
@@ -421,7 +422,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await fill(s.page, { 'nook-alert-name': 'Sarah', 'nook-alert-email': 'sarah@example.com' }); await s.page.check('#nook-alert-ok'); await s.page.click('#nook-alert-go'); await s.page.waitForTimeout(300);
   test('Alerts live: with analytics off the card still works (it is something the guest asked for) but sends no analytics', s.beacons.some(b => /"kind":"alert"/.test(b)) && (await ade(s.page)).length === 0);
   await s.ctx.close();
-  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, clock: ALR_CLOCK, viewport: { width: 375, height: 700 }, touch: true });
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, js: alrOff, clock: ALR_CLOCK, viewport: { width: 375, height: 700 }, touch: true });
   await s.page.evaluate(() => { const b = document.querySelector('#nook-cookie-banner'); if (b) b.remove(); });
   await sized(s.page, [['Saturday, 13 February 2027', 'unavailable']]); await tapCell(s.page, 0);
   const boxes = await s.page.evaluate(() => ['nook-alert-arr', 'nook-alert-dep', 'nook-alert-name', 'nook-alert-email'].map(id => { const e = document.getElementById(id); return [Math.round(e.getBoundingClientRect().height), getComputedStyle(e).fontSize]; }));
@@ -433,7 +434,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   // v1.1 (Benj): the calendar says booked dates can be watched: a note under it, and a tooltip on a computer.
   const dlg = (p, list) => p.evaluate(list => { document.getElementById('pop').innerHTML = '<div role="dialog" id="dlg" style="position:fixed;top:60px;left:20px;width:320px;background:#fff">' + list.map(([l, c], i) => '<div data-testid="calendar-calendar-cell-' + i + '" aria-label="' + l + '" class="' + c + ' css-x" style="display:inline-block;width:40px;height:40px"></div>').join('') + '</div>'; }, list);
   const hintText = p => p.evaluate(() => { const h = document.getElementById('nook-alert-hint'); return h ? h.innerText : null; });
-  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, clock: ALR_CLOCK });
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, js: alrOff, clock: ALR_CLOCK });
   await dlg(s.page, [['Saturday, 12 December 2026', 'disabled unavailable'], ['Monday, 14 December 2026', 'unavailable'], ['Friday, 18 December 2026', '']]); await s.page.waitForTimeout(450);
   const H1 = await hintText(s.page), hb = await s.page.evaluate(() => { const h = document.getElementById('nook-alert-hint').getBoundingClientRect(), d = document.getElementById('dlg').getBoundingClientRect(); return [Math.round(h.top - d.bottom), Math.round(h.width - d.width)]; });
   test('Alerts v1.1: while the calendar shows a booked date, a note sits just under it', H1 === 'Crossed-out dates are booked. Tap one and we’ll email you if it comes free.' && hb[0] >= 0 && hb[0] <= 10 && hb[1] === 0, JSON.stringify([H1, hb]));
@@ -461,7 +462,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   const AE2 = await ade(s.page);
   test('Alerts v1.1 live: a card opened from the note says so in analytics (nook_where calendar_note)', AE2.length === 1 && AE2[0].nook_result === 'shown' && AE2[0].nook_where === 'calendar_note', JSON.stringify(AE2));
   await s.ctx.close();
-  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, clock: ALR_CLOCK, viewport: { width: 375, height: 700 } });
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=alerts', html: BLK_HTML, js: alrOff, clock: ALR_CLOCK, viewport: { width: 375, height: 700 } });
   await s.page.evaluate(() => { const b = document.querySelector('#nook-cookie-banner'); if (b) b.remove(); });
   await s.page.evaluate(() => { document.getElementById('pop').innerHTML = '<div role="dialog" id="dlg" style="position:fixed;top:0;left:0;width:375px;height:640px;background:#fff"><div data-testid="calendar-calendar-cell-0" aria-label="Monday, 14 December 2026" class="unavailable" style="width:40px;height:40px"></div></div>'; }); await s.page.waitForTimeout(450);
   const ph = await s.page.evaluate(() => { const h = document.getElementById('nook-alert-hint').getBoundingClientRect(); return [h.left >= 0, h.right <= innerWidth, h.bottom <= innerHeight, h.top >= 0]; });
