@@ -1109,10 +1109,11 @@ try {
    MEASURED for visitors who allow analytics, as nook_engage with nook_what "share", which the vault's Site Events tab already
    collects (Kind share, Detail below): sent, copied, back_card, opened, opened_gone, book. No exact dates, nothing personal.
    The dates a guest searched are kept in this tab only (session storage), so the back card knows what to offer.
-   NOT LIVE: LIVE is false, so only a browser that has opened any page with ?nook_preview=share sees it (remembered until
-   ?nook_preview=off), or the test page preview/book.html. Preview sends no events. */
+   LIVE for every visitor since 24 Dec 2026 (Benj, after trying the test page on his phone: "worked great, let's go live").
+   Set LIVE to false to switch it off again; then only a browser that has opened any page with ?nook_preview=share sees it
+   (remembered until ?nook_preview=off), or the test page preview/book.html, and it sends no events. */
 (function () {
-  var LIVE = false;
+  var LIVE = true;
   var KEY = 'nook_preview_share';
   var HOME = 'https://nookonthehill.com.au/', BOOK = HOME + 'book';
   var CHECKOUT = 'https://checkout.lodgify.com/en/nookonthehill/449094/reservation?currency=AUD';

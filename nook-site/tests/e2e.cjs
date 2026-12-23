@@ -470,7 +470,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await s.page.locator('#nook-alert-hint').screenshot({ path: process.env.NOOK_HINT_SHOT || '/tmp/nook-alert-hint.png' });
   await s.ctx.close();
   test('Alerts: the test copy of the book page loads the card from src with the preview on', /src="\.\.\/src\/alerts\.js/.test(pv) && /nook_preview_alerts/.test(pv));
-  // 9e. Share dates v1.0 (24 Dec 2026): preview only until LIVE is set. Today is pinned to Thu 24 Dec 2026.
+  // 9e. Share dates v1.0 (live 24 Dec 2026); the preview-only behaviour is still tested on an off copy. Today is pinned to Thu 24 Dec 2026.
   const SHR_CLOCK = '2026-12-24T10:00:00+11:00', SHR_OFF = "var LIVE = false;\n  var KEY = 'nook_preview_share';";
   const shrOff = bundle.replace("var LIVE = true;\n  var KEY = 'nook_preview_share';", SHR_OFF), shrOn = shrOff.replace(SHR_OFF, SHR_OFF.replace('false', 'true'));
   const SP = 'http://nook.test/book?nook_preview=share';
@@ -478,7 +478,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   const scard = p => p.evaluate(() => { const c = document.getElementById('nook-share-card'), b = document.getElementById('nook-share-book'), bar = document.getElementById('lodgify-search-bar'); return c ? { text: c.innerText, book: b && b.href, bookText: b && b.innerText, barHidden: getComputedStyle(bar).display === 'none' } : null; });
   const stubShare = (p, how) => p.evaluate(how => { window.__shared = []; window.__copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: how === 'none' ? undefined : { writeText: t => { window.__copied.push(t); return Promise.resolve(); } } });
     Object.defineProperty(navigator, 'share', { configurable: true, value: how === 'menu' ? d => { window.__shared.push(d); return Promise.resolve(); } : how === 'cancel' ? () => Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' })) : undefined }); if (how === 'none') document.execCommand = () => false; }, how);
-  test('Share: the built file is off for visitors (LIVE false)', bundle.includes(SHR_OFF) && shrOn !== bundle);
+  test('Share: live in the built file (LIVE true, Benj 24 Dec 2026), and the off copy differs', shrOn === bundle && shrOff !== bundle);
   s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?dates=2027-02-12_2027-02-14', html: BLK_HTML, js: shrOff, clock: SHR_CLOCK });
   await pick(s.page, '2027-02-12', '2027-02-14'); await s.page.waitForTimeout(400);
   test('Share: without the preview link, no button and no card', !(await has(s.page, 'nook-share-go')) && !(await scard(s.page)) && !(await s.page.evaluate(() => window.__nookShare)));
