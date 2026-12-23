@@ -1,4 +1,6 @@
-/* Nook website events v1.3 (5 Dec 2026: newsletter sign-ups also counted from the Flodesk footer form, which replaces MailerLite.
+/* Nook website events v1.4 (24 Dec 2026: a "Go back to booking" link (data-nook-again, share.js) still counts as a Book click but not
+   as another date search, for Google Analytics or Meta, because it is the same guest's same dates.)
+   v1.3 (5 Dec 2026: newsletter sign-ups also counted from the Flodesk footer form, which replaces MailerLite.
    Flodesk's boxes have random names and no email type, so the sign-up counts when any box in the form holds an email address.)
    v1.2 (4 Dec 2026: the /book Search click also sends Meta a standard "Search" event, marketing consent
    only, with nights, arrival day, how far ahead, guests, stay month and whether it is a valid stay (2+ nights, not a
@@ -14,7 +16,7 @@
                        (exact arrival and departure too, so the vault can judge each search against bookings as they stood then).
    - nook_enquiry      contact form sent (form), Instagram or Facebook link, email or phone link.
    - nook_signup       newsletter form sent (Flodesk footer form; MailerLite still recognised until it is removed).
-   - nook_engage       first use of the gallery slideshow, the YouTube video link, and the key sections read
+   - nook_engage       (also sent by share.js with nook_what share) first use of the gallery slideshow, the YouTube video link, and the key sections read
                        (seen for 2 seconds): what's included, reviews, awards, press, the end of the page. */
 (function () {
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -76,7 +78,7 @@
     if (/(^|\.)lodgify\.com$/.test(host)) {
       send('nook_book_click', { nook_stage: 'checkout', nook_button: label(a) });
       var s = stay(u);
-      if (s) { metaSearch(s); s.nook_where = 'book_page'; s.nook_result = 'searched'; send('nook_date_search', s); }
+      if (s && !a.hasAttribute('data-nook-again')) { metaSearch(s); s.nook_where = 'book_page'; s.nook_result = 'searched'; send('nook_date_search', s); }
       return;
     }
     if (/nookonthehill\.com\.au$/.test(host) && /^\/book\/?$/.test(u.pathname) && !/^\/book\/?$/.test(location.pathname)) {
