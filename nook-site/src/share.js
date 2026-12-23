@@ -1,4 +1,6 @@
-/* Nook share dates v1.0 (24 Dec 2026; Benj: "yes I'd like you to build those on a test branch"; mockup "Nook share button options")
+/* Nook share dates v1.1 (24 Dec 2026: the button and cards also lift above the page text on Showit's new publishing system, where
+   elements are .shwt-element instead of .se. No change on the current one.)
+   v1.0 (24 Dec 2026; Benj: "yes I'd like you to build those on a test branch"; mockup "Nook share button options")
    Three things on the book page, one at a time:
    1. BUTTON: once dates are picked in Lodgify's search bar, "Send these dates to someone" sits under Search. It opens the
       phone's own share menu (text, WhatsApp, email). Where there is none (Android's in-app browsers such as Facebook's, some
@@ -166,7 +168,7 @@
       '#nook-share-card .nook-row{display:flex;flex-wrap:wrap;gap:10px}#nook-share-card .nook-row>*{flex:1 1 220px}';
     (document.head || document.documentElement).appendChild(st);
   }
-  function lift(on) { var b = bar(), se = b && b.closest && b.closest('.se'); if (se && se.classList.contains('nook-share-lift') !== on) se.classList.toggle('nook-share-lift', on); }
+  function lift(on) { var b = bar(), se = b && b.closest && b.closest('.se, .shwt-element'); if (se && se.classList.contains('nook-share-lift') !== on) se.classList.toggle('nook-share-lift', on); }
   function put(node) { css(); var b = bar(); b.parentNode.insertBefore(node, b.nextSibling); lift(true); }
 
   // 1. The button under the search bar.

@@ -566,6 +566,45 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   test('Share: the card fits a phone screen', !!(await scard(s.page)) && await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await s.ctx.close();
   test('Share: the test copy of the book page loads it from src with the preview on', /src="\.\.\/src\/share\.js/.test(pv) && /nook_preview_share/.test(pv));
+  // 9f. Showit's new publishing system (24 Dec 2026): same page, new names. Markup copied from the preview of the Nook's own site:
+  // elements are .shwt-element with a fixed z-index in the stylesheet, and the text below the search bar sits above it (13 over 9).
+  const V2_BOOK = `<style>.sbar{position:absolute;left:10px;top:10px;width:320px;z-index:9;transform:matrix(1,0,0,1,0,0)}.stxt{position:absolute;left:10px;top:120px;width:320px;height:400px;z-index:13}</style>
+<main><div class="shwt-canvas shwt-design-width s5r hero-canvas" data-id="s5r" data-slug="hero-canvas" style="position:relative;z-index:0;height:900px"><div class="shwt-element shwt-text stxt" id="v2txt"><div class="shwt-element-content">The Weekend Sanctuary</div></div>
+<div class="shwt-element shwt-codeembed sbar" id="v2bar"><div class="shwt-element-content shwt-std-mode"><div id="lodgify-search-bar"><section id="portable-search-bar"><a class="primary" id="lsearch" href="${LBASE}" onclick="return false">Search</a></section></div></div></div></div></main><div id="pop"></div>`;
+  const onTop = (p, id) => p.evaluate(id => { const c = document.getElementById(id); if (!c) return 'no card'; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); let under = 0, n = 0;
+    for (let y = r.top + 6; y < r.bottom - 4; y += 12) { if (y < 0 || y > innerHeight) continue; n++; const e = document.elementFromPoint(r.left + r.width / 2, y); if (!e || !c.contains(e)) under++; } return n && !under ? 'top' : under + ' of ' + n + ' covered'; }, id);
+  const v2z = p => p.evaluate(() => getComputedStyle(document.getElementById('v2bar')).zIndex);
+  const quiet = { nook_consent: '{"analytics":true,"marketing":true}', nook_consent_date: '2026-12-10T00:00:00.000Z' };   // no cookie notice over the card
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: V2_BOOK, clock: ALR_CLOCK, storage: quiet });
+  await sized(s.page, [['Tuesday, 29 December 2026', 'unavailable'], ['Wednesday, 30 December 2026', 'unavailable']]); await s.page.evaluate(() => { document.getElementById('pop').style.cssText = 'position:absolute;left:600px;top:10px'; }); await s.page.waitForTimeout(300);
+  await tapCell(s.page, 0); const v2a = await onTop(s.page, 'nook-alert-card'), v2az = await v2z(s.page);
+  test('New Showit: the date alerts card sits above the page text', v2a === 'top' && v2az === '30', v2a + ', z ' + v2az);
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: V2_BOOK, clock: ALR_CLOCK, storage: quiet });
+  await pick(s.page, '2027-02-08', '2027-02-10'); const v2b = await onTop(s.page, 'nook-block-prompt');
+  await s.page.click('#nook-block-keep'); await pick(s.page, '', ''); await s.page.waitForTimeout(400); const v2bz = await v2z(s.page);
+  test('New Showit: the midweek prompt sits above the page text, and the search bar goes back to its own level after', v2b === 'top' && v2bz === '9', v2b + ', z after ' + v2bz);
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?dates=2027-02-12_2027-02-14&guests=2&utm_source=share', html: V2_BOOK, clock: SHR_CLOCK, storage: quiet }); await s.page.waitForTimeout(500);
+  const v2c = await onTop(s.page, 'nook-share-card');
+  test('New Showit: the shared dates card sits above the page text', v2c === 'top', v2c);
+  await s.ctx.close();
+  const V2_EV = `<div class="shwt-canvas contact-nook-on-the-hill" data-slug="contact-nook-on-the-hill"><form id="f1" class="shwt-form" action=""></form><div class="shwt-element shwt-text"><textarea class="shwt-element-content" name="EMAIL" placeholder="email" form="f1" id="v2em"></textarea></div>
+<div class="shwt-element shwt-text"><div class="shwt-element-content shwt-subheading" data-form-submit="{}" form="f1" role="button" tabindex="0" id="v2sub">SUBMIT</div></div><div class="shwt-element shwt-text"><div class="shwt-element-content" role="button" tabindex="0" id="v2top">Scroll to top</div></div></div>
+<div class="shwt-canvas gallery-of-images" data-slug="gallery-of-images"><div class="shwt-element shwt-gallery"><shwt-widget-tiled-gallery class="shwt-element-content"><img id="v2pic" alt="" style="display:block;width:60px;height:60px"></shwt-widget-tiled-gallery></div></div>
+<div style="height:1500px">spacer</div><div class="shwt-canvas testimonial" data-slug="testimonial" id="" style="height:900px">reviews</div><div style="height:1500px">spacer</div><footer class="shwt-canvas footer-10" data-slug="footer-10" style="height:300px">end</footer>`;
+  s = await visit(browser, 'Australia/Melbourne', { html: V2_EV });
+  await s.page.evaluate(() => { const b = document.getElementById('nook-cookie-banner'); if (b) b.remove(); });
+  await s.page.click('#v2sub'); await s.page.click('#v2top'); const v2none = (await evs(s.page)).length;   // no email typed yet, and not a submit button: not counted
+  await s.page.fill('#v2em', 'guest@example.com'); await s.page.click('#v2top'); await s.page.click('#v2sub'); await s.page.click('#v2sub'); await s.page.click('#v2pic'); await s.page.click('#v2pic');
+  await s.page.evaluate(() => document.querySelector('[data-slug="testimonial"]').scrollIntoView()); await s.page.waitForTimeout(2400);
+  await s.page.evaluate(() => scrollTo(0, 1e6)); await s.page.waitForTimeout(2400);
+  const V2E = await evs(s.page), v2n = (e, k, v) => V2E.filter(x => x.e === e && x[k] === v).length;
+  test('New Showit: contact form counted once, only when an email is filled in and SUBMIT is pressed', v2none === 0 && v2n('nook_enquiry', 'nook_method', 'form') === 1, JSON.stringify([v2none, V2E]));
+  test('New Showit: gallery use counted once per page', v2n('nook_engage', 'nook_what', 'gallery') === 1, JSON.stringify(V2E));
+  test('New Showit: sections read are found by their new name (reviews, end of page)', v2n('nook_engage', 'nook_section', 'reviews') === 1 && v2n('nook_engage', 'nook_section', 'page_end') === 1, JSON.stringify(V2E));
+  test('New Showit: nothing personal is sent', !/example\.com/.test(JSON.stringify(await s.page.evaluate(() => Array.from(window.dataLayer).map(a => Array.from(a))))));
+  await s.ctx.close();
   // 10. Phone width: banner fits
   const ctx = await browser.newContext({ timezoneId: 'Australia/Melbourne', viewport: { width: 375, height: 700 } }); const pg = await ctx.newPage();
   await pg.route('**/*', r => { const u = r.request().url(); r.fulfill(u.startsWith('http://nook.test/') ? { contentType: 'text/html', body: PAGE() } : /jsdelivr/.test(u) ? { contentType: 'application/javascript', body: bundle } : { contentType: 'application/javascript', body: '' }); });

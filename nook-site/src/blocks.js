@@ -1,4 +1,6 @@
-/* Nook nearest-block prompt v1.2 (9 Dec 2026; v1.2 checks Lodgify's real prices)
+/* Nook nearest-block prompt v1.3 (24 Dec 2026: the card also lifts above the page text on Showit's new publishing system, where
+   elements are .shwt-element instead of .se. No change on the current one.)
+   v1.2 (9 Dec 2026; v1.2 checks Lodgify's real prices)
    On the book page, when a guest picks Mon to Wed or Tue to Thu in Lodgify's search bar, a card under the bar says
    the Midweek Reset runs Monday to Thursday, with one button that opens the Lodgify checkout for the whole block.
    "Keep my dates" hides it and the guest carries on as before.
@@ -103,7 +105,7 @@
   var card = null, lastHref = '', kept = {}, shown = {}, lifted = null;
   // Showit scales each page element with a transform, which traps the card's z-index inside the search bar's
   // element, so the package text placed below would paint over it. Lift that element while the card shows.
-  function lift(bar) { var se = bar.closest && bar.closest('.se'); if (se && !lifted) { lifted = { el: se, z: se.style.zIndex }; se.style.zIndex = '30'; } }
+  function lift(bar) { var se = bar.closest && bar.closest('.se, .shwt-element'); if (se && !lifted) { lifted = { el: se, z: se.style.zIndex }; se.style.zIndex = '30'; } }
   function remove() {
     if (card && card.parentNode) card.parentNode.removeChild(card);
     card = null;
