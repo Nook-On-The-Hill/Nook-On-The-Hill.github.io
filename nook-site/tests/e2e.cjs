@@ -591,7 +591,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   const v2c = await onTop(s.page, 'nook-share-card');
   test('New Showit: the shared dates card sits above the page text', v2c === 'top', v2c);
   await s.ctx.close();
-  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?dates=2027-02-12_2027-02-14&guests=2&utm_source=share', html: V2_BOOK.replace('left:10px;top:10px;width:320px', 'left:-29px;top:10px;width:437px').replace('position:relative;z-index:0;height:900px', 'position:relative;z-index:0;height:900px;overflow:clip'), clock: SHR_CLOCK, storage: quiet, viewport: { width: 375, height: 812 } }); await s.page.waitForTimeout(500);
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?dates=2027-02-12_2027-02-14&guests=2&utm_source=share', html: V2_BOOK.replace('<style>', '<style>body{margin:0}').replace('left:10px;top:10px;width:320px', 'left:-29px;top:10px;width:437px').replace('position:relative;z-index:0;height:900px', 'position:relative;z-index:0;height:900px;overflow:clip'), clock: SHR_CLOCK, storage: quiet, viewport: { width: 375, height: 812 } }); await s.page.waitForTimeout(500);
   const v2w = await s.page.evaluate(() => { const c = document.getElementById('nook-share-card'); if (!c) return null; const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; });
   test('New Showit: the shared dates card keeps a margin on a phone', !!v2w && v2w[0] >= 8 && v2w[1] <= 367, JSON.stringify(v2w));
   await s.ctx.close();
