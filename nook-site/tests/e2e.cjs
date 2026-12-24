@@ -525,6 +525,32 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await pick(s.page, '2027-02-19', '2027-02-21'); await s.page.click('#lsearch'); await s.page.goto('http://nook.test/book'); await s.page.waitForTimeout(500);
   test('Share: no Still thinking card once Lodgify can no longer take the dates', !(await scard(s.page)) && await vis(s.page, '#lodgify-search-bar'));
   priceFn = null; await s.ctx.close();
+
+  // The gift line on the two cards (GIFT_LIVE, off until Benj says go)
+  const GIFT_OFF = 'var GIFT_LIVE = false, GIFT_KEY', giftOn = js0 => js0.split(GIFT_OFF).join(GIFT_OFF.replace('false', 'true'));
+  const gline = (p, id) => p.evaluate(id => { const a = document.getElementById(id); return a ? { text: a.innerText, href: a.href, inCard: !!a.closest('#nook-share-card, #nook-alert-card') } : null; }, id);
+  test('Gift line: off in the built file, in both places', bundle.split(GIFT_OFF).length === 3 && giftOn(bundle) !== bundle);
+  s = await visit(browser, 'Australia/Melbourne', { url: SP, html: BLK_HTML, js: shrOff, clock: SHR_CLOCK });
+  await pick(s.page, '2027-02-12', '2027-02-14'); await s.page.click('#lsearch'); await s.page.goto('http://nook.test/book'); await s.page.waitForTimeout(500);
+  test('Gift line: while off, the Still thinking card has no gift line', !!(await scard(s.page)) && !(await gline(s.page, 'nook-share-gift')));
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?nook_preview=gift', html: BLK_HTML, js: shrOn, clock: SHR_CLOCK }); await s.page.waitForTimeout(300);
+  await pick(s.page, '2027-02-12', '2027-02-14'); await s.page.click('#lsearch'); await s.page.goto('http://nook.test/book'); await s.page.waitForTimeout(500);
+  let G = await gline(s.page, 'nook-share-gift');
+  test('Gift line: with the preview link, Still thinking it over? ends with the gift line to the gift page', !!G && G.text === 'Is it a present? Give a gift certificate and let them choose the dates.' && G.href === 'https://nookonthehill.com.au/gift-certificate' && G.inCard, JSON.stringify(G));
+  test('Gift line: the card still fits a phone screen', await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await s.page.evaluate(() => document.addEventListener('click', e => { if (e.target.closest('#nook-share-gift')) e.preventDefault(); })); await s.page.click('#nook-share-gift'); await s.page.waitForTimeout(100);
+  test('Gift line: a tap is counted as nook_engage share, Detail gift, with no exact dates', (await evs(s.page)).filter(e => e.nook_what === 'share' && e.nook_section === 'gift').length === 1 && !JSON.stringify(await evs(s.page)).includes('2027-02-12'));
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: BLK_HTML, js: giftOn(bundle), clock: ALR_CLOCK });
+  await sized(s.page, [['Saturday, 13 February 2027', 'unavailable']]); await tapCell(s.page, 0);
+  G = await gline(s.page, 'nook-alert-gift');
+  test('Gift line: once live, the date alerts card ends with it too', !!G && G.text === 'Is it a present? A gift certificate lets them choose their own dates.' && /\/gift-certificate$/.test(G.href) && G.inCard, JSON.stringify(G));
+  await s.page.click('#nook-alert-close'); await tapCell(s.page, 0); await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: BLK_HTML, js: bundle, clock: ALR_CLOCK });
+  await sized(s.page, [['Saturday, 13 February 2027', 'unavailable']]); await tapCell(s.page, 0);
+  test('Gift line: while off, the date alerts card is as it was', !!(await acard(s.page)) && !(await gline(s.page, 'nook-alert-gift')));
+  await s.ctx.close();
   // Opening a shared link
   const LINK = SP + '&dates=2027-02-12_2027-02-14&guests=2&utm_source=share';
   s = await visit(browser, 'Australia/Melbourne', { url: LINK, html: BLK_HTML, js: shrOff, clock: SHR_CLOCK }); await s.page.waitForTimeout(300); C = await scard(s.page);
