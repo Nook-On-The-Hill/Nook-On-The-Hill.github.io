@@ -1,4 +1,7 @@
-/* Nook date alerts card v1.6 (24 Dec 2026: the card also lifts above the page text on Showit's new publishing system, which names
+/* Nook date alerts card v1.7 (24 Dec 2026, Benj: "let's implement these": under No thanks the card adds "Is it a present? A gift
+   certificate lets them choose their own dates.", linking to the gift page. Counted as nook_engage share, Detail gift_alert.
+   Behind its own switch, GIFT_LIVE, off until Benj has tried it.)
+   v1.6 (24 Dec 2026: the card also lifts above the page text on Showit's new publishing system, which names
    its elements .shwt-element instead of .se; without it the text below shows through the card. That system also
    strips plain tick boxes to nothing, so the "Email me" tick asks for the browser's own look. No change on the current one.)
    v1.5 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
@@ -45,6 +48,19 @@
     } catch (e) { return false; }
   }
   var isPreview = preview();
+
+  // The gift line (24 Dec 2026): for someone buying a stay as a present, picking dates is the hard part. Not live yet
+  // (GIFT_LIVE false): only a browser that opens any page with ?nook_preview=gift sees it (?nook_preview=off stops).
+  var GIFT_LIVE = false, GIFT_KEY = 'nook_preview_gift';
+  function giftOn() {
+    try {
+      var p = new URLSearchParams(location.search).get('nook_preview');
+      if (p === 'gift') localStorage.setItem(GIFT_KEY, '1');
+      if (p === 'off') localStorage.removeItem(GIFT_KEY);
+      return GIFT_LIVE || localStorage.getItem(GIFT_KEY) === '1';
+    } catch (e) { return GIFT_LIVE; }
+  }
+  var showGift = giftOn();
   if (!LIVE && !isPreview) return;
 
   function day(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? new Date(s + 'T12:00:00Z') : null; }
@@ -225,6 +241,19 @@
       } catch (e) { go.disabled = false; go.textContent = 'Let me know'; msg.textContent = 'That didn\u2019t go through. Please try again.'; }
     });
     body.appendChild(go); body.appendChild(no);
+    if (showGift) {
+      var gift = el('a', 'display:block;margin:10px 0 0;padding-top:10px;border-top:1px solid #e6d7bd;font-size:13px;line-height:1.5;text-align:center;color:#4a4036;text-decoration:underline;',
+        'Is it a present? A gift certificate lets them choose their own dates.');
+      gift.id = 'nook-alert-gift'; gift.href = 'https://nookonthehill.com.au/gift-certificate';
+      gift.addEventListener('click', function () {
+        if (!LIVE) return;
+        try {
+          var c = window.nookConsent && window.nookConsent();
+          if (c && c.analytics && typeof window.gtag === 'function') window.gtag('event', 'nook_engage', { nook_what: 'share', nook_section: 'gift_alert', transport_type: 'beacon' });
+        } catch (e) {}
+      });
+      card.appendChild(gift);
+    }
     card.appendChild(body);
     bar.parentNode.insertBefore(card, bar.nextSibling);
     lift(bar);

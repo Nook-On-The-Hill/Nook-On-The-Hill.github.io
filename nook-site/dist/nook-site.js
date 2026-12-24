@@ -2,7 +2,7 @@
 (function () {
   if (window.__nookSite) return;
   if (document.getElementById('nook-cookie-banner')) { console.warn('Nook: old cookie banner code is still pasted in Showit; remove it so only the loader line remains.'); return; }
-  window.__nookSite = 19;
+  window.__nookSite = 20;
 
 try {
 /* Nook cookie consent v4.1 (4 Dec 2026: turning Marketing off after the Meta Pixel has loaded on the page now stops it
@@ -777,7 +777,10 @@ try {
 } catch (e) { try { console.warn('Nook: blocks script failed', e); } catch (x) {} }
 
 try {
-/* Nook date alerts card v1.6 (24 Dec 2026: the card also lifts above the page text on Showit's new publishing system, which names
+/* Nook date alerts card v1.7 (24 Dec 2026, Benj: "let's implement these": under No thanks the card adds "Is it a present? A gift
+   certificate lets them choose their own dates.", linking to the gift page. Counted as nook_engage share, Detail gift_alert.
+   Behind its own switch, GIFT_LIVE, off until Benj has tried it.)
+   v1.6 (24 Dec 2026: the card also lifts above the page text on Showit's new publishing system, which names
    its elements .shwt-element instead of .se; without it the text below shows through the card. That system also
    strips plain tick boxes to nothing, so the "Email me" tick asks for the browser's own look. No change on the current one.)
    v1.5 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
@@ -824,6 +827,19 @@ try {
     } catch (e) { return false; }
   }
   var isPreview = preview();
+
+  // The gift line (24 Dec 2026): for someone buying a stay as a present, picking dates is the hard part. Not live yet
+  // (GIFT_LIVE false): only a browser that opens any page with ?nook_preview=gift sees it (?nook_preview=off stops).
+  var GIFT_LIVE = false, GIFT_KEY = 'nook_preview_gift';
+  function giftOn() {
+    try {
+      var p = new URLSearchParams(location.search).get('nook_preview');
+      if (p === 'gift') localStorage.setItem(GIFT_KEY, '1');
+      if (p === 'off') localStorage.removeItem(GIFT_KEY);
+      return GIFT_LIVE || localStorage.getItem(GIFT_KEY) === '1';
+    } catch (e) { return GIFT_LIVE; }
+  }
+  var showGift = giftOn();
   if (!LIVE && !isPreview) return;
 
   function day(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? new Date(s + 'T12:00:00Z') : null; }
@@ -1004,6 +1020,19 @@ try {
       } catch (e) { go.disabled = false; go.textContent = 'Let me know'; msg.textContent = 'That didn\u2019t go through. Please try again.'; }
     });
     body.appendChild(go); body.appendChild(no);
+    if (showGift) {
+      var gift = el('a', 'display:block;margin:10px 0 0;padding-top:10px;border-top:1px solid #e6d7bd;font-size:13px;line-height:1.5;text-align:center;color:#4a4036;text-decoration:underline;',
+        'Is it a present? A gift certificate lets them choose their own dates.');
+      gift.id = 'nook-alert-gift'; gift.href = 'https://nookonthehill.com.au/gift-certificate';
+      gift.addEventListener('click', function () {
+        if (!LIVE) return;
+        try {
+          var c = window.nookConsent && window.nookConsent();
+          if (c && c.analytics && typeof window.gtag === 'function') window.gtag('event', 'nook_engage', { nook_what: 'share', nook_section: 'gift_alert', transport_type: 'beacon' });
+        } catch (e) {}
+      });
+      card.appendChild(gift);
+    }
     card.appendChild(body);
     bar.parentNode.insertBefore(card, bar.nextSibling);
     lift(bar);
@@ -1109,7 +1138,11 @@ try {
 } catch (e) { try { console.warn('Nook: alerts script failed', e); } catch (x) {} }
 
 try {
-/* Nook share dates v1.1 (24 Dec 2026: the button and cards also lift above the page text on Showit's new publishing system, where
+/* Nook share dates v1.2 (24 Dec 2026, Benj: "let's implement these": the Still thinking it over? card ends with a gift line, "Is it a
+   present? Give a gift certificate and let them choose the dates.", linking to the gift page. Both December gift buyers were
+   looking for a stay first, and one said a gift saved him picking dates. Counted as nook_engage share, Detail gift. Behind its
+   own switch, GIFT_LIVE, off until Benj has tried it.)
+   v1.1 (24 Dec 2026: the button and cards also lift above the page text on Showit's new publishing system, where
    elements are .shwt-element instead of .se, and the cards keep a margin on a phone there. No change on the current one.)
    v1.0 (24 Dec 2026; Benj: "yes I'd like you to build those on a test branch"; mockup "Nook share button options")
    Three things on the book page, one at a time:
@@ -1150,6 +1183,19 @@ try {
     } catch (e) { return false; }
   }
   var isPreview = preview();
+
+  // The gift line (24 Dec 2026): for someone buying a stay as a present, picking dates is the hard part. Not live yet
+  // (GIFT_LIVE false): only a browser that opens any page with ?nook_preview=gift sees it (?nook_preview=off stops).
+  var GIFT_LIVE = false, GIFT_KEY = 'nook_preview_gift';
+  function giftOn() {
+    try {
+      var p = new URLSearchParams(location.search).get('nook_preview');
+      if (p === 'gift') localStorage.setItem(GIFT_KEY, '1');
+      if (p === 'off') localStorage.removeItem(GIFT_KEY);
+      return GIFT_LIVE || localStorage.getItem(GIFT_KEY) === '1';
+    } catch (e) { return GIFT_LIVE; }
+  }
+  var showGift = giftOn();
   if (!LIVE && !isPreview) return;
 
   function day(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? new Date(s + 'T12:00:00Z') : null; }
@@ -1319,7 +1365,7 @@ try {
     var b = el('button', 'box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #2b2116;border-radius:6px;font:inherit;font-size:15px;cursor:pointer;' + (solid ? 'background:#2b2116;color:#fbf7f1;' : 'background:none;color:#2b2116;'), text);
     b.type = 'button'; b.id = id; return b;
   }
-  function show(s, over, title, body, buttons) {
+  function show(s, over, title, body, buttons, gift) {
     if (row) hideButton();
     if (card && card.parentNode) card.parentNode.removeChild(card);
     card = el('div', 'position:relative;z-index:5;box-sizing:border-box;width:calc(100% - 28px);max-width:600px;margin:6px auto 0;padding:16px 18px;background:#fbf7f1;border:1px solid #d9c3a0;border-radius:8px;text-align:left;color:#2b2116;' + FONT);
@@ -1332,6 +1378,12 @@ try {
     var r = el('div'); r.className = 'nook-row';
     buttons.forEach(function (b) { r.appendChild(b); });
     card.appendChild(r);
+    if (gift && showGift) {
+      var g = el('a', 'display:block;margin:12px 0 2px;font-size:14px;line-height:1.5;text-align:center;color:#4a4036;text-decoration:underline;', gift);
+      g.id = 'nook-share-gift'; g.href = HOME + 'gift-certificate';
+      g.addEventListener('click', function () { send('gift', s); });
+      card.appendChild(g);
+    }
     var other = el('button', 'display:block;width:100%;min-height:36px;margin:6px 0 -8px;background:none;border:0;font:inherit;font-size:14px;color:#6b5d4d;text-decoration:underline;cursor:pointer;', 'Choose other dates');
     other.type = 'button'; other.id = 'nook-share-other';
     other.addEventListener('click', function () { closeCard(s); });
@@ -1344,7 +1396,8 @@ try {
       if (!p || !p.ok || card) return;
       show(s, '', 'Still thinking it over?', words(s, true) + ' is still free. Send the dates to whoever you\u2019re coming with, or to yourself for later.', [
         shareButton('nook-share-go', 'background:#2b2116;color:#fbf7f1;border:1px solid #2b2116;border-radius:6px;font-size:15px;', 'Send these dates', function () { return s; }),
-        link('nook-share-book', 'Go back to booking', bookUrl(s), true)]);
+        link('nook-share-book', 'Go back to booking', bookUrl(s), true)],
+        'Is it a present? Give a gift certificate and let them choose the dates.');
       send('back_card', s);
     });
   }
