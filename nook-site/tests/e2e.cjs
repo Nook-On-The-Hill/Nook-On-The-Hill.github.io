@@ -591,6 +591,10 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   const v2c = await onTop(s.page, 'nook-share-card');
   test('New Showit: the shared dates card sits above the page text', v2c === 'top', v2c);
   await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book?dates=2027-02-12_2027-02-14&guests=2&utm_source=share', html: V2_BOOK.replace('left:10px;top:10px;width:320px', 'left:-29px;top:10px;width:437px').replace('position:relative;z-index:0;height:900px', 'position:relative;z-index:0;height:900px;overflow:clip'), clock: SHR_CLOCK, storage: quiet, viewport: { width: 375, height: 812 }, touch: true }); await s.page.waitForTimeout(500);
+  const v2w = await s.page.evaluate(() => { const c = document.getElementById('nook-share-card'); if (!c) return null; const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; });
+  test('New Showit: the shared dates card keeps a margin on a phone', !!v2w && v2w[0] >= 8 && v2w[1] <= 367, JSON.stringify(v2w));
+  await s.ctx.close();
   const V2_EV = `<div class="shwt-canvas contact-nook-on-the-hill" data-slug="contact-nook-on-the-hill"><form id="f1" class="shwt-form" action=""></form><div class="shwt-element shwt-text"><textarea class="shwt-element-content" name="EMAIL" placeholder="email" form="f1" id="v2em"></textarea></div>
 <div class="shwt-element shwt-text"><div class="shwt-element-content shwt-subheading" data-form-submit="{}" form="f1" role="button" tabindex="0" id="v2sub">SUBMIT</div></div><div class="shwt-element shwt-text"><div class="shwt-element-content" role="button" tabindex="0" id="v2top">Scroll to top</div></div></div>
 <div class="shwt-canvas gallery-of-images" data-slug="gallery-of-images"><div class="shwt-element shwt-gallery"><shwt-widget-tiled-gallery class="shwt-element-content"><img id="v2pic" alt="" style="display:block;width:60px;height:60px"></shwt-widget-tiled-gallery></div></div>
