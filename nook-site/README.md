@@ -15,6 +15,7 @@ GitHub Pages tells browsers to keep it for 10 minutes, so a push to main reaches
 - `src/reviews.js`: review count (24 Dec 2026). Keeps the line "Rated 5.0 from 117 reviews" current on any page that has it (today only the book page). NookOS (collectReviewCount in NookCollect_GBP) asks Google every hour and the public Nook Beacon hands over the count and average rating. If they don't arrive, the text typed in Showit stays, so update that text now and then when you are in Showit anyway. Keep the wording "Rated X from N reviews" or the script won't find it.
 - `preview/book.html`: a test copy of the book page with the real Lodgify search bar and the midweek prompt, date alerts card and share dates always on, at https://nook-on-the-hill.github.io/nook-site/preview/book.html. Not linked anywhere and marked noindex. The checkout it opens is the real one.
 - `src/banner.css`, `src/banner.html`: the banner's look and wording.
+- Showit has two publishing systems with different names in the page. The scripts work on both: elements are `.se` (current) or `.shwt-element` (new), galleries `.cycle-slide` or `.shwt-gallery`, sections an `id` or a `data-slug`, and the contact form's SUBMIT a link or a `role="button"` box. The "New Showit" tests cover the new names.
 - Edit `src/`, run `node build.cjs`, run `npm test`. On push to main, a GitHub Action tests the code and refreshes jsDelivr's cache (live within minutes).
 - Roll back by reverting the commit. Public on purpose (jsDelivr needs that); nothing secret belongs here.
 

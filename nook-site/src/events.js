@@ -1,4 +1,7 @@
-/* Nook website events v1.4 (24 Dec 2026: a "Go back to booking" link (data-nook-again, share.js) still counts as a Book click but not
+/* Nook website events v1.5 (24 Dec 2026: ready for Showit's new publishing system as well as the current one. There, galleries are
+   .shwt-gallery, a section's name is in data-slug instead of its id, and the contact form's SUBMIT is a role="button" box, not a
+   link; without this, gallery use, sections read and contact form enquiries would stop being counted after the switch.)
+   v1.4 (24 Dec 2026: a "Go back to booking" link (data-nook-again, share.js) still counts as a Book click but not
    as another date search, for Google Analytics or Meta, because it is the same guest's same dates.)
    v1.3 (5 Dec 2026: newsletter sign-ups also counted from the Flodesk footer form, which replaces MailerLite.
    Flodesk's boxes have random names and no email type, so the sign-up counts when any box in the form holds an email address.)
@@ -67,9 +70,13 @@
     var t = ev.target;
     if (!t || !t.closest) return;
     var a = t.closest('a');
-    var g = !a && t.closest('.cycle-slide, [class*="sib-gallery"], [class*="sig-gallery"]');
+    var g = !a && t.closest('.cycle-slide, [class*="sib-gallery"], [class*="sig-gallery"], .shwt-gallery');
     if (g) return send('nook_engage', { nook_what: 'gallery' }, 'gallery');
-    if (!a) return;
+    if (!a) {                                                  // Showit's new system: SUBMIT is a role="button" box
+      var b = t.closest('.shwt-element [role="button"]');
+      if (b && isSubmit(b) && formHasEmail()) send('nook_enquiry', { nook_method: 'form' }, 'form');
+      return;
+    }
     var u = url(a), href = a.getAttribute('href') || '';
     if (/^mailto:/i.test(href)) return send('nook_enquiry', { nook_method: 'email' });
     if (/^tel:/i.test(href)) return send('nook_enquiry', { nook_method: 'phone' });
@@ -88,8 +95,9 @@
     if (/(^|\.)facebook\.com$|(^|\.)fb\.me$/.test(host)) return send('nook_enquiry', { nook_method: 'facebook' });
     if (/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(host)) return send('nook_engage', { nook_what: 'video' }, 'video');
     // Showit's contact form: a "Submit" link next to the form boxes, sent only once an email address is filled in.
-    if (/^\s*submit\s*$/i.test(a.innerText || '') && formHasEmail()) return send('nook_enquiry', { nook_method: 'form' }, 'form');
+    if (isSubmit(a) && formHasEmail()) return send('nook_enquiry', { nook_method: 'form' }, 'form');
   }
+  function isSubmit(el) { return /^\s*submit\s*$/i.test(el.innerText || ''); }
   function formHasEmail() {
     var boxes = document.querySelectorAll('textarea, input[type="text"], input[type="email"]');
     for (var i = 0; i < boxes.length; i++) {
@@ -111,19 +119,23 @@
   }
 
   // Sections read: half the section, or half the screen for tall sections, in view for 2 seconds, once per page.
+  function sectionId(el) { return SECTIONS[el.id] ? el.id : el.getAttribute('data-slug') || ''; }   // current Showit | new Showit
   function watchSections() {
     if (!('IntersectionObserver' in window)) return;
     var timers = {};
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        var id = en.target.id, name = SECTIONS[id];
+        var id = sectionId(en.target), name = SECTIONS[id];
         var need = Math.min(en.boundingClientRect.height, window.innerHeight || 800) * 0.5;
         if (en.isIntersecting && en.intersectionRect.height >= need) {
           if (!timers[id]) timers[id] = setTimeout(function () { send('nook_engage', { nook_what: 'section', nook_section: name }, 's_' + name); io.unobserve(en.target); }, 2000);
         } else if (timers[id]) { clearTimeout(timers[id]); timers[id] = null; }
       });
     }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1] });
-    Object.keys(SECTIONS).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    Object.keys(SECTIONS).forEach(function (id) {
+      var el = document.getElementById(id) || document.querySelector('.shwt-canvas[data-slug="' + id + '"]');
+      if (el) io.observe(el);
+    });
   }
 
   document.addEventListener('click', onClick, true);

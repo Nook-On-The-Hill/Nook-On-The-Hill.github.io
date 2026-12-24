@@ -1,4 +1,6 @@
-/* Nook share dates v1.0 (24 Dec 2026; Benj: "yes I'd like you to build those on a test branch"; mockup "Nook share button options")
+/* Nook share dates v1.1 (24 Dec 2026: the button and cards also lift above the page text on Showit's new publishing system, where
+   elements are .shwt-element instead of .se, and the cards keep a margin on a phone there. No change on the current one.)
+   v1.0 (24 Dec 2026; Benj: "yes I'd like you to build those on a test branch"; mockup "Nook share button options")
    Three things on the book page, one at a time:
    1. BUTTON: once dates are picked in Lodgify's search bar, "Send these dates to someone" sits under Search. It opens the
       phone's own share menu (text, WhatsApp, email). Where there is none (Android's in-app browsers such as Facebook's, some
@@ -166,7 +168,7 @@
       '#nook-share-card .nook-row{display:flex;flex-wrap:wrap;gap:10px}#nook-share-card .nook-row>*{flex:1 1 220px}';
     (document.head || document.documentElement).appendChild(st);
   }
-  function lift(on) { var b = bar(), se = b && b.closest && b.closest('.se'); if (se && se.classList.contains('nook-share-lift') !== on) se.classList.toggle('nook-share-lift', on); }
+  function lift(on) { var b = bar(), se = b && b.closest && b.closest('.se, .shwt-element'); if (se && se.classList.contains('nook-share-lift') !== on) se.classList.toggle('nook-share-lift', on); }
   function put(node) { css(); var b = bar(); b.parentNode.insertBefore(node, b.nextSibling); lift(true); }
 
   // 1. The button under the search bar.
@@ -210,6 +212,8 @@
     if (row) hideButton();
     if (card && card.parentNode) card.parentNode.removeChild(card);
     card = el('div', 'position:relative;z-index:5;box-sizing:border-box;width:calc(100% - 28px);max-width:600px;margin:6px auto 0;padding:16px 18px;background:#fbf7f1;border:1px solid #d9c3a0;border-radius:8px;text-align:left;color:#2b2116;' + FONT);
+    var b0 = bar();                                              // Showit's new system: the bar's box is wider than a phone, so keep the card on the screen
+    if (b0 && b0.closest('.shwt-element')) card.style.width = 'min(calc(100% - 28px), calc(100vw - 28px))';
     card.id = 'nook-share-card'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', title);
     if (over) card.appendChild(el('div', 'font-size:14px;line-height:1.4;margin:0 0 4px;color:#6b5d4d;', over));
     card.appendChild(el('div', 'font-family:"Roboto Slab",Georgia,serif;font-size:20px;line-height:1.35;margin:0 0 8px;', title));

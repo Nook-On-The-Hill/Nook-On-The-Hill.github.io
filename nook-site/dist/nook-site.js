@@ -458,7 +458,10 @@ try {
 } catch (e) { try { console.warn('Nook: clickid script failed', e); } catch (x) {} }
 
 try {
-/* Nook website events v1.4 (24 Dec 2026: a "Go back to booking" link (data-nook-again, share.js) still counts as a Book click but not
+/* Nook website events v1.5 (24 Dec 2026: ready for Showit's new publishing system as well as the current one. There, galleries are
+   .shwt-gallery, a section's name is in data-slug instead of its id, and the contact form's SUBMIT is a role="button" box, not a
+   link; without this, gallery use, sections read and contact form enquiries would stop being counted after the switch.)
+   v1.4 (24 Dec 2026: a "Go back to booking" link (data-nook-again, share.js) still counts as a Book click but not
    as another date search, for Google Analytics or Meta, because it is the same guest's same dates.)
    v1.3 (5 Dec 2026: newsletter sign-ups also counted from the Flodesk footer form, which replaces MailerLite.
    Flodesk's boxes have random names and no email type, so the sign-up counts when any box in the form holds an email address.)
@@ -527,9 +530,13 @@ try {
     var t = ev.target;
     if (!t || !t.closest) return;
     var a = t.closest('a');
-    var g = !a && t.closest('.cycle-slide, [class*="sib-gallery"], [class*="sig-gallery"]');
+    var g = !a && t.closest('.cycle-slide, [class*="sib-gallery"], [class*="sig-gallery"], .shwt-gallery');
     if (g) return send('nook_engage', { nook_what: 'gallery' }, 'gallery');
-    if (!a) return;
+    if (!a) {                                                  // Showit's new system: SUBMIT is a role="button" box
+      var b = t.closest('.shwt-element [role="button"]');
+      if (b && isSubmit(b) && formHasEmail()) send('nook_enquiry', { nook_method: 'form' }, 'form');
+      return;
+    }
     var u = url(a), href = a.getAttribute('href') || '';
     if (/^mailto:/i.test(href)) return send('nook_enquiry', { nook_method: 'email' });
     if (/^tel:/i.test(href)) return send('nook_enquiry', { nook_method: 'phone' });
@@ -548,8 +555,9 @@ try {
     if (/(^|\.)facebook\.com$|(^|\.)fb\.me$/.test(host)) return send('nook_enquiry', { nook_method: 'facebook' });
     if (/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(host)) return send('nook_engage', { nook_what: 'video' }, 'video');
     // Showit's contact form: a "Submit" link next to the form boxes, sent only once an email address is filled in.
-    if (/^\s*submit\s*$/i.test(a.innerText || '') && formHasEmail()) return send('nook_enquiry', { nook_method: 'form' }, 'form');
+    if (isSubmit(a) && formHasEmail()) return send('nook_enquiry', { nook_method: 'form' }, 'form');
   }
+  function isSubmit(el) { return /^\s*submit\s*$/i.test(el.innerText || ''); }
   function formHasEmail() {
     var boxes = document.querySelectorAll('textarea, input[type="text"], input[type="email"]');
     for (var i = 0; i < boxes.length; i++) {
@@ -571,19 +579,23 @@ try {
   }
 
   // Sections read: half the section, or half the screen for tall sections, in view for 2 seconds, once per page.
+  function sectionId(el) { return SECTIONS[el.id] ? el.id : el.getAttribute('data-slug') || ''; }   // current Showit | new Showit
   function watchSections() {
     if (!('IntersectionObserver' in window)) return;
     var timers = {};
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        var id = en.target.id, name = SECTIONS[id];
+        var id = sectionId(en.target), name = SECTIONS[id];
         var need = Math.min(en.boundingClientRect.height, window.innerHeight || 800) * 0.5;
         if (en.isIntersecting && en.intersectionRect.height >= need) {
           if (!timers[id]) timers[id] = setTimeout(function () { send('nook_engage', { nook_what: 'section', nook_section: name }, 's_' + name); io.unobserve(en.target); }, 2000);
         } else if (timers[id]) { clearTimeout(timers[id]); timers[id] = null; }
       });
     }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1] });
-    Object.keys(SECTIONS).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    Object.keys(SECTIONS).forEach(function (id) {
+      var el = document.getElementById(id) || document.querySelector('.shwt-canvas[data-slug="' + id + '"]');
+      if (el) io.observe(el);
+    });
   }
 
   document.addEventListener('click', onClick, true);
@@ -595,7 +607,9 @@ try {
 } catch (e) { try { console.warn('Nook: events script failed', e); } catch (x) {} }
 
 try {
-/* Nook nearest-block prompt v1.2 (9 Dec 2026; v1.2 checks Lodgify's real prices)
+/* Nook nearest-block prompt v1.3 (24 Dec 2026: the card also lifts above the page text on Showit's new publishing system, where
+   elements are .shwt-element instead of .se. No change on the current one.)
+   v1.2 (9 Dec 2026; v1.2 checks Lodgify's real prices)
    On the book page, when a guest picks Mon to Wed or Tue to Thu in Lodgify's search bar, a card under the bar says
    the Midweek Reset runs Monday to Thursday, with one button that opens the Lodgify checkout for the whole block.
    "Keep my dates" hides it and the guest carries on as before.
@@ -700,7 +714,7 @@ try {
   var card = null, lastHref = '', kept = {}, shown = {}, lifted = null;
   // Showit scales each page element with a transform, which traps the card's z-index inside the search bar's
   // element, so the package text placed below would paint over it. Lift that element while the card shows.
-  function lift(bar) { var se = bar.closest && bar.closest('.se'); if (se && !lifted) { lifted = { el: se, z: se.style.zIndex }; se.style.zIndex = '30'; } }
+  function lift(bar) { var se = bar.closest && bar.closest('.se, .shwt-element'); if (se && !lifted) { lifted = { el: se, z: se.style.zIndex }; se.style.zIndex = '30'; } }
   function remove() {
     if (card && card.parentNode) card.parentNode.removeChild(card);
     card = null;
@@ -763,7 +777,10 @@ try {
 } catch (e) { try { console.warn('Nook: blocks script failed', e); } catch (x) {} }
 
 try {
-/* Nook date alerts card v1.5 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
+/* Nook date alerts card v1.6 (24 Dec 2026: the card also lifts above the page text on Showit's new publishing system, which names
+   its elements .shwt-element instead of .se; without it the text below shows through the card. That system also
+   strips plain tick boxes to nothing, so the "Email me" tick asks for the browser's own look. No change on the current one.)
+   v1.5 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
    never tap a booked date, so the calendar now says so: while it shows booked dates (Lodgify crosses them out), a note sits
    just under it, "Crossed-out dates are booked. Tap one and we'll email you if it comes free." (tapping the note opens the card with no dates yet), and on a
    computer, pointing at a booked date shows "Booked. Tap to get an email if it comes free."
@@ -871,7 +888,7 @@ try {
   function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text) e.textContent = text; return e; }
   var card = null, lifted = null, shownFor = {};
   // Showit scales each page element with a transform, which traps the card's z-index inside the search bar's element.
-  function lift(bar) { var se = bar.closest && bar.closest('.se'); if (se && !lifted) { lifted = { el: se, z: se.style.zIndex }; se.style.zIndex = '30'; } }
+  function lift(bar) { var se = bar.closest && bar.closest('.se, .shwt-element'); if (se && !lifted) { lifted = { el: se, z: se.style.zIndex }; se.style.zIndex = '30'; } }
   function remove() {
     if (card && card.parentNode) card.parentNode.removeChild(card);
     card = null;
@@ -956,7 +973,7 @@ try {
     hp.type = 'text'; hp.name = 'company'; hp.id = 'nook-alert-hp'; hp.tabIndex = -1; hp.autocomplete = 'off';
     trap.appendChild(hp); body.appendChild(trap);
     var tick = el('label', 'display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:#4a4036;margin:4px 0 12px;cursor:pointer;');
-    var ok = el('input'); ok.type = 'checkbox'; ok.id = 'nook-alert-ok'; ok.style.cssText = 'margin:2px 0 0;flex:none;';
+    var ok = el('input'); ok.type = 'checkbox'; ok.id = 'nook-alert-ok'; ok.style.cssText = 'margin:2px 0 0;flex:none;-webkit-appearance:checkbox;appearance:auto;';   // Showit's new system hides plain tick boxes
     tick.appendChild(ok); tick.appendChild(el('span', '', 'Email me if these dates come free. I can unsubscribe any time.'));
     body.appendChild(tick);
     var msg = el('div', 'font-size:13px;color:#9a3b1e;min-height:0;margin:0 0 8px;'); msg.id = 'nook-alert-msg'; msg.setAttribute('role', 'status');
@@ -1092,7 +1109,9 @@ try {
 } catch (e) { try { console.warn('Nook: alerts script failed', e); } catch (x) {} }
 
 try {
-/* Nook share dates v1.0 (24 Dec 2026; Benj: "yes I'd like you to build those on a test branch"; mockup "Nook share button options")
+/* Nook share dates v1.1 (24 Dec 2026: the button and cards also lift above the page text on Showit's new publishing system, where
+   elements are .shwt-element instead of .se, and the cards keep a margin on a phone there. No change on the current one.)
+   v1.0 (24 Dec 2026; Benj: "yes I'd like you to build those on a test branch"; mockup "Nook share button options")
    Three things on the book page, one at a time:
    1. BUTTON: once dates are picked in Lodgify's search bar, "Send these dates to someone" sits under Search. It opens the
       phone's own share menu (text, WhatsApp, email). Where there is none (Android's in-app browsers such as Facebook's, some
@@ -1260,7 +1279,7 @@ try {
       '#nook-share-card .nook-row{display:flex;flex-wrap:wrap;gap:10px}#nook-share-card .nook-row>*{flex:1 1 220px}';
     (document.head || document.documentElement).appendChild(st);
   }
-  function lift(on) { var b = bar(), se = b && b.closest && b.closest('.se'); if (se && se.classList.contains('nook-share-lift') !== on) se.classList.toggle('nook-share-lift', on); }
+  function lift(on) { var b = bar(), se = b && b.closest && b.closest('.se, .shwt-element'); if (se && se.classList.contains('nook-share-lift') !== on) se.classList.toggle('nook-share-lift', on); }
   function put(node) { css(); var b = bar(); b.parentNode.insertBefore(node, b.nextSibling); lift(true); }
 
   // 1. The button under the search bar.
@@ -1304,6 +1323,8 @@ try {
     if (row) hideButton();
     if (card && card.parentNode) card.parentNode.removeChild(card);
     card = el('div', 'position:relative;z-index:5;box-sizing:border-box;width:calc(100% - 28px);max-width:600px;margin:6px auto 0;padding:16px 18px;background:#fbf7f1;border:1px solid #d9c3a0;border-radius:8px;text-align:left;color:#2b2116;' + FONT);
+    var b0 = bar();                                              // Showit's new system: the bar's box is wider than a phone, so keep the card on the screen
+    if (b0 && b0.closest('.shwt-element')) card.style.width = 'min(calc(100% - 28px), calc(100vw - 28px))';
     card.id = 'nook-share-card'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', title);
     if (over) card.appendChild(el('div', 'font-size:14px;line-height:1.4;margin:0 0 4px;color:#6b5d4d;', over));
     card.appendChild(el('div', 'font-family:"Roboto Slab",Georgia,serif;font-size:20px;line-height:1.35;margin:0 0 8px;', title));
