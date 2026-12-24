@@ -7,12 +7,13 @@ const results = []; const test = (n, ok, info) => { results.push(ok); console.lo
 // Lodgify price service stand-in: Mon to Thu with the Midweek Reset is $1,300, other stays $650 a night.
 let priceFn = null; const priceCalls = [];
 const defaultPrice = (a, d) => { const n = Math.round((new Date(d) - new Date(a)) / 864e5); return n === 3 && new Date(a + 'T12:00:00Z').getUTCDay() === 1 ? 1300 : n * 650; };
-async function visit(browser, tz, { url = 'http://nook.test/', storage, html, after, cookies, js, clock, viewport, touch } = {}) {
+async function visit(browser, tz, { url = 'http://nook.test/', storage, html, after, cookies, js, clock, viewport, touch, feed } = {}) {
   const ctx = await browser.newContext(Object.assign({ timezoneId: tz }, viewport ? { viewport } : {}, touch ? { hasTouch: true, isMobile: true } : {})); const page = await ctx.newPage(); const hits = [], beacons = [];
   if (clock) await page.clock.setFixedTime(new Date(clock));
   if (cookies) await page.addInitScript(c => { c.forEach(x => { document.cookie = x + '; path=/'; }); }, cookies);
   await page.route('**/*', r => {
     const u = r.request().url(); hits.push(u);
+    if (/script\.google\.com.*\?reviews=1$/.test(u)) return r.fulfill(feed === undefined ? { status: 500, body: '' } : { headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: feed });
     if (/script\.google\.com/.test(u)) { beacons.push(r.request().postData() || ''); return r.fulfill({ contentType: 'text/plain', body: 'ok' }); }
     if (u.startsWith('http://nook.test/')) return r.fulfill({ contentType: 'text/html', body: PAGE(html) });
     if (/jsdelivr/.test(u)) return r.fulfill({ contentType: 'application/javascript', body: js || bundle });
@@ -566,6 +567,31 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   test('Share: the card fits a phone screen', !!(await scard(s.page)) && await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await s.ctx.close();
   test('Share: the test copy of the book page loads it from src with the preview on', /src="\.\.\/src\/share\.js/.test(pv) && /nook_preview_share/.test(pv));
+  // 9z. Review count: "Rated 5.0 from 117 reviews" follows Google. The markup is the real book page's.
+  const RV = '<div data-sid="hero-canvas_11" class="sie-hero-canvas_11 se"><p id="rv" class="se-t"><b>&#9733;&#9733;&#9733;&#9733;&#9733;<br>Rated 5.0 from 117 reviews&nbsp;</b><br></p></div><p id="other">Read more reviews. 117 nights. Rated highly by guests.</p>';
+  const asks = s => s.hits.filter(u => /reviews=1/.test(u)).length, rv = (s, id) => s.page.evaluate(i => document.getElementById(i).innerHTML, id || 'rv');
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: RV, feed: '{"count":118,"rating":5}' }); await s.page.waitForTimeout(200);
+  test('Review count: a new Google review shows on the book page, with the stars, bold and spacing untouched', await rv(s) === '<b>★★★★★<br>Rated 5.0 from 118 reviews&nbsp;</b><br>' && asks(s) === 1, await rv(s));
+  test('Review count: other wording and numbers are left alone', await rv(s, 'other') === 'Read more reviews. 117 nights. Rated highly by guests.');
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { html: RV + RV.replace('id="rv"', 'id="rv2"').replace('id="other"', 'id="o2"') + '<div class="shwt-element shwt-text"><div class="shwt-element-content" id="rv3">Rated 5.0 from 117 Google reviews</div></div>', feed: '{"count":116,"rating":5}' }); await s.page.waitForTimeout(200);
+  test('Review count: every copy on any page is updated from one request, in current and new Showit, and the count can go down', /from 116 reviews/.test(await rv(s)) && /from 116 reviews/.test(await rv(s, 'rv2')) && await rv(s, 'rv3') === 'Rated 5.0 from 116 Google reviews' && asks(s) === 1);
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { html: RV, feed: '{"count":119,"rating":4.93}' }); await s.page.waitForTimeout(200);
+  test('Review count: the rating is Google\'s real one too', /Rated 4\.9 from 119 reviews/.test(await rv(s)), await rv(s));
+  await s.ctx.close();
+  for (const [name, feed] of [['service down', undefined], ['no numbers yet', '{}'], ['not JSON', 'Nook beacon OK'], ['zero', '{"count":0,"rating":5}'], ['text instead of a number', '{"count":"<b>1</b>","rating":5}'], ['impossible rating', '{"count":118,"rating":9}']]) {
+    s = await visit(browser, 'Australia/Melbourne', { html: RV, feed }); const errs = []; s.page.on('pageerror', e => errs.push(e.message)); await s.page.waitForTimeout(200);
+    test('Review count: ' + name + ', so the text typed in Showit stays', await rv(s) === '<b>★★★★★<br>Rated 5.0 from 117 reviews&nbsp;</b><br>' && !errs.length, await rv(s) + errs);
+    await s.ctx.close();
+  }
+  s = await visit(browser, 'Australia/Melbourne', { feed: '{"count":118,"rating":5}' }); await s.page.waitForTimeout(200);
+  test('Review count: a page without the line asks for nothing', asks(s) === 0); await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { feed: '{"count":118,"rating":5}', js: bundle.replace("if (document.readyState !== 'complete') window.addEventListener('load', run);", "setTimeout(function () { document.body.insertAdjacentHTML('beforeend', '<p id=\"rv\">Rated 5.0 from 117 reviews</p>'); run(); }, 50);") }); await s.page.waitForTimeout(300);
+  test('Review count: works when Showit adds the text late', await rv(s) === 'Rated 5.0 from 118 reviews'); await s.ctx.close();
+  s = await visit(browser, 'Europe/London', { html: RV, feed: '{"count":118,"rating":5}' }); await s.page.waitForTimeout(200);
+  test('Review count: works before any cookie choice, stores nothing and sends nothing about the visitor', /from 118 reviews/.test(await rv(s)) && !s.meta && await s.page.evaluate(() => !Object.keys(localStorage).concat(Object.keys(sessionStorage)).some(k => /review/i.test(k))) && s.hits.filter(u => /reviews=1/.test(u)).every(u => /\/exec\?reviews=1$/.test(u)));
+  await s.ctx.close();
   // 10. Phone width: banner fits
   const ctx = await browser.newContext({ timezoneId: 'Australia/Melbourne', viewport: { width: 375, height: 700 } }); const pg = await ctx.newPage();
   await pg.route('**/*', r => { const u = r.request().url(); r.fulfill(u.startsWith('http://nook.test/') ? { contentType: 'text/html', body: PAGE() } : /jsdelivr/.test(u) ? { contentType: 'application/javascript', body: bundle } : { contentType: 'application/javascript', body: '' }); });
