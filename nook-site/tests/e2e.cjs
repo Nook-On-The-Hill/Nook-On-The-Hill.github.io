@@ -568,7 +568,7 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   test('Share: the test copy of the book page loads it from src with the preview on', /src="\.\.\/src\/share\.js/.test(pv) && /nook_preview_share/.test(pv));
   // 9f. Showit's new publishing system (24 Dec 2026): same page, new names. Markup copied from the preview of the Nook's own site:
   // elements are .shwt-element with a fixed z-index in the stylesheet, and the text below the search bar sits above it (13 over 9).
-  const V2_BOOK = `<style>.sbar{position:absolute;left:10px;top:10px;width:320px;z-index:9;transform:matrix(1,0,0,1,0,0)}.stxt{position:absolute;left:10px;top:120px;width:320px;height:400px;z-index:13}</style>
+  const V2_BOOK = `<style>.sbar{position:absolute;left:10px;top:10px;width:320px;z-index:9;transform:matrix(1,0,0,1,0,0)}.stxt{position:absolute;left:10px;top:120px;width:320px;height:400px;z-index:13}input,textarea,select,button{-webkit-appearance:none;appearance:none;margin:0;padding:0;border:0;background:transparent}</style>
 <main><div class="shwt-canvas shwt-design-width s5r hero-canvas" data-id="s5r" data-slug="hero-canvas" style="position:relative;z-index:0;height:900px"><div class="shwt-element shwt-text stxt" id="v2txt"><div class="shwt-element-content">The Weekend Sanctuary</div></div>
 <div class="shwt-element shwt-codeembed sbar" id="v2bar"><div class="shwt-element-content shwt-std-mode"><div id="lodgify-search-bar"><section id="portable-search-bar"><a class="primary" id="lsearch" href="${LBASE}" onclick="return false">Search</a></section></div></div></div></div></main><div id="pop"></div>`;
   const onTop = (p, id) => p.evaluate(id => { const c = document.getElementById(id); if (!c) return 'no card'; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); let under = 0, n = 0;
@@ -579,6 +579,8 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await sized(s.page, [['Tuesday, 29 December 2026', 'unavailable'], ['Wednesday, 30 December 2026', 'unavailable']]); await s.page.evaluate(() => { document.getElementById('pop').style.cssText = 'position:absolute;left:600px;top:10px'; }); await s.page.waitForTimeout(300);
   await tapCell(s.page, 0); const v2a = await onTop(s.page, 'nook-alert-card'), v2az = await v2z(s.page);
   test('New Showit: the date alerts card sits above the page text', v2a === 'top' && v2az === '30', v2a + ', z ' + v2az);
+  const v2t = await s.page.evaluate(() => { const r = document.getElementById('nook-alert-ok').getBoundingClientRect(); return [r.width, r.height]; }); await s.page.click('#nook-alert-ok');
+  test('New Showit: the Email me tick box can be seen and ticked', v2t[0] >= 12 && v2t[1] >= 12 && await s.page.isChecked('#nook-alert-ok'), JSON.stringify(v2t));
   await s.ctx.close();
   s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/book', html: V2_BOOK, clock: ALR_CLOCK, storage: quiet });
   await pick(s.page, '2027-02-08', '2027-02-10'); const v2b = await onTop(s.page, 'nook-block-prompt');

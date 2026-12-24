@@ -778,7 +778,8 @@ try {
 
 try {
 /* Nook date alerts card v1.6 (24 Dec 2026: the card also lifts above the page text on Showit's new publishing system, which names
-   its elements .shwt-element instead of .se; without it the text below shows through the card. No change on the current one.)
+   its elements .shwt-element instead of .se; without it the text below shows through the card. That system also
+   strips plain tick boxes to nothing, so the "Email me" tick asks for the browser's own look. No change on the current one.)
    v1.5 (11 Dec 2026; Benj's yes to the plan "Date alerts: plan for approval"; v1.1, Benj: guests may
    never tap a booked date, so the calendar now says so: while it shows booked dates (Lodgify crosses them out), a note sits
    just under it, "Crossed-out dates are booked. Tap one and we'll email you if it comes free." (tapping the note opens the card with no dates yet), and on a
@@ -972,7 +973,7 @@ try {
     hp.type = 'text'; hp.name = 'company'; hp.id = 'nook-alert-hp'; hp.tabIndex = -1; hp.autocomplete = 'off';
     trap.appendChild(hp); body.appendChild(trap);
     var tick = el('label', 'display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:#4a4036;margin:4px 0 12px;cursor:pointer;');
-    var ok = el('input'); ok.type = 'checkbox'; ok.id = 'nook-alert-ok'; ok.style.cssText = 'margin:2px 0 0;flex:none;';
+    var ok = el('input'); ok.type = 'checkbox'; ok.id = 'nook-alert-ok'; ok.style.cssText = 'margin:2px 0 0;flex:none;-webkit-appearance:checkbox;appearance:auto;';   // Showit's new system hides plain tick boxes
     tick.appendChild(ok); tick.appendChild(el('span', '', 'Email me if these dates come free. I can unsubscribe any time.'));
     body.appendChild(tick);
     var msg = el('div', 'font-size:13px;color:#9a3b1e;min-height:0;margin:0 0 8px;'); msg.id = 'nook-alert-msg'; msg.setAttribute('role', 'status');
