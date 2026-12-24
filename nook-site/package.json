@@ -1,2 +1,2 @@
-{ "name": "nook-site", "private": true, "scripts": { "build": "node build.cjs", "test": "node build.cjs --check && node tests/e2e.cjs" },
+{ "name": "nook-site", "private": true, "scripts": { "build": "node build.cjs", "test": "node build.cjs --check && node tests/e2e.cjs && node tests/fire.cjs" },
   "devDependencies": { "playwright": "1.49.1" } }
