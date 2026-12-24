@@ -636,6 +636,14 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   s = await visit(browser, 'Europe/London', { html: RV, feed: '{"count":118,"rating":5}' }); await s.page.waitForTimeout(200);
   test('Review count: works before any cookie choice, stores nothing and sends nothing about the visitor', /from 118 reviews/.test(await rv(s)) && !s.meta && await s.page.evaluate(() => !Object.keys(localStorage).concat(Object.keys(sessionStorage)).some(k => /review/i.test(k))) && s.hits.filter(u => /reviews=1/.test(u)).every(u => /\/exec\?reviews=1$/.test(u)));
   await s.ctx.close();
+  // 9y. Search bar on tablets. Lodgify's own rule: stacked under 1240px. Showit's desktop layout starts at 769px.
+  const BAR = '<style>#lodgify-search-bar section{display:flex;flex-direction:column}@media (min-width:1240px){#lodgify-search-bar section{flex-direction:row}}</style><div id="lodgify-search-bar"><div><section><button>Dates</button><button class="styled-override">Guests</button><a>Search</a></section></div></div><section id="own">x</section>';
+  const dirs = {};
+  for (const w of [390, 768, 769, 820, 1024, 1180, 1239, 1240, 1440]) {
+    s = await visit(browser, 'Australia/Melbourne', { html: BAR, viewport: { width: w, height: 800 } });
+    dirs[w] = await s.page.evaluate(() => getComputedStyle(document.querySelector('#lodgify-search-bar section')).flexDirection); await s.ctx.close();
+  }
+  test('Search bar: one row on tablets and small windows, stacked on phones, full-size screens unchanged', JSON.stringify(dirs) === JSON.stringify({ 390: 'column', 768: 'column', 769: 'row', 820: 'row', 1024: 'row', 1180: 'row', 1239: 'row', 1240: 'row', 1440: 'row' }), JSON.stringify(dirs));
   // 10. Phone width: banner fits
   const ctx = await browser.newContext({ timezoneId: 'Australia/Melbourne', viewport: { width: 375, height: 700 } }); const pg = await ctx.newPage();
   await pg.route('**/*', r => { const u = r.request().url(); r.fulfill(u.startsWith('http://nook.test/') ? { contentType: 'text/html', body: PAGE() } : /jsdelivr/.test(u) ? { contentType: 'application/javascript', body: bundle } : { contentType: 'application/javascript', body: '' }); });
