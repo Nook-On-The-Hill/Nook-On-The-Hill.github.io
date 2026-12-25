@@ -183,10 +183,9 @@ const creekPts = long
   : [[-16.6, 3.3], [-15, 4.9], [-13.4, 8.2], S(1000, 420), S(955, 370), [-8.8, 13.6]];
 const oval = (c, rx, rz, turn, wob) => { const o = []; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, r = 1 + (wob || 0) * Math.sin(a * 3 + 1), x = Math.cos(a) * rx * r, z = Math.sin(a) * rz * r; o.push([c[0] + x * Math.cos(turn) - z * Math.sin(turn), c[1] + x * Math.sin(turn) + z * Math.cos(turn)]); } return o; };
 const bed = (long ? [[-9, -8.6], [-12, -8], [-13.6, -5]] : [[-12, -4], [-19.6, 1]]).concat([[-15.2, -2], [long ? -15.8 : -20, 3], [-16.6, 9], [-15.4, 14.6], [-13.2, 18.8], [-9, 19.2], [-5.6, 17.6], [-4.6, 13], [-5, 9.5], [-8.5, 6], [-11, 0], [-10, -6]]);
+// The open grass between the pond and the drive: no shrubs or stones go here, only the hill's own grass
 const overflow = oval([-0.4, 16.6], 4.6, 3.2, 0.25, 0.05);
-flat(bed, M.rock, 0.072); flat(overflow, M.dry, 0.05);
-flat(oval([-0.4, 16.6], 2.6, 1.7, 0.25, 0.05), M.wetsand, 0.02, 0.05);
-ribbon([[-0.6, 16.5], [-3, 15.9], [-5.4, 15.2], [-7.6, 14.5]], t => 2.4 - 1.3 * t, M.wetsand, 0.02, 0.074);
+flat(bed, M.rock, 0.072);
 const creekW = t => 0.75 + 0.35 * Math.sin(t * 17) * Math.sin(t * 5 + 1) + 0.5 * t;
 // As built, from the creek tour videos: over the sleeper bridge to the bench, then round the mound side to the pond deck
 const paths = [[[-7.6, 1.9], [-9.6, 1.6], [-12, 0.7], [-14.8, -0.3], [-19.5, -0.6]], [[-18.6, 0], [-17.7, 2], [-16.5, 3.9], [-16.7, 6.6], [-16.4, 9.2], [-15, 11.4], [-12.9, 13.1]]];
@@ -278,7 +277,11 @@ bricks(G.nL, 'x', zb, -zb, 0, B, -half, [winN]); bricks(G.nL, 'x', -1.2, zg, F, 
 bricks(G.sL, 'x', zb, -zb, 0, B, half, [doorS]); bricks(G.sL, 'x', zi, zg, F, B, 1.765, [doorS]);
 bricks(G.eL, 'z', -1.765, 1.765, 0, B, zb, [winE]); bricks(G.eL, 'z', 0.27, 1.76, F, B, zi);
 [[G.nL, -1], [G.sL, 1]].forEach(q => { const s = q[1]; hb(q[0], 0.09, B, 0.36, M.brick, s * 1.73, 0, 2.995); [3.175, zb].forEach(z => bricks(q[0], 'z', s > 0 ? 1.7 : -half, s > 0 ? half : -1.7, 0, B, z)); hb(q[0], 0.37, 0.05, 0.4, M.clad, s * 1.86, B, 3.0); tube(q[0], 0.048, 0.048, 0.2, M.iron, s * 1.86, 2.08, 3.235); [2.07, 2.275].forEach(y => tube(q[0], 0.036, 0.036, 0.012, M.lamp, s * 1.86, y, 3.235)); [1.87, 2.49].forEach(y => put(q[0], new THREE.PlaneGeometry(0.42, 0.62), M.halo, s * 1.86, y, 3.183, {noCast: true})); });
-win(G.nL, 1.21, 1.03, -1.92, 1.26, -0.3, Math.PI / 2); win(G.eL, 0.61, 0.86, -0.225, 1.43, zb + 0.12); win(G.sL, 0.82, 2.09, 1.9, F, -0.735, Math.PI / 2, 0.1);
+win(G.nL, 1.21, 1.03, -1.92, 1.26, -0.3, Math.PI / 2); win(G.eL, 0.61, 0.86, -0.225, 1.43, zb + 0.12); 
+const DOOR_OPEN = 100 * Math.PI / 180;   // how far the front doors and the side door stand open: a little past square
+{ // side door: a slim frame in the wall, with the door hinged on the right as you face it and swung out into the porch
+  const g = G.sL, z0 = -1.145, z1 = -0.325, t = 0.045; [z0 + t / 2, z1 - t / 2].forEach(z => hb(g, 0.08, 2.09, t, M.iron, 1.9, F, z)); hb(g, 0.08, t, z1 - z0, M.iron, 1.9, F + 2.09 - t, -0.735); hb(g, 0.08, 0.02, z1 - z0, M.iron, 1.9, F, -0.735);
+  const leaf = new THREE.Group(); leaf.position.set(1.975, 0, -1.085); leaf.rotation.y = DOOR_OPEN - Math.PI / 2; g.add(leaf); win(leaf, 0.72, 2.0, 0.36, F + 0.03, 0, 0, 0.1); [-1, 1].forEach(k => hb(leaf, 0.12, 0.03, 0.05, M.plate, 0.63, 1.25, k * 0.065)); }
 
 // Slab with a terrazzo floor
 hb(G.down, W - 0.04, 0.2, L - 0.3, M.terrazzo, 0, 0.03, -0.12);
@@ -340,7 +343,7 @@ const leaves = (g, list) => { const im = new THREE.InstancedMesh(leafG, leafOne,
 // The glass end: doors and side windows below, two big windows and two triangles above
 hb(G.wL, 3.37, 0.32, 0.15, M.beam, 0, 2.55, 2.79);
 [-1, 1].forEach(s => { hb(G.wL, 0.155, 2.32, 0.15, M.beam, s * 0.997, F, 2.79); win(G.wL, 0.61, 2.32, s * 1.38, F, 2.79);
-  const leaf = new THREE.Group(); leaf.position.set(s * 0.91, 0, 2.86); leaf.rotation.y = s * 1.2; G.wL.add(leaf); win(leaf, 0.9, 2.3, -s * 0.45, F + 0.01, 0, 0, 0.1); hb(leaf, 0.12, 0.03, 0.05, M.plate, -s * 0.8, 1.25, 0.07);
+  const leaf = new THREE.Group(); leaf.position.set(s * 0.91, 0, 2.93); leaf.rotation.y = s * DOOR_OPEN; G.wL.add(leaf); win(leaf, 0.9, 2.3, -s * 0.45, F + 0.01, 0, 0, 0.1); [-1, 1].forEach(k => hb(leaf, 0.12, 0.03, 0.05, M.plate, -s * 0.8, 1.25, k * 0.065));
   hb(G.wL, 0.36, 0.17, 0.02, M.plate, s * 0.997, 2.6, 2.875); hb(G.wL, 0.15, 0.36, 0.02, M.plate, s * 0.997, 2.26, 2.875);
   hb(G.wU, 0.1, 1.95, 0.15, M.beam, s * 1.72, B, 2.79); win(G.wU, 1.55, 1.85, s * 0.88, U, 2.79);
   const tri = new THREE.Shape(V2([[s * 0.12, 4.95], [s * 1.46, 4.95], [s * 0.12, 5.85]])); put(G.wU, new THREE.ShapeGeometry(tri), M.pane, 0, 0, 2.79, {noCast: true}); hb(G.wU, 1.36, 0.05, 0.08, M.iron, s * 0.79, 4.92, 2.79); hb(G.wU, 0.05, 0.92, 0.08, M.iron, s * 0.125, 4.92, 2.79); put(G.wU, new THREE.BoxGeometry(1.62, 0.05, 0.08), M.iron, s * 0.79, 5.4, 2.79, {rz: -s * PITCH}); });
@@ -477,7 +480,6 @@ disc(G.nL, -1.755, 2.26, 1.77, -1);
  disc(G.sL, 1.755, 2.32, 1.86, 1);
 // Table and stools
 hb(D, 1.15, 0.06, 0.6, M.stone2, 0.25, F + 0.84, 0.2); [-0.05, 0.55].forEach(x => { hb(D, 0.32, 0.04, 0.32, M.oak, x, F + 0.62, 0.72); many(D, M.iron, [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(p => [x + p[0] * 0.13, F + 0.31, 0.72 + p[1] * 0.13, 0.025, 0.62, 0.025]), null, true); });
-tube(D, 0.13, 0.08, 0.07, M.calm, 0.05, F + 0.9, 0.2); [[0, M.mustard], [0.08, M.rust], [-0.06, M.rustSoft]].forEach(q => put(D, new THREE.SphereGeometry(0.045, 8, 6), q[1], 0.05 + q[0], F + 0.99, 0.2 + q[0] * 0.5)); 
 // Kitchen: bench and white sink under the window, turning the corner to the cooktop
 hb(D, 0.56, 0.86, 1.85, M.oak, -1.48, F, -0.34); hb(D, 0.62, 0.05, 1.87, M.stone2, -1.455, F + 0.86, -0.34); hb(D, 0.5, 0.26, 0.72, M.white, -1.42, F + 0.61, -0.3);
 hb(D, 0.44, 0.016, 0.62, M.beam, -1.43, F + 0.91, -0.3); [0, 1, 2, 3, 4].forEach(i => hb(D, 0.074, 0.014, 0.62, M.floorT[i % 2], -1.607 + i * 0.0885, F + 0.924, -0.3)); hb(D, 0.06, 0.075, 0.74, M.beam, -1.185, F + 0.535, -0.3);

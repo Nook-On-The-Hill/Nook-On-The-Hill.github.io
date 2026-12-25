@@ -3,9 +3,8 @@
 let soundOn = true, hum = null; try { soundOn = localStorage.getItem('nookSound') !== 'off'; } catch (e) {}
 const LOUD = {sulphur: 0.55, galah: 0.65, kookaburra: 0.6, magpie: 0.8}, FARBIRDS = ['fairywren', 'fairywren', 'fairywren', 'fairywren', 'fairywren', 'fairywren', 'spinebill', 'rosella', 'magpie'];
 // Running water is thousands of tiny bubbles, each a short rising 'plink', over a soft hiss. The loop joins up without a click.
-// The mixer: 50 is how each sound was set up, 0 is silent. Kept on this phone or computer only.
-const MIXES = [['wild', 'Wildlife', 'Birds by day, crickets after dark'], ['wind', 'Wind and rain', 'Follows the weather'], ['creek', 'Creek and pond', 'Only when you are close']], mix = {}; MIXES.forEach(q => { mix[q[0]] = 50; });
-try { const old = JSON.parse(localStorage.getItem('nookMix3') || '{}'); MIXES.forEach(([k]) => { if (typeof old[k] === 'number') mix[k] = lim(old[k], 0, 100); }); } catch (e) {}
+// How loud each kind of sound is against the others. 50 is as set up, 0 is silent.
+const mix = {wild: 50, wind: 50, creek: 50};
 const loud = k => Math.pow(mix[k] / 50, 1.5); let tryK = '', tryEnd = 0;
 function waterLoop(ctx, secs, perSec, lo, hi, hiss) { const rate = ctx.sampleRate, N = Math.round(rate * secs), buf = ctx.createBuffer(1, N, rate), d = buf.getChannelData(0);
   for (let k = 0; k < secs * perSec; k++) { const f = lo * Math.pow(hi / lo, Math.random()), fade = 0.13 * f + 0.0072 * Math.pow(f, 1.5), rise = Math.random() * 0.025 * fade, a = Math.pow(Math.random(), 3) * Math.sqrt(lo / f), n = Math.round(rate * 5 / fade), at = Math.floor(Math.random() * N); for (let i = 0; i < n; i++) { const t = i / rate; d[(at + i) % N] += a * Math.min(1, i / 40) * Math.exp(-fade * t) * Math.sin(2 * Math.PI * f * t * (1 + rise * t / 2)); } }
@@ -44,16 +43,6 @@ const side = (ctx, x, to) => { if (!ctx.createStereoPanner) return to; const p =
 // Browsers stay silent until someone touches the page, so the first tap, click or key starts it
 function wakeSound() { if (!soundOn || document.hidden || !(window.AudioContext || window.webkitAudioContext)) return; if (!hum) hum = makeSound(); if (hum.ctx.state !== 'running') { const p = hum.ctx.resume(); if (p) p.catch(() => {}); } }
 function setSound(on) { soundOn = on; try { localStorage.setItem('nookSound', on ? 'on' : 'off'); } catch (e) {} if (on) wakeSound(); else { if (birdSound) birdSound.pause(); if (hum) { hum.lv.master.gain.setTargetAtTime(0, hum.ctx.currentTime, 0.1); setTimeout(() => { if (!soundOn) hum.ctx.suspend(); }, 600); } } markSound(); }
-function markSound() { const b = document.getElementById('sndB'); b.classList.toggle('off', !soundOn); b.title = soundOn ? 'Light and sound' : 'Light and sound. Sound is off'; b.setAttribute('aria-label', b.title); const w = document.getElementById('sndSw'); if (w) { w.checked = soundOn; document.getElementById('mix').disabled = !soundOn; } }
-// The panel: one switch for everything, then a slider for each sound. Moving a slider plays that sound for a moment, even from far away.
-function soundPanel(to) { to.appendChild(el('lightBox')); put2(to, '<label class="switch"><span><b>Sound</b><small>Everything on or off</small></span><input type="checkbox" id="sndSw" role="switch"><i aria-hidden="true"></i></label>'); document.getElementById('sndSw').onchange = e => setSound(e.target.checked);
-  const box = put2(to, '<fieldset id="mix"><legend class="vh">How loud each sound is</legend>' + MIXES.map(([k, t, d]) => '<label class="mixer"><span><b>' + t + '</b><small>' + d + '</small><output></output></span><input type="range" min="0" max="100" step="5" data-k="' + k + '"></label>').join('') + '<button type="button" class="reset">Back to normal</button></fieldset>');
-  const show = () => box.querySelectorAll('input').forEach(i => { const v = mix[i.dataset.k]; i.value = v; i.style.setProperty('--v', v + '%'); i.parentNode.querySelector('output').textContent = v || 'Off'; }), keep = () => { try { localStorage.setItem('nookMix3', JSON.stringify(mix)); } catch (e) {} show(); };
-  box.querySelectorAll('input').forEach(i => { i.oninput = () => { const k = i.dataset.k; mix[k] = +i.value; tryK = k; tryEnd = performance.now() + 2500; wakeSound(); if (k === 'wild' && hum) hum.tryBird(); keep(); }; });
-  box.querySelector('.reset').onclick = () => { MIXES.forEach(([k]) => { mix[k] = 50; }); keep(); }; show(); markSound(); }
-PANELS.sound = ['Light and sound', soundPanel];
-// The light buttons are kept on the page the whole time, so they go back to their hidden spot before the panel is refilled
-{ const was = openPanel; openPanel = k => { if (k !== panel) el('lightKeep').appendChild(el('lightBox')); was(k); }; }
+function markSound() { const b = document.getElementById('sndB'); b.classList.toggle('off', !soundOn); b.setAttribute('aria-label', 'Sound'); b.setAttribute('aria-pressed', String(soundOn)); }
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(k => addEventListener(k, wakeSound, true)); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (hum) hum.ctx.suspend(); } else if (hum) wakeSound(); });
-document.getElementById('sndB').onclick = () => { if (zoomed) setSound(!soundOn); else openPanel('sound'); };   // close up on a bird, the button just turns sound on or off markSound();
-{ const was = marks; marks = () => { was(); document.getElementById('sndB').setAttribute('aria-expanded', String(panel === 'sound')); }; }
+document.getElementById('sndB').onclick = () => setSound(!soundOn); markSound();

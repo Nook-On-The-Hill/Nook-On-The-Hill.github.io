@@ -1,5 +1,5 @@
 // ===== Candle, bath steam, fairy lights and the campfire =====
-// The candle by the bath always has a small flame, and lights the bath from dusk. Steam rises off the bath from dusk. The campfire only burns in Watch a day: at dusk, at night and in Nook now it is out, coals and all.
+// The candle by the bath always has a small flame, and lights the bath from dusk. Steam rises off the bath from dusk. The campfire only burns in Watch a day: at dusk, at night and in Live Weather it is out, coals and all.
 let fireK = 0;
 { const soft = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return new THREE.CanvasTexture(c); };
   const flameT = soft(64, 128, x => { const tear = (w, top, col, blur) => { x.filter = 'none'; x.shadowBlur = blur; x.shadowColor = col; x.fillStyle = col; x.beginPath(); x.moveTo(32, top); x.bezierCurveTo(32 + w * 0.5, top + (112 - top) * 0.42, 32 + w, 84, 32, 114); x.bezierCurveTo(32 - w, 84, 32 - w * 0.5, top + (112 - top) * 0.42, 32, top); x.fill(); }; tear(24, 14, 'rgba(255,96,20,.75)', 10); tear(17, 34, 'rgba(255,170,50,.95)', 8); tear(10, 60, 'rgba(255,240,190,1)', 6); });

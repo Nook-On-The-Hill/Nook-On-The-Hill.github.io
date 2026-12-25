@@ -1,0 +1,65 @@
+// The website version, for people thinking about a stay. This file says what it shows. The model itself is in the shared folder.
+// Anything here can be read by anyone who opens the page, so nothing private goes in it.
+const NOOK = {
+  version: 'website',
+  // The address of the weather link. Leave it empty and no weather is shown at all.
+  weatherLink: 'https://script.google.com/macros/s/AKfycbxkq_K_KiO_PDkJ4ubPGd-LX83tL8wJhl_RXqoTppwnRFdvVIztAOtx8BPIGIO8A7xkbQ/exec',
+  // What the share button sends: this page's public address. Leave the address empty and the button is not shown.
+  share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
+  // Where the Book buttons go. While it is empty, the buttons say so.
+  book: {link: 'https://nookonthehill.com.au/book'},
+  // The website this can sit inside. Only these pages are told what was used.
+  pages: ['https://nookonthehill.com.au', 'https://www.nookonthehill.com.au'],
+  // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
+  guide: {keep: ['bookB'], steps: [
+    {w: 'Drag to look around, pinch or scroll to zoom and tap a dot to see inside.'},
+    {lit: [['viewB']], w: 'Go outside, upstairs or downstairs, or walk around yourself.'},
+    {lit: [['dayB', 'tourB']], w: 'Watch a whole day go by, or take the guided tour.'},
+    {lit: [['tools']], w: 'Meet the local birds, see the live weather, change the light or share the Nook.'},
+    {lit: [['sndB'], ['exitB']], w: 'Turn the sound on or off, or tap Exit to go back to the website.'},
+  ]},
+  // How the hamper is described to someone who hasn't booked yet
+  itemWords: {hamper: {t: 'The welcome hamper', w: 'Every stay comes with a hamper of local food and wine. Drag an item to spin it.'}},
+  // Dots to leave out, by name. For example ['Solar roof'].
+  leaveOutDots: ['Water tank'],
+  // No southern lights in this version's night sky, just the Milky Way. They are too rare to promise
+  southernLights: false,
+  // The parts to load. Keep them in this order, because later parts build on earlier ones.
+  parts: [
+    'track',        // Passes a few fixed words to the website around it
+    'house',        // The hill, garden beds, creek, house, rooms and furniture
+    'dots',         // Every photo dot, and the card that opens
+    'fence-line',   // Planting along the driveway, matched to the drone footage
+    'garden-edges',  // Edges, stones and shrubs by the entry bridge
+    'garden',       // Planting, bush, night sky, light and the overhead camera
+    'neighbours',   // Trees on the fence line, and a soft hint of the house next door
+    'real-plants',  // Plants matched to the photos, by name
+    'birds',        // The eight birds and their cards
+    'entrance',     // Driveway tracks, the sandstone marker and white loft walls
+    'air',          // Wind, cloud and rain
+    'weather-link', // Reads the weather link
+    'panels',       // The bird, weather and night sky panels
+    'treats',       // The hamper and the art
+    'sound',        // Wind, creek, bird calls, and the on and off button
+    'close-look',   // Flying up to one thing
+    'walk',         // Walking and the thumbsticks
+    'view',         // Turning around a dot, and drawing each frame
+    'soft-look',    // Rounder shapes, haze, pollen and lens flare
+    'hamper',       // The hamper, the art and the garden lights
+    'room-details', // Smaller pieces matched to the photos
+    'mirrors',      // True reflections
+    'speed',        // Joins still pieces so phones draw less
+    'trophies',     // The three awards on the pergola table, and the close-up where they spin
+    'blossom',      // Flowers on the shrubs
+    'nook-now',     // Live Weather: the real light and weather
+    'ambience',     // The candle, bath steam, fairy lights and campfire
+    'watch-a-day',  // The play button: dawn to stars in 40 seconds
+    'top-line',     // The list of views, and the day, dusk and night button beside the weather
+    'share',        // The share button
+    'book',         // The Book buttons
+    'tour',         // The eight-stop tour
+    'start',        // Opens the view and starts everything
+    'track-taps',   // What gets passed on, and the names used
+    'guide',        // The button guide
+  ]
+};
