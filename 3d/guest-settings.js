@@ -25,8 +25,10 @@ const NOOK = {
     'room-details', // Smaller pieces matched to the photos
     'mirrors',      // True reflections
     'speed',        // Joins still pieces so phones draw less
-    'spring-flowers', // Wildflowers for the spring day the guide opens on
+    'blossom',      // Flowers on the shrubs
     'nook-now',     // The Nook now button: the real light and weather
+    'ambience',     // The candle, bath steam and campfire
+    'watch-a-day',  // The Watch a day button: dawn to stars in 40 seconds
     'start',        // Opens the view and starts everything
   ]
 };

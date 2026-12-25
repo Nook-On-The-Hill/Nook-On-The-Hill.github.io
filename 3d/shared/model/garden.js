@@ -72,9 +72,9 @@ paint([M.timber, M.deck, M.log, M.trunk, M.silver, M.beam, M.oak, M.jarrah, M.gu
 // The night sky, from the owner's photos: a deep blue dome, the Milky Way, and the southern lights low over the range to the south
 const SOUTH = V3(0.88, 0, -0.475).normalize(), RIGHT = V3(0.475, 0, 0.88).normalize(), skyDir = (az, alt) => SOUTH.clone().multiplyScalar(Math.cos(az)).addScaledVector(RIGHT, Math.sin(az)).multiplyScalar(Math.cos(alt)).add(V3(0, Math.sin(alt), 0)), BAND = skyDir(-0.42, 0.05).cross(skyDir(0.35, 1.25)).normalize();
 const night = new THREE.Group(); night.visible = false; scene.add(night);
-const skyM = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {uT: {value: 0}, uS: {value: SOUTH}, uR: {value: RIGHT}, uN: {value: BAND}, uL: {value: skyDir(0.1, 0.66)}, uM: {value: skyDir(0.3, 0.46)}, uAu: {value: 1}, uV: {value: 1}},
+const skyM = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {uT: {value: 0}, uS: {value: SOUTH}, uR: {value: RIGHT}, uN: {value: BAND}, uL: {value: skyDir(0.1, 0.66)}, uM: {value: skyDir(0.3, 0.46)}, uAu: {value: 1}, uV: {value: 1}, uB: {value: 1}, uLo: {value: V3(0, 0, 0)}, uMi: {value: V3(0, 0, 0)}, uHi: {value: V3(0, 0, 0)}},
   vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = vec4(p.xy, p.w * .999999, p.w); }',
-  fragmentShader: `varying vec3 vD; uniform float uT; uniform vec3 uS, uR, uN, uL, uM; uniform float uAu, uV;
+  fragmentShader: `varying vec3 vD; uniform float uT; uniform vec3 uS, uR, uN, uL, uM; uniform float uAu, uV, uB; uniform vec3 uLo, uMi, uHi;
 float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); }
 float n1(float x){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
 float h3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
@@ -95,6 +95,7 @@ void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.), a = atan(dot(d, uR)
   float g = uAu * exp(-pow((h - .035) / .05, 2.)) * exp(-pow((a - .02) / .5, 2.)) * (.55 + .7 * n1(x * 13. + t * .07));
   c = c * (1. - .35 * E * exp(-h / .4)) + col * E * curt * .47 * (1. - .7 * min(g, 1.)) + g * vec3(.3, .62, .24);
   c += uAu * vec3(.26, .09, .28) * exp(-pow(a / 1.1, 2.)) * exp(-h / .38) * .3;
+  if (uB < 1.) c = mix(mix(mix(uLo, uMi, smoothstep(0., .17, h)), uHi, smoothstep(.1, .65, h)), c, uB);
   gl_FragColor = vec4(c + (h3(vec3(gl_FragCoord.xy, 1.)) - .5) / 200., 1.); }`});
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(300, 40, 24), skyM); skyDome.renderOrder = 5; skyDome.frustumCulled = false; skyDome.raycast = () => {}; night.add(skyDome);
 { let q = 91; const rr = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }, ps = [], si = [], co = [], put1 = (d, s, c) => { ps.push(d.x * 290, d.y * 290, d.z * 290); si.push(s); co.push(c[0], c[1], c[2]); }, tint = [[1, 1, 1], [0.74, 0.92, 1], [0.62, 0.86, 1], [1, 0.88, 0.74], [0.86, 0.98, 1]];
@@ -114,7 +115,7 @@ let mode = 'day', dayP = null, dayT = null, LOW = 0;
 const restY = (x, z) => HUB.y + LOW + hill(x, z) * Math.min(Math.hypot(x - HUB.x, z - HUB.z) / 6, 1);
 const lowView = () => { const t = V3(-2.2, 0, 6.6); t.y = restY(t.x, t.z); return [V3(t.x - 19.8, t.y - 0.1, t.z + 14.2), t]; };
 // litTurn goes up each time the light is repainted, so the shadows are drawn again
-let litTurn = 0;
+let litTurn = 0, sunShow = 1;   // sunShow: how much of the sun's glare can be seen, 0 once it is behind the ranges
 function paintLight(q) { litTurn++;
   hemi.intensity = q.hemi[0]; hemi.color.set(q.hemi[1]); hemi.groundColor.set(q.hemi[2]); sun.intensity = q.sun[0]; sun.color.set(q.sun[1]); sun.position.set(q.sun[2], q.sun[3], q.sun[4]); fill.intensity = q.fill;
   M.glass.emissive.set(q.glass); M.fire.emissive.set(q.fire); M.lamp.emissive.set(q.lamp); M.halo.opacity = q.halo; M.halo.visible = q.halo > 0; M.glow.opacity = q.glow; M.salt.emissive.set(q.salt); inLights.forEach(l => { l.intensity = q.inside; }); houseLight.intensity = q.house; bathLight.intensity = q.bath; M.candle.color.set(q.candle); M.candleGlow.opacity = q.bath ? 0.85 : 0; [M.water, M.pondW].forEach(w => w.emissive.set(q.water)); M.glint.color.set(q.glint);

@@ -19,7 +19,7 @@ const mixLight = (a, b, k) => Object.assign({}, a, {hemi: [mixN(a.hemi[0], b.hem
 // sky: colour at the horizon, a little higher, overhead, on the clouds, then the glow round the sun
 const STEPS = (() => { const day = Object.assign({}, PURE.day, {sky: [[0.985, 0.90, 0.77], [0.74, 0.875, 0.91], [0.42, 0.69, 0.86], [1, 0.975, 0.925], [1, 0.80, 0.48]]}), dusk = Object.assign({}, PURE.dusk, {sky: [[0.98, 0.62, 0.38], [0.80, 0.62, 0.56], [0.36, 0.46, 0.62], [0.98, 0.70, 0.56], [1, 0.52, 0.24]]}), night = Object.assign({}, PURE.night, {sky: [[0.20, 0.26, 0.36], [0.10, 0.18, 0.30], [0.03, 0.09, 0.18], [0.16, 0.2, 0.28], [0.1, 0.1, 0.12]]});
   const high = Object.assign({}, day, {hemi: [0.70, 0xF7F6F0, 0xE9D3B0], sun: [0.50, 0xFFF0D6], fog: 0xEEE6D2, haze: 0xC6CEC6, sky: [[0.93, 0.92, 0.86], [0.70, 0.86, 0.93], [0.36, 0.64, 0.86], [1, 0.99, 0.97], [1, 0.92, 0.74]]});
-  const low = Object.assign(mixLight(day, dusk, 0.4), {sun: [0.66, 0xFFB46A]}), set = Object.assign(mixLight(day, dusk, 0.85), {sun: [0.34, 0xFF8748]}), gone = mixLight(dusk, night, 0.4); [[low, 0.06], [set, 0.17], [gone, 0.05]].forEach(p => { p[0].hemi = [p[0].hemi[0] + p[1], p[0].hemi[1], p[0].hemi[2]]; }); gone.sun = [0, 0xFF8748]; gone.sky = [[0.62, 0.45, 0.42], [0.36, 0.38, 0.48], [0.12, 0.21, 0.36], [0.44, 0.38, 0.44], [0.7, 0.36, 0.24]];
+  const low = Object.assign(mixLight(day, dusk, 0.4), {sun: [0.66, 0xFFB46A]}), set = Object.assign(mixLight(day, dusk, 0.85), {sun: [0.34, 0xFF8748]}), gone = mixLight(dusk, night, 0.4); low.hemi[1] = 0xF0DAC4; set.hemi[1] = mixC(set.hemi[1], 0xE8C4AC, 0.45); [[low, 0.13], [set, 0.31], [gone, 0.13]].forEach(p => { p[0].hemi = [p[0].hemi[0] + p[1], p[0].hemi[1], p[0].hemi[2]]; }); gone.sun = [0, 0xFF8748]; gone.sky = [[0.62, 0.45, 0.42], [0.36, 0.38, 0.48], [0.12, 0.21, 0.36], [0.44, 0.38, 0.44], [0.7, 0.36, 0.24]];
   return [[-12, night], [-5, gone], [-0.8, Object.assign({}, set, {sun: [0, 0xFF8748]})], [1, set], [6, low], [18, day], [50, high]]; })();
 function lightFor(alt) { if (alt <= STEPS[0][0]) return STEPS[0][1]; for (let i = 1; i < STEPS.length; i++) if (alt < STEPS[i][0]) return mixLight(STEPS[i - 1][1], STEPS[i][1], (alt - STEPS[i - 1][0]) / (STEPS[i][0] - STEPS[i - 1][0])); return STEPS[STEPS.length - 1][1]; }
 // ---- the moon, lit from where the sun really is, so its shape is right too
@@ -28,23 +28,27 @@ const moonBall = (() => { const u = {uS: {value: V3(0, 1, 0)}}, m = new THREE.Me
 // ---- switching
 let mineNow = false; const plainSky = ['uLo', 'uMi', 'uHi', 'uCl', 'uGl'].map(k => spring.sky[k].value.clone());
 function skyColours(l) { ['uLo', 'uMi', 'uHi', 'uCl', 'uGl'].forEach((k, i) => { const v = spring.sky[k].value; if (l) v.fromArray(l[i]); else v.copy(plainSky[i]); }); }
-function putBack() { Object.assign(LIGHT, PURE); Object.assign(AIR, PAIR); skyColours(null); spring.sky.uSun.value = 1; skyM.uniforms.uAu.value = skyM.uniforms.uV.value = 1; moonBall.visible = false; bloom.visible = true; }
-function nowTick() {
-  if (!wxOn || zoomed || document.hidden) { nowWords(); return; }
-  const ms = nowMs(), s = sunAt(ms), mo = moonAt(ms), m = s.alt > 3 ? 'day' : s.alt > -7 ? 'dusk' : 'night', sd = towards(s), md = towards(mo), lit = (1 - sd.dot(md)) / 2, q = Object.assign({}, PURE[m], lightFor(s.alt)), moonlight = Math.pow(lit, 1.5) * step01(0, 14, mo.alt);
-  Object.keys(PURE[m]).forEach(k => { if (!['hemi', 'sun', 'fill', 'near0', 'far0', 'glint', 'fog', 'far', 'near', 'foot', 'haze'].includes(k)) q[k] = PURE[m][k]; });   // lamps, glass and fire follow day, dusk or night
+function putBack() { Object.assign(LIGHT, PURE); Object.assign(AIR, PAIR); skyColours(null); spring.sky.uSun.value = sunShow = 1; skyM.uniforms.uAu.value = skyM.uniforms.uV.value = skyM.uniforms.uB.value = 1; moonBall.visible = false; }
+// Lamps, glass and fire come up gently between day and dusk, and again between dusk and night
+const LAMPS = ['glass', 'fire', 'lamp', 'salt', 'candle', 'water', 'halo', 'glow', 'inside', 'house', 'bath'], mixLamps = (a, b, k) => { const q = {}; LAMPS.forEach(n => { q[n] = LAMPS.indexOf(n) < 6 ? mixC(a[n], b[n], k) : mixN(a[n], b[n], k); }); return q; };
+// Paint the sky, sun, moon and lamps for any moment. swap is how to change between day, dusk and night
+function paintSky(ms, swap) {
+  const s = sunAt(ms), mo = moonAt(ms), m = s.alt > 3 ? 'day' : s.alt > -7 ? 'dusk' : 'night', sd = towards(s), md = towards(mo), lit = (1 - sd.dot(md)) / 2, dark = step01(-7, -12, s.alt), moonlight = Math.pow(lit, 1.5) * step01(0, 14, mo.alt) * dark;
+  const q = Object.assign({}, PURE[m], lightFor(s.alt), m === 'day' ? mixLamps(PURE.day, PURE.day, 0) : m === 'dusk' ? mixLamps(PURE.day, PURE.dusk, step01(3, 0, s.alt)) : mixLamps(PURE.dusk, PURE.night, dark));
   // the light falls from the real sun, or from the real moon once it is dark
-  const from = towards(m === 'night' ? {alt: Math.max(mo.alt, 12), az: mo.az} : {alt: Math.max(s.alt, 2), az: s.az}).multiplyScalar(m === 'night' ? 60 : 70);
-  q.sun = m === 'night' ? [0.26 * moonlight, 0x8fa8ea, from.x, from.y, from.z] : [q.sun[0], q.sun[1], from.x, from.y, from.z]; if (m === 'night') q.hemi = [q.hemi[0] * (0.78 + 0.3 * moonlight), q.hemi[1], q.hemi[2]];
+  const from = towards(m === 'night' ? {alt: Math.max(mo.alt, 12), az: mo.az} : {alt: Math.max(s.alt, -5), az: s.az}).multiplyScalar(m === 'night' ? 60 : 70);
+  q.sun = m === 'night' ? [0.26 * moonlight, 0x8fa8ea, from.x, from.y, from.z] : [q.sun[0], q.sun[1], from.x, from.y, from.z]; if (m === 'night') q.hemi = [q.hemi[0] * (1 + (0.3 * moonlight - 0.22) * dark), q.hemi[1], q.hemi[2]];
   Object.assign(LIGHT, PURE); LIGHT[m] = q; const k = m === 'day' ? step01(12, 3, s.alt) * 0.6 : m === 'dusk' ? step01(0, -7, s.alt) * 0.7 : 0, to = m === 'day' ? 'dusk' : 'night'; Object.assign(AIR, PAIR); AIR[m] = PAIR[m].map((c, i) => mixC(c, PAIR[to][i], k));
-  skyColours(q.sky); spring.sky.uSun.value = step01(-0.8, 0.6, s.alt); skyM.uniforms.uAu.value = 0; skyM.uniforms.uV.value = step01(-6, -14, s.alt) * (1 - 0.65 * moonlight);
-  moonBall.visible = mo.alt > 0 && s.alt < 0; moonBall.dir.copy(md); moonBall.sun.copy(sd); const mon = new Date(ms + 36e6).getUTCMonth(); bloom.visible = mon > 7 && mon < 11;   // September to November
-  if (m !== mode) { mineNow = true; setMode(m); mineNow = false; } else paintLight(q); nowWords(s.alt);
+  const u = skyM.uniforms; skyColours(q.sky); spring.sky.uSun.value = step01(-0.8, 0.6, s.alt); u.uAu.value = 0; u.uV.value = step01(-6, -14, s.alt) * (1 - 0.65 * moonlight); u.uB.value = step01(-7, -13, s.alt); u.uLo.value.fromArray(q.sky[0]); u.uMi.value.fromArray(q.sky[1]); u.uHi.value.fromArray(q.sky[2]);
+  sunShow = s.az > 180 ? step01(3.2, 6.5, s.alt) : step01(-0.6, 1.6, s.alt);   // the ranges are to the west, so the sun is gone sooner in the evening
+  moonBall.visible = mo.alt > 0 && s.alt < 0; moonBall.dir.copy(md); moonBall.sun.copy(sd);
+  if (m !== mode) { mineNow = true; swap(m); mineNow = false; } else paintLight(q); return s;
 }
+function nowTick() { if (dayRun) return; if (!wxOn || zoomed || document.hidden) { nowWords(); return; } paintSky(nowMs(), setMode); nowWords(); }
 // One short line on the button. Only what is known: no reading, or an old one, means light only
-function nowWords(alt) { const b = el('nowB'), q = wxNow; b.setAttribute('aria-pressed', String(wxOn)); b.title = wxOn ? 'Back to the spring day' : 'See the real light and weather'; if (!wxOn) { el('nowT').textContent = ''; return; } if (!wxFresh()) { el('nowT').textContent = 'Real light only'; return; }
+function nowWords() { const b = el('nowB'), q = wxNow; b.setAttribute('aria-pressed', String(wxOn)); b.title = wxOn ? 'Back to the spring day' : 'See the real light and weather'; if (!wxOn) { el('nowT').textContent = ''; return; } if (!wxFresh()) { el('nowT').textContent = 'Real light only'; return; }
   const c = cloudNow(q), w = []; if (has(q.t)) w.push(Math.round(q.t) + '\u00b0'); if (has(q.rr) && q.rr > 0) w.push(q.rr > 7 ? 'heavy rain' : 'raining'); else if (has(c)) w.push(c < 0.2 ? 'sunny' : c < 0.65 ? 'some cloud' : 'cloudy'); else if (has(q.w)) w.push(windWord(q.w)); el('nowT').textContent = w.join(', ') || 'Real light only'; }
-function nookNow(on) { if (on === wxOn) return; wxOn = on; setAir(); if (on) nowTick(); else { putBack(); mineNow = true; setMode('day'); mineNow = false; nowWords(); } showWeather(); }
+function nookNow(on) { if (on === wxOn) return; if (dayRun) dayStop(false); wxOn = on; setAir(); if (on) nowTick(); else { putBack(); mineNow = true; setMode('day'); mineNow = false; nowWords(); } showWeather(); }
 // Choosing day, dusk or night by hand, or going to see a bird, leaves Nook now
 { const was = setMode; setMode = m => { const left = wxOn && !mineNow; if (left) { wxOn = false; putBack(); setAir(); } was(m); if (left) { nowWords(); showWeather(); } }; }
 el('nowB').onclick = () => nookNow(!wxOn); setInterval(nowTick, 60000); document.addEventListener('visibilitychange', nowTick); nowWords();
