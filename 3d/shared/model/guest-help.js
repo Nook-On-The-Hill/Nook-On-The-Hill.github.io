@@ -1,17 +1,5 @@
 // ---------- The guest guide: find things, safety and the microphone ----------
-ITEMS.forEach(q => { if (q.at) q.p = q.at(); });
 const ROOMS = {out: ['Outside', 'Doors and lights'], up: ['Upstairs'], down: ['Kitchen', 'Lounge', 'Bathroom', 'Doors and lights']}, ORDER = ['Safety', 'Upstairs', 'Kitchen', 'Lounge', 'Bathroom', 'Doors and lights', 'Outside', 'Good to know'];
-const byKey = k => ITEMS.find(q => q.k === k), pin = document.createElement('div'); pin.className = 'pin'; pin.setAttribute('aria-hidden', 'true'); dots.appendChild(pin);
-let pendItem = null, asked = '';
-// ----- Fly to a thing -----
-function goItem(q) { closePanel(); if (!q.p) { openAnswer(q); return; } controls.autoRotate = false; openSpot(-1); if (mode === 'night') setMode('day'); if (zoomed) leaveBird(); pendItem = q; }
-function guestTick() { if (pendItem && !fly && !zoomed) { const q = pendItem; if (view !== q.v) { setView(q.v); return; } pendItem = null; showItem(q); }
-  const on = zoomed && zoomed.item; pin.style.display = on ? 'block' : 'none'; if (on) { const s = V3(...on.p).project(camera); pin.style.transform = 'translate(' + ((s.x + 1) / 2 * stage.clientWidth).toFixed(1) + 'px,' + ((1 - s.y) / 2 * stage.clientHeight).toFixed(1) + 'px)'; } }
-function itemView(q) { const a = q.az * Math.PI / 180, e = q.el * Math.PI / 180, d = q.d * (stage.clientWidth < stage.clientHeight ? 1.12 : 1), t = V3(...q.p); return {t, d, p: V3(t.x + Math.sin(a) * Math.cos(e) * d, t.y + Math.sin(e) * d, t.z + Math.cos(a) * Math.cos(e) * d)}; }
-function showItem(q) { const s = itemView(q); goClose(null, s.p, s.t, s.d, q.v === 'out' ? 0.2 : 0.06); zoomed.item = q; fillItem(q); el('back').focus({preventScroll: true}); }
-function openAnswer(q) { openSpot(-1); fillItem(q); }
-function fillItem(q) { card.classList.remove('bird'); card.classList.add('item'); el('cSci').hidden = true; el('cTitle').textContent = q.t; el('cText').textContent = q.w; const box = el('cItem'); box.innerHTML = ''; if (q.how) put2(box, '<ol>' + q.how.map(h => '<li>' + h + '</li>').join('') + '</ol>'); if (q.say) put2(box, '<p>' + q.say + '</p>'); if (q.link) put2(box, '<p><a href="' + q.link[1] + '" target="_blank" rel="noopener">' + q.link[0] + '</a></p>'); if (q.k === 'defib') put2(box, '<p><a class="call" href="tel:000">Call 000</a></p>'); if (TESTING && q.chk) put2(box, '<p class="chk"><b>Benj to confirm:</b> ' + q.chk + '</p>'); card.classList.add('open'); card.scrollTop = 0; el('hint').style.display = 'none'; }
-{ const was = fillCard; fillCard = b => { card.classList.remove('item'); was(b); }; const spot = openSpot; openSpot = i => { if (i >= 0) card.classList.remove('item'); spot(i); }; const tap = tapScene; tapScene = (x, y) => { if (!(zoomed && zoomed.item)) tap(x, y); }; }
 // ----- Understand the question -----
 const SKIP = new Set('where is are the a an do does did i we you can could how to find me my our of in on it there any some please show get use using turn off at for have has s what which with its im am work works working hey hi nook located kept need want put keep and'.split(' '));
 const tidy = s => s.toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim(), stem = w => w.length > 4 ? w.replace(/(ies)$/, 'y').replace(/(ing|es|s)$/, '') : w.length > 3 ? w.replace(/s$/, '') : w;
@@ -31,7 +19,7 @@ function showFound() { const out = el('askOut'); if (!out) return; out.textConte
 // A clear winner flies straight there. Anything close shows a short list to pick from.
 function answer(text) { asked = text; const hits = look(text), a = hits[0], b = hits[1]; if (DANGER.test(tidy(text)) || !a || (b && b.n > a.n * 0.8)) { if (panel !== 'find') openPanel('find'); else { el('askIn').value = text; showFound(); } if (a && b && !DANGER.test(tidy(text))) el('askSay').textContent = 'Which one did you mean?'; return false; } asked = ''; goItem(a.q); return true; }
 // ----- Microphone. The phone's own speech service turns the words into text -----
-const Ear = window.SpeechRecognition || window.webkitSpeechRecognition, MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>'; let canHear = !!Ear, ear = null;
+const Ear = window.SpeechRecognition || window.webkitSpeechRecognition, MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>'; let canHear = !!Ear;
 const lamp = on => { document.querySelectorAll('.micB').forEach(b => b.classList.toggle('on', on)); };
 // Voice may be refused by the app or the phone. The phone keyboard has its own microphone key, which works everywhere.
 const noVoice = why => (finger ? 'The microphone button can\u2019t be used here. Tap the box above, then use the microphone key on your phone\u2019s keyboard.' : 'The microphone button can\u2019t be used here. Type it instead.') + (TESTING ? ' Benj: this happens inside the Claude app. In Safari or Chrome, check the microphone is allowed, then reload. (' + why + ')' : '');
@@ -47,7 +35,6 @@ function safetyPanel(to) { to.appendChild(help000()); const box = document.creat
 // ----- Wire it up -----
 PANELS.find = ['Find something', findPanel]; PANELS.safety = ['Safety', safetyPanel]; delete PANELS.numbers;
 { const was = openPanel; openPanel = (k, quiet) => { pendItem = null; if (k !== 'find' && ear) ear.abort(); was(k); sheet.classList.toggle('find', panel === 'find' || panel === 'safety'); el('safe').setAttribute('aria-expanded', String(panel === 'safety')); if (panel === 'find' && !quiet && !asked) el('askIn').focus({preventScroll: true}); }; const shutP = closePanel; closePanel = () => { if (ear) ear.abort(); shutP(); el('safe').setAttribute('aria-expanded', 'false'); }; el('sheetX').onclick = () => { asked = ''; closePanel(); }; }
-{ const was = weatherPanel; PANELS.weather[1] = to => { was(to); const age = moonAge(new Date()), lit = Math.round((1 - Math.cos(age / 29.530588853 * 2 * Math.PI)) * 50), st = sunTimes(new Date()); put2(to, '<h3>Tonight\u2019s sky</h3>'); put2(to, '<div class="now">' + moonPic(age) + '<div><b>' + moonWord(age) + ', ' + lit + '% lit</b><small>' + (lit < 35 ? 'Dark skies, good for the Milky Way.' : lit > 80 ? 'Bright enough to walk by.' : 'Some moonlight, still plenty of stars.') + ' Sunset ' + st.dn + ', sunrise about ' + st.up + '.</small></div></div>'); }; }
 el('findB').onclick = () => { if (panel !== 'find') asked = ''; openPanel('find'); }; el('micB').innerHTML = MIC; el('micB').onclick = listen; el('safe').onclick = () => openPanel('safety'); hideMics();
 
 // One button steps through day, dusk and night on small screens

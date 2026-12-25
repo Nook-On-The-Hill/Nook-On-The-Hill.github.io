@@ -1,13 +1,9 @@
 // ---------- Everything a guest might look for ----------
 // g room, v which view (out, up, down), p where it is in metres, az and el the side and height the camera looks from (degrees), d how close
 // w where it is, how the steps, say an extra line, words other names people use, chk something Benj still needs to confirm
-const TESTING = false;   // shows the "Benj to confirm" notes. Turn off before guests see it.
 const BENJ = '0402 240 939', FIREPAGE = 'https://nook-on-the-hill.github.io/fire';
 const BLINDS = ['Use the left and right arrows to pick a blind. Channels 1 to 6 are single blinds and 0 is all of them.', 'Press up, down or the middle button to stop.'];
-const ITEMS = [
-  {k: 'hamper', t: 'Your welcome hamper', g: 'Kitchen', v: 'down', makers: 1, home: [0.36, 1.4, 0.39], p: [0.36, 1.4, 0.39], az: 10, el: 20, d: 1.3, w: 'On the bench, with one bottle of wine in the fridge. Drag an item to spin it.', words: 'hamper food produce makers local bread sourdough jam cheese olives chocolate wine fruit eggs gift basket breakfast'},
-  {k: 'paintingA', art: 1, t: 'Stacey Rees', g: 'Lounge', v: 'down', p: [1.713, 1.785, 1.66], az: -90, el: 0, d: 1.35, w: 'Above the sofa in the living room.', say: 'Stacey Rees is a talented local abstract artist, inspired by the beauty and energy of Gariwerd. Her bold brushstrokes capture the colours, textures and moods of the landscape around you.</p><p>Her Stakka Studio is a short stroll from the Nook, on Birdswing Road.</p><p><small>This is a sketch of it. The real one is on the wall.</small>', link: ['See more of her work', 'https://www.staceyrees.com.au'], words: 'art painting artist picture stacey rees pink wall'},
-  {k: 'paintingB', art: 1, t: 'Stacey Rees', g: 'Lounge', v: 'down', p: [1.748, 2.36, -1.735], az: -90, el: 0, d: 0.95, w: 'On the brick wall in the stairwell.', say: 'Stacey Rees is a talented local abstract artist, inspired by the beauty and energy of Gariwerd. Her expressive line work captures the colours, textures and moods of the landscape around you.</p><p>Her Stakka Studio is a short stroll from the Nook, on Birdswing Road.</p><p><small>This is a sketch of it. The real one is on the wall.</small>', link: ['See more of her work', 'https://www.staceyrees.com.au'], words: 'art drawing lines artist picture stacey rees stairs'},
+ITEMS.push(
   // Safety
   {k: 'defib', t: 'Defibrillator', g: 'Safety', v: 'down', p: [1.487, 1.1, -1.17], az: -14, el: 12, d: 1.5, w: 'Hanging below the mirror and hat hooks, just inside the side door.', how: ['Call 000 first. They will talk you through it.', 'Switch it on and follow the spoken steps.'], say: 'You don\u2019t need any training. It won\u2019t give a shock unless one is needed.', words: 'defib aed heart attack cardiac collapsed'},
   {k: 'firstaid', t: 'First aid kit', g: 'Safety', v: 'down', p: [1.45, 0.42, -1.0], az: -14, el: 22, d: 2.4, w: 'In the emergency box on the floor, below the mirror and hat hooks by the side door.', say: 'Use whatever you need.', words: 'first aid bandaid band aid bandage plaster cut bleeding burn medical emergency box bite sting'},
@@ -66,4 +62,4 @@ const ITEMS = [
   {k: 'rubbish', t: 'Rubbish and compost', g: 'Kitchen', v: 'down', p: [0.25, 0.55, 0.2], az: 0, el: 16, d: 2.0, w: 'Both bins are under the island bench.', say: 'Recycling has its own tub by the side door.', words: 'rubbish bin bins garbage trash compost scraps waste general food'},
   {k: 'recycling', t: 'Recycling', g: 'Lounge', v: 'down', p: [1.6, 0.42, 0.22], az: -50, el: 40, d: 1.6, w: 'In the dark tub on the floor under the shelf, to the left as you walk in the side door.', words: 'recycling recycle bin bins bottles cans cardboard glass plastic'},
   {k: 'askbenj', t: 'Contact Benj', g: 'Good to know', w: 'Call or text ' + BENJ + '. In an emergency always call 000 first.', words: 'benj host owner phone number contact help broken problem call text power outage blackout electricity leak'}
-];
+);

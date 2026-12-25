@@ -6,8 +6,9 @@ const WEATHER_URL = NOOK.weatherLink || '';
 const WX_EVERY = 600000, WX_OLD = 60, wxNum = v => typeof v === 'number' && isFinite(v) ? v : null, has = v => v !== null;
 const dayName = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'}), min12 = s => { const m = /(\d+):(\d+) (am|pm)/.exec(s); return (m[1] % 12 + (m[3] === 'pm' ? 12 : 0)) * 60 + +m[2]; };
 const windWord = w => w < 6 ? 'barely a breeze' : w < 20 ? 'a light breeze' : w < 39 ? 'a good wind' : 'blowing hard', COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], fromWord = d => COMPASS[Math.round(((d % 360) + 360) % 360 / 45) % 8];
-let wxNow = null, wxDays = [], wxOn = false,   // wxOn: false is the spring day the guide opens on, true is "Nook now"
+let wxNow = null, wxDays = [], wxOn = false,   // wxOn: false is the spring day the guide opens on, true is Live Weather
   dayRun = null,   // set while Watch a day is playing
+  tourRun = null,  // set during the website's tour
   wxAsked = 0, wxTurn = 0, wxWas = '';
 const wxAny = () => !!(wxNow || wxDays.length), wxAge = () => (Date.now() - wxNow.at) / 60000, wxFresh = () => !!wxNow && wxAge() <= WX_OLD && wxAge() > -10;
 // The reply must be in the agreed shape, or it counts as a failed load, even with a 200 status. Every field must be there, as a number or null. Extra fields are ignored.

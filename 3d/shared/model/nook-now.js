@@ -1,4 +1,4 @@
-// ===== Nook now =====
+// ===== Live Weather (called Nook now in the code) =====
 // The guide always opens on a beautiful spring day. This button swaps it for the real light and weather at the Nook, and back again.
 // The light comes from the date and time: where the sun and moon really are. The weather comes from the weather link.
 const RAD = Math.PI / 180, sinD = a => Math.sin(a * RAD), cosD = a => Math.cos(a * RAD);
@@ -28,7 +28,7 @@ const moonBall = (() => { const u = {uS: {value: V3(0, 1, 0)}}, m = new THREE.Me
 // ---- switching
 let mineNow = false; const plainSky = ['uLo', 'uMi', 'uHi', 'uCl', 'uGl'].map(k => spring.sky[k].value.clone());
 function skyColours(l) { ['uLo', 'uMi', 'uHi', 'uCl', 'uGl'].forEach((k, i) => { const v = spring.sky[k].value; if (l) v.fromArray(l[i]); else v.copy(plainSky[i]); }); }
-function putBack() { Object.assign(LIGHT, PURE); Object.assign(AIR, PAIR); skyColours(null); spring.sky.uSun.value = sunShow = 1; skyM.uniforms.uAu.value = skyM.uniforms.uV.value = skyM.uniforms.uB.value = 1; moonBall.visible = false; }
+function putBack() { Object.assign(LIGHT, PURE); Object.assign(AIR, PAIR); skyColours(null); spring.sky.uSun.value = sunShow = 1; skyM.uniforms.uAu.value = AURORA; skyM.uniforms.uV.value = skyM.uniforms.uB.value = 1; moonBall.visible = false; }
 // Lamps, glass and fire come up gently between day and dusk, and again between dusk and night
 const LAMPS = ['glass', 'fire', 'lamp', 'salt', 'candle', 'water', 'halo', 'glow', 'inside', 'house', 'bath'], mixLamps = (a, b, k) => { const q = {}; LAMPS.forEach(n => { q[n] = LAMPS.indexOf(n) < 6 ? mixC(a[n], b[n], k) : mixN(a[n], b[n], k); }); return q; };
 // Paint the sky, sun, moon and lamps for any moment. swap is how to change between day, dusk and night
@@ -44,11 +44,10 @@ function paintSky(ms, swap) {
   moonBall.visible = mo.alt > 0 && s.alt < 0; moonBall.dir.copy(md); moonBall.sun.copy(sd);
   if (m !== mode) { mineNow = true; swap(m); mineNow = false; } else paintLight(q); return s;
 }
-function nowTick() { if (dayRun) return; if (!wxOn || zoomed || document.hidden) { nowWords(); return; } paintSky(nowMs(), setMode); nowWords(); }
-// One short line on the button. Only what is known: no reading, or an old one, means light only
-function nowWords() { const b = el('nowB'), q = wxNow; b.setAttribute('aria-pressed', String(wxOn)); b.title = wxOn ? 'Back to the spring day' : 'See the real light and weather'; if (!wxOn) { el('nowT').textContent = ''; return; } if (!wxFresh()) { el('nowT').textContent = 'Real light only'; return; }
-  const c = cloudNow(q), w = []; if (has(q.t)) w.push(Math.round(q.t) + '\u00b0'); if (has(q.rr) && q.rr > 0) w.push(q.rr > 7 ? 'heavy rain' : 'raining'); else if (has(c)) w.push(c < 0.2 ? 'sunny' : c < 0.65 ? 'some cloud' : 'cloudy'); else if (has(q.w)) w.push(windWord(q.w)); el('nowT').textContent = w.join(', ') || 'Real light only'; }
+function nowTick() { if (dayRun || tourRun) return; if (!wxOn || zoomed || document.hidden) { nowWords(); return; } paintSky(nowMs(), setMode); nowWords(); }
+// The weather button shows the temperature. No reading, or one over an hour old, and it goes back to the cloud.
+function nowWords() { const t = wxNow && wxFresh() && has(wxNow.t) ? Math.round(wxNow.t) + '\u00b0' : ''; el('wxDeg').textContent = t; TOOLB.classList.toggle('warm', !!t); TOOLB.setAttribute('aria-label', PANELS.weather[0] + (t ? ', ' + t : '') + (wxOn ? '. Live Weather is on' : '')); marks(); }
 function nookNow(on) { if (on === wxOn) return; if (dayRun) dayStop(false); wxOn = on; setAir(); if (on) nowTick(); else { putBack(); mineNow = true; setMode('day'); mineNow = false; nowWords(); } showWeather(); }
-// Choosing day, dusk or night by hand, or going to see a bird, leaves Nook now
+// Choosing day, dusk or night by hand, or going to see a bird, turns Live Weather off
 { const was = setMode; setMode = m => { const left = wxOn && !mineNow; if (left) { wxOn = false; putBack(); setAir(); } was(m); if (left) { nowWords(); showWeather(); } }; }
-el('nowB').onclick = () => nookNow(!wxOn); setInterval(nowTick, 60000); document.addEventListener('visibilitychange', nowTick); nowWords();
+setInterval(nowTick, 60000); document.addEventListener('visibilitychange', nowTick); nowWords();
