@@ -72,6 +72,7 @@ const NOOK = {
     'top-line',     // The list of views, and the day, dusk and night button beside the weather
     'share',        // The share button
     'in-view',      // Skips plants and ground that are out of sight, so walking stays smooth
+    'far-away',     // Draws distant plants more simply while you walk
     'start',        // Opens the view and starts everything
     'guide',        // The button guide
   ]
