@@ -63,6 +63,7 @@ const NOOK = {
     'book',         // The Book buttons
     'tour',         // The eight-stop tour
     'in-view',      // Skips plants and ground that are out of sight, so walking stays smooth
+    'far-away',     // Draws distant plants more simply while you walk
     'start',        // Opens the view and starts everything
     'track-taps',   // What gets passed on, and the names used
     'guide',        // The button guide
