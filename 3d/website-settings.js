@@ -30,10 +30,13 @@ const NOOK = {
     'house',        // The hill, garden beds, creek, house, rooms and furniture
     'dots',         // Every photo dot, and the card that opens
     'fence-line',   // Planting along the driveway, matched to the drone footage
+    'pond-edge',    // Mulch, sand and new planting by the pond and fire pit
     'garden-edges',  // Edges, stones and shrubs by the entry bridge
     'garden',       // Planting, bush, night sky, light and the overhead camera
     'neighbours',   // Trees on the fence line, and a soft hint of the house next door
     'real-plants',  // Plants matched to the photos, by name
+    'lower-lawn',   // The lawn below the pond, its bushes, scrub and tall gums, from the drone video
+    'driveway',     // Both sides of the driveway, and the top of the creek, from the owner's videos
     'birds',        // The eight birds and their cards
     'entrance',     // Driveway tracks, the sandstone marker and white loft walls
     'air',          // Wind, cloud and rain
