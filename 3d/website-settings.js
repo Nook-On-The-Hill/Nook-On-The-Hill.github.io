@@ -62,6 +62,7 @@ const NOOK = {
     'share',        // The share button
     'book',         // The Book buttons
     'tour',         // The eight-stop tour
+    'in-view',      // Skips plants and ground that are out of sight, so walking stays smooth
     'start',        // Opens the view and starts everything
     'track-taps',   // What gets passed on, and the names used
     'guide',        // The button guide
