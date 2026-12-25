@@ -82,7 +82,7 @@ body.walking .mode.above{display:inline-block}
 #awDots button[aria-pressed=true]::before{background:#F0C35A;border-color:#F0C35A}
 .awards button:focus-visible{outline:3px solid #F0C35A;outline-offset:-3px;border-radius:22px}
 .awTip{margin-top:-2px;font-size:12px;letter-spacing:.06em;opacity:.8}
-@media (max-height:520px){.awCap{padding:6px 12px}.awCap h2{font-size:15px}.awCap p{font-size:12px;margin:0}#awN{display:none}.awRow{position:absolute;right:8px;bottom:2px;margin:0}}
+@media (max-height:520px){.awCap{position:relative;padding:8px 14px;text-align:left}.awTip{display:none}.awCap h2,.awCap .gold{padding-right:190px}.awCap h2{font-size:15px}.awCap p{font-size:12px;margin:0}#awN{display:none}.awRow{position:absolute;right:8px;bottom:2px;margin:0}}
 .sheet{position:fixed;right:16px;top:74px;max-height:calc(100vh - 160px);width:370px;z-index:3;background:var(--calm);border-radius:14px;box-shadow:0 10px 30px rgba(35,29,25,.28);overflow:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transform:translateX(24px);transition:opacity .22s,transform .22s,visibility .22s}
 .sheet.open{visibility:visible;opacity:1;transform:none}
 .sheetTop{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 18px;background:var(--calm);border-bottom:1px solid rgba(35,29,25,.12)}
