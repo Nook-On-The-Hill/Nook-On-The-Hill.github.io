@@ -369,3 +369,14 @@ body.walking .mode.above{display:inline-block}
 @media (max-width:389px){:root{--exitW:46px}.viewB{font-size:12.5px;gap:0;padding:0 6px 0 10px}}
 @media (max-width:350px){:root{--exitW:42px}.exit{font-size:11px}.viewB{padding:0 4px;justify-content:center;font-size:12px}.viewB svg{display:none}}
 .touring .tour.nopic{grid-template-columns:minmax(0,1fr)}.tour.nopic .tourSay,.tour.nopic .tourGo{grid-column:1}.tour.nopic .tourSay{min-height:0}.tour.nopic .tourPic{display:none!important}
+/* The guest rating under the Book button and at the end of the tour, and the longer list of views */
+.rated{position:fixed;top:calc(14px + var(--h) + 5px);right:var(--edge);width:var(--bookW);display:flex;align-items:center;justify-content:center;gap:4px;z-index:4;color:var(--steel);font-size:13px;font-weight:500;line-height:22px;border-radius:999px;background:rgba(243,228,208,.92);pointer-events:none}.rated[hidden],.touring .rated{display:none}
+.rated svg,.tourRated svg{width:13px;height:13px;fill:#A04E24;flex:none}
+.tourRated{display:none;align-items:center;gap:5px;margin-top:6px;font-size:14px;font-weight:500}.tour.end .tourRated{display:flex}
+.viewList{max-height:calc(100dvh - var(--h) - 34px);overflow-y:auto}.viewList button[data-spot="Outdoor bath"],.viewList button[data-walk=tap]{border-top-color:var(--steel)}
+@media (max-width:899px){.rated{top:calc(12px + var(--h) + 5px)}}
+@media (max-width:389px){.rated{font-size:12px}}
+@media (max-width:420px){.nav .mode.above{padding:0;font-size:12.5px;letter-spacing:0;width:calc(100vw - var(--edge)*2 - var(--exitW) - (var(--h) + var(--gap))*4 - var(--gap) - 1px)}.site .nav .mode.above{width:calc(100vw - var(--edge)*2 - var(--exitW) - var(--bookW) - var(--h)*3 - var(--gap)*5)}}
+@media (max-width:350px){.nav .mode.above{font-size:11.5px}}
+/* The blurred preview behind a photo while it loads */
+.card .shot,.tour .tourPic{background-size:cover;background-repeat:no-repeat}

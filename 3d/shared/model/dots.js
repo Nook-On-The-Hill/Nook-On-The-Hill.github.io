@@ -34,9 +34,11 @@ spots.forEach((s, i) => { const b = document.createElement('button'); b.type = '
 // The real photo for each spot, only fetched when its dot is tapped
 const shot = document.getElementById('shot'), cImg = document.getElementById('cImg'), big = document.getElementById('big'), bImg = document.getElementById('bImg');
 cImg.onload = () => cImg.classList.add('in'); cImg.onerror = () => { shot.style.display = 'none'; document.getElementById('cBy').textContent = ''; };
-function photo(s) { const u = 'shared/photos/' + s.img + '.jpg'; shot.style.display = ''; document.getElementById('cBy').textContent = s.by ? 'Photo: ' + s.by : ''; if (cImg.getAttribute('src') === u) return; cImg.classList.remove('in'); cImg.removeAttribute('src'); cImg.alt = s.alt; cImg.style.objectPosition = s.at; cImg.src = u; }
+function photo(s) { const u = 'shared/photos/card/' + s.img + '.jpg'; shot.style.backgroundImage = previewOf(s.img); shot.style.backgroundPosition = s.at || ''; shot.style.display = ''; document.getElementById('cBy').textContent = s.by ? 'Photo: ' + s.by : ''; if (cImg.getAttribute('src') === u) return; cImg.classList.remove('in'); cImg.removeAttribute('src'); cImg.alt = s.alt; cImg.style.objectPosition = s.at; cImg.src = u; }
 const shut = () => { big.classList.remove('open'); shot.focus(); };
-shot.onclick = () => { bImg.src = cImg.src; bImg.alt = cImg.alt; big.classList.add('open'); document.getElementById('bClose').focus(); }; big.onclick = shut;
+// Full screen starts with the card-sized photo, then swaps to the full-size one once it has arrived
+function showBig(img) { const u = img.src, f = u.replace('/photos/card/', '/photos/'); bImg.src = u; bImg.alt = img.alt; if (f === u) return; const full = new Image(); full.onload = () => { if (bImg.src === u) bImg.src = f; }; full.src = f; }
+shot.onclick = () => { showBig(cImg); big.classList.add('open'); document.getElementById('bClose').focus(); }; big.onclick = shut;
 addEventListener('keydown', e => { if (e.key === 'Escape' && big.classList.contains('open')) shut(); });
 function openSpot(i) { spots.forEach((s, j) => s.el.classList.toggle('on', i === j)); if (i < 0) { card.classList.remove('open'); return; } document.getElementById('cTitle').textContent = spots[i].t; document.getElementById('cText').textContent = spots[i].d; photo(spots[i]); card.classList.add('open'); document.getElementById('hint').style.display = 'none'; controls.autoRotate = false; }
 document.getElementById('close').onclick = () => openSpot(-1);
