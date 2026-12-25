@@ -9,12 +9,12 @@ const NOOK = {
   // Where the Book buttons go. While it is empty, the buttons say so.
   book: {link: 'https://nookonthehill.com.au/book'},
   // The guest rating, shown under the Book button and at the end of the tour. Copied from the booking page on 26 December 2026, so change it here when that changes. Leave it out and nothing is shown
-  rating: {score: '5.0', reviews: 116},
+  rating: {score: '5.0', reviews: 117},
   // The website this can sit inside. Only these pages are told what was used.
   pages: ['https://nookonthehill.com.au', 'https://www.nookonthehill.com.au'],
   // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
   guide: {keep: ['bookB'], steps: [
-    {w: 'Welcome to Nook On The Hill, a tiny house for two near Halls Gap in the Grampians.'},
+    {hello: 'Nook On The Hill', w: 'A tiny house for two near Halls Gap in the Grampians.'},
     // Only shown if this visitor hasn't turned the sound off before. "old" is for iPhones and iPads too old to play sound while on silent
     {sound: true, lit: [], w: 'This is what slowing down sounds like. Turn your sound up to hear the creek, the breeze and real birds recorded right here at the Nook.',
       old: 'This is what slowing down sounds like. Turn your sound up and take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
@@ -66,7 +66,7 @@ const NOOK = {
     'top-line',     // The list of views, and the day, dusk and night button beside the weather
     'share',        // The share button
     'book',         // The Book buttons
-    'tour',         // The eight-stop tour
+    'tour',         // The nine-stop tour
     'in-view',      // Skips plants and ground that are out of sight, so walking stays smooth
     'far-away',     // Draws distant plants more simply while you walk
     'start',        // Opens the view and starts everything

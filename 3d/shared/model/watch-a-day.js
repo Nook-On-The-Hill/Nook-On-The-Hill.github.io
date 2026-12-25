@@ -27,7 +27,7 @@ const clock = m => { m = Math.floor(((m % 1440) + 1440) % 1440); const h = Math.
 const dayBar = el('dayBar'), dayGo = el('dayGo'), daySl = el('daySl'), PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 6v12M15.500 6v12"/></svg>';
 // a short fade, so the light never jumps at either end
 function dayFade(then) { const f = el('dayFade'); f.classList.add('on'); clearTimeout(dayFade.t); dayFade.t = setTimeout(() => { then(); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on'))); }, still ? 0 : 420); }
-const opening = () => { const tall = stage.clientWidth < stage.clientHeight; return tall ? [V3(3.2, 6.2, 33), V3(-3.1, 3.6, 2)] : [V3(-1.2, 5.4, 27.5), V3(-5, 2.9, 3)]; };
+const opening = () => { const tall = stage.clientWidth < stage.clientHeight; return tall ? [V3(-7.5, 3.3, 22), V3(-2.2, 2.1, 2)] : [V3(-7, 3.6, 21.5), V3(-3.6, 3, 2)]; };
 const daySwap = m => { setMode(m); fly = null; dayP = dayT = null; controls.enabled = !dayRun; };
 const clearBirds = () => { flockA.forEach(offStage); if (birdSound) birdSound.pause(); };
 function dayStart() { if (dayRun || dayStart.busy) return; dayStart.busy = true; closePanel(); dayFade(() => {
