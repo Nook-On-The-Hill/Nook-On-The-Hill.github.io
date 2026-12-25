@@ -8,18 +8,19 @@ const NOOK = {
   share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
   // Where the Book buttons go. While it is empty, the buttons say so.
   book: {link: 'https://nookonthehill.com.au/book'},
+  // The guest rating, shown under the Book button and at the end of the tour. Copied from the booking page on 26 December 2026, so change it here when that changes. Leave it out and nothing is shown
+  rating: {score: '5.0', reviews: 116},
   // The website this can sit inside. Only these pages are told what was used.
   pages: ['https://nookonthehill.com.au', 'https://www.nookonthehill.com.au'],
   // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
   guide: {keep: ['bookB'], steps: [
+    {w: 'Welcome to Nook On The Hill, a tiny house for two near Halls Gap in the Grampians.'},
     // Only shown if this visitor hasn't turned the sound off before. "old" is for iPhones and iPads too old to play sound while on silent
     {sound: true, lit: [], w: 'This is what slowing down sounds like. Turn your sound up to hear the creek, the breeze and real birds recorded right here at the Nook.',
       old: 'This is what slowing down sounds like. Turn your sound up and take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
-    {w: 'Drag to look around, pinch or scroll to zoom and tap a dot to see inside.'},
-    {lit: [['viewB']], w: 'Go outside, upstairs or downstairs, or walk around yourself.'},
-    {lit: [['dayB', 'tourB']], w: 'Watch a whole day go by, or take the guided tour.'},
+    {w: 'Drag to look around, pinch or scroll to zoom and tap any dot to see more.'},
+    {lit: [['viewB'], ['dayB', 'tourB']], w: 'Go inside or walk around, watch a whole day go by or take the guided tour.'},
     {lit: [['tools']], w: 'Meet the local birds, see the live weather, change the light or share the Nook.'},
-    {lit: [['sndB'], ['exitB']], w: 'Turn the sound on or off, or tap Exit to go back to the website.'},
   ]},
   // How the hamper is described to someone who hasn't booked yet
   itemWords: {hamper: {t: 'The welcome hamper', w: 'Every stay comes with a hamper of local food and wine. Drag an item to spin it.'}},
@@ -31,6 +32,7 @@ const NOOK = {
   parts: [
     'track',        // Passes a few fixed words to the website around it
     'house',        // The hill, garden beds, creek, house, rooms and furniture
+    'photo-previews',  // Tiny blurred previews, shown while a photo loads
     'dots',         // Every photo dot, and the card that opens
     'fence-line',   // Planting along the driveway, matched to the drone footage
     'pond-edge',    // Mulch, sand and new planting by the pond and fire pit

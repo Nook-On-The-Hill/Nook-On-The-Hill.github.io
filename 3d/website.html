@@ -17,8 +17,8 @@
 <div class="top"><div class="nav">
   <a class="exit" id="exitB" href="https://nookonthehill.com.au/" target="_top" aria-label="Exit to the website">EXIT</a>
   <div class="viewPick" id="viewPick"><button type="button" class="viewB" id="viewB" aria-expanded="false" aria-controls="viewList"><span id="viewT">Outside</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-    <div class="viewList" id="viewList" role="group" aria-label="Choose a view" hidden><button type="button" data-v="out" aria-pressed="true">Outside</button><button type="button" data-v="up" aria-pressed="false">Upstairs</button><button type="button" data-v="down" aria-pressed="false">Downstairs</button><button type="button" data-walk="tap">Tap to walk</button><button type="button" data-walk="sticks">Joysticks</button></div></div>
-  <button type="button" class="mode above" id="above">Back up</button>
+    <div class="viewList" id="viewList" role="group" aria-label="Choose a view" hidden><button type="button" data-v="out" aria-pressed="true">Outside</button><button type="button" data-v="up" aria-pressed="false">Upstairs</button><button type="button" data-v="down" aria-pressed="false">Downstairs</button><button type="button" data-spot="Outdoor bath">Outdoor bath</button><button type="button" data-spot="Loft bed">Loft bed</button><button type="button" data-spot="Kitchen">Kitchen</button><button type="button" data-walk="tap">Tap to walk</button><button type="button" data-walk="sticks">Joysticks</button></div></div>
+  <button type="button" class="mode above" id="above">Stop walking</button>
 </div></div>
 <div class="dayFade" id="dayFade" aria-hidden="true"></div>
 <div class="dayBar" id="dayBar" role="group" aria-label="Watch a day"><button type="button" id="dayGo" aria-label="Pause"></button><div><div class="dayL"><b id="dayT"></b><span id="dayW" aria-live="off"></span></div><input type="range" id="daySl" min="0" max="40" step="0.01" value="0" aria-label="Time of day"></div><button type="button" id="dayX" aria-label="Back to the spring day">&times;</button></div>
@@ -28,7 +28,7 @@
 <button type="button" class="play" id="dayB" aria-label="Watch a day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg></button>
 <div class="shareMsg" id="shareMsg" role="status"></div>
 <button type="button" class="play tourB" id="tourB" aria-label="Take the tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18.500" r="2.300"/><circle cx="18" cy="5.500" r="2.300"/><path d="M8.300 18.500H16a3.250 3.250 0 0 0 0-6.500H8a3.250 3.250 0 0 1 0-6.500h7.700"/></svg></button>
-<a class="book" id="bookB" target="_top">Book</a>
+<a class="book" id="bookB" target="_top">Book</a><div class="rated" id="rated" hidden></div>
 <div class="tools" id="tools" role="group" aria-label="Explore the Nook">
 <button type="button" class="round" id="birdB" data-p="birds" aria-label="Birds" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c3.500 0 4.500-2 5.600-4.600C9.700 6.700 11.500 5 14 5c2.200 0 3.800 1.300 4.300 3.200L21 9.500l-2.700 1.200c-.2 4.300-3.200 7.300-7.300 7.300-2 0-3.400-.4-4.600-1.200L3 18l2-3.600z"/></svg></button>
 <button type="button" class="round" data-p="weather" aria-label="Weather" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17a4 4 0 0 1 .4-8 5.500 5.500 0 0 1 10.500 1.500A3.300 3.300 0 0 1 17.500 17zM9 20l-.5 1M13 20l-.5 1M17 20l-.5 1"/></svg><b id="wxDeg"></b><i id="liveLamp"></i></button>
@@ -37,7 +37,7 @@
 </div>
 <div class="tour" id="tour" role="region" aria-label="Tour of the Nook">
   <button type="button" class="tourPic" id="tourPic" aria-label="See the photo full size"><img id="tourImg" alt=""></button>
-  <div class="tourSay" aria-live="polite"><small id="tourN"></small><h2 id="tourT"></h2><p id="tourW"></p><span class="by" id="tourBy"></span></div>
+  <div class="tourSay" aria-live="polite"><small id="tourN"></small><h2 id="tourT"></h2><p id="tourW"></p><span class="by" id="tourBy"></span><b class="tourRated" id="tourRated"></b></div>
   <div class="tourGo"><button type="button" id="tourBack">Back</button><i id="tourBar" aria-hidden="true"></i><button type="button" id="tourNext">Next</button><a class="book" id="tourBook" target="_top">Book your stay</a></div>
   <button type="button" class="tourX" id="tourX" aria-label="End the tour">&times;</button>
 </div>

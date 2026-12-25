@@ -33,3 +33,9 @@ function frame(ms) { if (show && !window.__still) { requestAnimationFrame(frame)
   spots.forEach(s => { s.el.style.display = s.up ? 'block' : 'none'; if (s.up) s.el.style.transform = 'translate(' + s.sx.toFixed(1) + 'px,' + s.sy.toFixed(1) + 'px)'; });
   placeTags(w, h);
   if (!window.__still) requestAnimationFrame(frame); }
+// In the outside view, anything between you and what you're looking at that is right in front of your face isn't drawn, so a bush never fills the screen
+// It never reaches the house or the ground at your feet, and it stops as you move in close
+{ const was = showHouse; let set = 0; showHouse = () => { was(); const c = camera.position; let n = 0;
+    if (view === 'out' && !walk && !zoomed && !tourRun && !dayRun) { const d = c.distanceTo(controls.target), out = Math.hypot(Math.max(Math.abs(c.x) - W / 2, 0), Math.max(Math.abs(c.z) - L / 2, 0), Math.max(c.y - 7, 0)), half = camera.fov * Math.PI / 360, down = Math.asin(lim((c.y - controls.target.y) / (d || 1), -1, 1)) + half, feet = down > 0.05 ? Math.max(c.y - hill(c.x, c.z), 0) / Math.sin(Math.min(down, 1.57)) * Math.cos(half) * 0.9 : 9;
+      n = Math.max(Math.min(3.2, d * 0.25, out * 0.7, feet), 0.5); }
+    if (n) { if (Math.abs(camera.near - n) > 0.02) { camera.near = n; camera.updateProjectionMatrix(); } set = n; } else if (set) { if (camera.near === set) { camera.near = walk ? 0.12 : 0.5; camera.updateProjectionMatrix(); } set = 0; } }; }

@@ -11,7 +11,7 @@ const NOOK = {
     // Only shown if this visitor hasn't turned the sound off before. "old" is for iPhones and iPads too old to play sound while on silent
     {sound: true, lit: [], w: 'This is what slowing down sounds like. Turn your sound up to hear the creek, the breeze and real birds recorded right here at the Nook.',
       old: 'This is what slowing down sounds like. Turn your sound up and take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
-    {w: 'Drag to look around, pinch or scroll to zoom and tap a dot to see inside.'},
+    {w: 'Drag to look around, pinch or scroll to zoom and tap any dot to see more.'},
     {lit: [['viewB']], w: 'Go outside, upstairs or downstairs, or walk around yourself.'},
     {lit: [['dayB', 'sndB', 'shareB']], w: 'Watch a whole day go by, turn the sound on or off, or send the Nook to someone.'},
     {lit: [['findB', 'micB']], w: 'Can\u2019t find something? Ask here.'},
@@ -40,6 +40,7 @@ const NOOK = {
   // The parts to load. Keep them in this order, because later parts build on earlier ones.
   parts: [
     'house',        // The hill, garden beds, creek, house, rooms and furniture
+    'photo-previews',  // Tiny blurred previews, shown while a photo loads
     'dots',         // Every photo dot, and the card that opens
     'fence-line',   // Planting along the driveway, matched to the drone footage
     'pond-edge',    // Mulch, sand and new planting by the pond and fire pit
