@@ -72,9 +72,9 @@ paint([M.timber, M.deck, M.log, M.trunk, M.silver, M.beam, M.oak, M.jarrah, M.gu
 // The night sky, from the owner's photos: a deep blue dome, the Milky Way, and the southern lights low over the range to the south
 const SOUTH = V3(0.88, 0, -0.475).normalize(), RIGHT = V3(0.475, 0, 0.88).normalize(), skyDir = (az, alt) => SOUTH.clone().multiplyScalar(Math.cos(az)).addScaledVector(RIGHT, Math.sin(az)).multiplyScalar(Math.cos(alt)).add(V3(0, Math.sin(alt), 0)), BAND = skyDir(-0.42, 0.05).cross(skyDir(0.35, 1.25)).normalize();
 const night = new THREE.Group(); night.visible = false; scene.add(night);
-const skyM = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {uT: {value: 0}, uS: {value: SOUTH}, uR: {value: RIGHT}, uN: {value: BAND}, uL: {value: skyDir(0.1, 0.66)}, uM: {value: skyDir(0.3, 0.46)}},
+const skyM = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {uT: {value: 0}, uS: {value: SOUTH}, uR: {value: RIGHT}, uN: {value: BAND}, uL: {value: skyDir(0.1, 0.66)}, uM: {value: skyDir(0.3, 0.46)}, uAu: {value: 1}, uV: {value: 1}},
   vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = vec4(p.xy, p.w * .999999, p.w); }',
-  fragmentShader: `varying vec3 vD; uniform float uT; uniform vec3 uS, uR, uN, uL, uM;
+  fragmentShader: `varying vec3 vD; uniform float uT; uniform vec3 uS, uR, uN, uL, uM; uniform float uAu, uV;
 float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); }
 float n1(float x){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
 float h3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
@@ -83,18 +83,18 @@ float fb(vec3 p){ return .5 * n3(p) + .28 * n3(p * 2.1 + 7.) + .15 * n3(p * 4.3 
 void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.), a = atan(dot(d, uR), dot(d, uS));
   vec3 c = mix(vec3(.11, .46, .54), vec3(.02, .2, .31), smoothstep(0., .45, h)); c = mix(c, vec3(.008, .045, .11), smoothstep(.32, .95, h)); c *= .8 + .4 * fb(vec3(d.x * 1.6, d.y * 5., d.z * 1.6) + 3.);
   // Milky Way, brighter near the middle with dark dust through it
-  float b = dot(d, uN), cl = fb(d * 5.), w = exp(-b * b / .03), dust = smoothstep(.47, .64, fb(d * 7. + 20.)) * exp(-pow((b + .02) / .085, 2.));
-  c += w * (.25 + 1.3 * cl * cl) * vec3(.13, .4, .5) * (1. - .8 * dust) * smoothstep(-.02, .25, h); c += exp(-b * b / .004) * pow(cl, 3.) * vec3(.7, .85, .85) * (1. - dust);
+  float b = dot(d, uN), cl = fb(d * 5.), w = uV * exp(-b * b / .03), dust = smoothstep(.47, .64, fb(d * 7. + 20.)) * exp(-pow((b + .02) / .085, 2.));
+  c += w * (.25 + 1.3 * cl * cl) * vec3(.13, .4, .5) * (1. - .8 * dust) * smoothstep(-.02, .25, h); c += uV * exp(-b * b / .004) * pow(cl, 3.) * vec3(.7, .85, .85) * (1. - dust);
   // the Magellanic Clouds
   c += vec3(.2, .27, .34) * (exp(-dot(d - uL, d - uL) / .0021) * (.55 + .7 * cl) + .55 * exp(-dot(d - uM, d - uM) / .0008));
   // southern lights: green along the horizon, then pink, violet and blue, drawn up in slow rays
-  float E = exp(-pow((a - .12) / .8, 2.)), t = uT, x = a + .035 * sin(a * 5. + t * .12) + .02 * h;
+  float E = uAu * exp(-pow((a - .12) / .8, 2.)), t = uT, x = a + .035 * sin(a * 5. + t * .12) + .02 * h;
   float ray = .56 * n1(x * 6. + t * .05 + 40.) + .28 * n1(x * 22. - t * .09 + 90.) + .16 * n1(x * 55. + t * .13 + 200.), top = .2 + .26 * n1(x * 4.2 + t * .04 + 10.) + .1 * n1(x * 17. - t * .06);
   float curt = pow(ray, 1.7) * exp(-pow(h / top, 1.7)) * 2.3 + .2 * exp(-h / .3);
   vec3 col = mix(vec3(.95, .22, .62), vec3(.58, .17, .95), smoothstep(.05, .24, h)); col = mix(col, vec3(.2, .26, .98), smoothstep(.2, .5, h));
-  float g = exp(-pow((h - .035) / .05, 2.)) * exp(-pow((a - .02) / .5, 2.)) * (.55 + .7 * n1(x * 13. + t * .07));
+  float g = uAu * exp(-pow((h - .035) / .05, 2.)) * exp(-pow((a - .02) / .5, 2.)) * (.55 + .7 * n1(x * 13. + t * .07));
   c = c * (1. - .35 * E * exp(-h / .4)) + col * E * curt * .47 * (1. - .7 * min(g, 1.)) + g * vec3(.3, .62, .24);
-  c += vec3(.26, .09, .28) * exp(-pow(a / 1.1, 2.)) * exp(-h / .38) * .3;
+  c += uAu * vec3(.26, .09, .28) * exp(-pow(a / 1.1, 2.)) * exp(-h / .38) * .3;
   gl_FragColor = vec4(c + (h3(vec3(gl_FragCoord.xy, 1.)) - .5) / 200., 1.); }`});
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(300, 40, 24), skyM); skyDome.renderOrder = 5; skyDome.frustumCulled = false; skyDome.raycast = () => {}; night.add(skyDome);
 { let q = 91; const rr = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }, ps = [], si = [], co = [], put1 = (d, s, c) => { ps.push(d.x * 290, d.y * 290, d.z * 290); si.push(s); co.push(c[0], c[1], c[2]); }, tint = [[1, 1, 1], [0.74, 0.92, 1], [0.62, 0.86, 1], [1, 0.88, 0.74], [0.86, 0.98, 1]];
@@ -102,7 +102,7 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(300, 40, 24), skyM); sky
   // the Southern Cross with its two pointers, lying in the Milky Way
   const c = skyDir(-0.13, 0.62), e = V3(0, 1, 0).cross(c).normalize(), f = c.clone().cross(e).normalize(); [[0.0, -0.058, 4.6, 1], [0.046, 0.004, 4.3, 1], [0.008, 0.052, 3.9, 3], [-0.032, 0.014, 3.3, 1], [-0.018, -0.018, 2.3, 3], [0.15, -0.035, 4.3, 1], [0.215, -0.06, 5, 4]].forEach(p => put1(c.clone().addScaledVector(e, p[0]).addScaledVector(f, p[1]).normalize(), p[2], tint[p[3]]));
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(si, 1)); g.setAttribute('aC', new THREE.Float32BufferAttribute(co, 3));
-  night.stars = new THREE.Points(g, new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {uT: skyM.uniforms.uT, uP: {value: 1}}, vertexShader: 'attribute float aS; attribute vec3 aC; uniform float uT, uP; varying vec4 vC; void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = vec4(p.xy, p.w * .99999, p.w); float k = .82 + .18 * sin(uT * (1. + fract(position.x) * 2.) + position.z); gl_PointSize = aS * uP * 1.25; vC = vec4(aC, min(1., .42 + aS * .34) * k * smoothstep(-.01, .16, position.y / 290.)); }', fragmentShader: 'varying vec4 vC; void main(){ float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vC.rgb, vC.a * smoothstep(1., .15, r)); }'})); night.stars.renderOrder = -5; night.stars.frustumCulled = false; night.add(night.stars); }
+  night.stars = new THREE.Points(g, new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {uT: skyM.uniforms.uT, uP: {value: 1}, uV: skyM.uniforms.uV}, vertexShader: 'attribute float aS; attribute vec3 aC; uniform float uT, uP, uV; varying vec4 vC; void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = vec4(p.xy, p.w * .99999, p.w); float k = .82 + .18 * sin(uT * (1. + fract(position.x) * 2.) + position.z); gl_PointSize = aS * uP * 1.25; vC = vec4(aC, uV * min(1., .42 + aS * .34) * k * smoothstep(-.01, .16, position.y / 290.)); }', fragmentShader: 'varying vec4 vC; void main(){ float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vC.rgb, vC.a * smoothstep(1., .15, r)); }'})); night.stars.renderOrder = -5; night.stars.frustumCulled = false; night.add(night.stars); }
 function nightSky(ms) { if (!night.visible) return; night.position.copy(camera.position); skyM.uniforms.uT.value = still ? 0 : ms / 1000; night.stars.material.uniforms.uP.value = renderer.getPixelRatio(); }
 
 // Day, dusk and night
@@ -113,10 +113,14 @@ const LIGHT = {
 let mode = 'day', dayP = null, dayT = null, LOW = 0;
 const restY = (x, z) => HUB.y + LOW + hill(x, z) * Math.min(Math.hypot(x - HUB.x, z - HUB.z) / 6, 1);
 const lowView = () => { const t = V3(-2.2, 0, 6.6); t.y = restY(t.x, t.z); return [V3(t.x - 19.8, t.y - 0.1, t.z + 14.2), t]; };
-function setMode(m) { leaveBird(true); const was = mode, q = LIGHT[m]; mode = m; ['dusk', 'night'].forEach(k => document.body.classList.toggle(k, k === m)); document.querySelectorAll('.lights button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === m)));
+// litTurn goes up each time the light is repainted, so the shadows are drawn again
+let litTurn = 0;
+function paintLight(q) { litTurn++;
   hemi.intensity = q.hemi[0]; hemi.color.set(q.hemi[1]); hemi.groundColor.set(q.hemi[2]); sun.intensity = q.sun[0]; sun.color.set(q.sun[1]); sun.position.set(q.sun[2], q.sun[3], q.sun[4]); fill.intensity = q.fill;
   M.glass.emissive.set(q.glass); M.fire.emissive.set(q.fire); M.lamp.emissive.set(q.lamp); M.halo.opacity = q.halo; M.halo.visible = q.halo > 0; M.glow.opacity = q.glow; M.salt.emissive.set(q.salt); inLights.forEach(l => { l.intensity = q.inside; }); houseLight.intensity = q.house; bathLight.intensity = q.bath; M.candle.color.set(q.candle); M.candleGlow.opacity = q.bath ? 0.85 : 0; [M.water, M.pondW].forEach(w => w.emissive.set(q.water)); M.glint.color.set(q.glint);
-  scene.fog.color.set(q.fog); M.far.color.set(q.far); M.near.color.set(q.near); M.foot.color.set(q.foot); M.haze.color.set(q.haze); night.visible = m === 'night'; LOW = m === 'night' ? 4.6 : 0;
+  scene.fog.color.set(q.fog); M.far.color.set(q.far); M.near.color.set(q.near); M.foot.color.set(q.foot); M.haze.color.set(q.haze); }
+function setMode(m) { leaveBird(true); const was = mode, q = LIGHT[m]; mode = m; ['dusk', 'night'].forEach(k => document.body.classList.toggle(k, k === m)); document.querySelectorAll('.lights button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === m)));
+  paintLight(q); night.visible = m === 'night'; LOW = m === 'night' ? 4.6 : 0;
   // at night the view drops low, so the sky and the southern lights sit behind the Nook, then goes back to where it was
   if (was === m || (was !== 'night' && m !== 'night')) return; if (m === 'night') controls.autoRotate = false; if (walk) { if (m !== 'night') dayP = null; return; }
   if (view !== 'out') { if (m === 'night') { dayP = homeP; dayT = homeT; [homeP, homeT] = lowView(); } else if (dayP) { homeP = dayP; homeT = dayT; dayP = null; } return; }

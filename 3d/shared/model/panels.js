@@ -21,7 +21,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1), wxCell = (b, s) => '<di
 function weatherPanel(to) {
   if (!wxAny()) return; const q = wxNow, y = wxDays[0];
   if (q) { const ok = wxFresh();
-    if (ok) { put2(to, '<label class="switch"><span><b>Match the weather at the Nook</b><small>Wind and rain follow our own weather station</small></span><input type="checkbox" id="wxSw" role="switch"><i aria-hidden="true"></i></label>'); el('wxSw').checked = wxOn; el('wxSw').onchange = e => weatherOn(e.target.checked); }
+    put2(to, '<label class="switch"><span><b>Nook now</b><small>Show the real light and weather in the model</small></span><input type="checkbox" id="wxSw" role="switch"><i aria-hidden="true"></i></label>'); el('wxSw').checked = wxOn; el('wxSw').onchange = e => nookNow(e.target.checked);
     const say = []; if (has(q.rr)) say.push(q.rr > 0 ? (q.rr > 7 ? 'heavy rain' : 'raining') : 'no rain'); if (has(q.w)) say.push(windWord(q.w));
     put2(to, '<div class="now">' + (has(q.t) ? '<div class="big1">' + Math.round(q.t) + '\u00b0</div>' : '') + '<div>' + (say.length ? '<b>' + cap(say.join(', ')) + '</b>' : '') + '<small>' + (ok ? 'At the Nook, ' : 'as at ') + wxTime(q.at) + '</small></div></div>');
     const c = []; if (has(q.f)) c.push(wxCell(Math.round(q.f) + '\u00b0', 'feels like')); if (has(q.w)) c.push(wxCell(Math.round(q.w) + ' km/h', has(q.d) && q.w > 0 ? 'wind from the ' + fromWord(q.d) : 'wind')); if (has(q.g)) c.push(wxCell(Math.round(q.g) + ' km/h', 'gusts')); if (has(q.h)) c.push(wxCell(Math.round(q.h) + '%', 'humidity')); if (has(q.uv)) c.push(wxCell(Math.round(q.uv), 'UV index')); if (has(q.rr) && q.rr > 0) c.push(wxCell(+q.rr.toFixed(1) + ' mm', 'rain an hour'));
