@@ -2,7 +2,7 @@
 // A few quick cards when the page opens, each lighting up the buttons it talks about. Runs every visit, and Skip closes it at once.
 // The cards are in the version's own settings. "lit" is a list of groups, and each group of buttons gets one ring around it.
 // Nothing is blocked while it shows: using any button, dot or bird just closes the guide
-{ const G = NOOK.guide, steps = (G && G.steps) || [], say = d => { if (NOOK.track) NOOK.track('3d_help', d); };
+{ const G = NOOK.guide, apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), steps = ((G && G.steps) || []).filter(s => !s.sound || soundOn).map(s => apple && s.old && !navigator.audioSession ? {...s, w: s.old} : s), say = d => { if (NOOK.track) NOOK.track('3d_help', d); };
   if (steps.length) {
     let at = -1; const dim = document.createElement('div'), box = document.createElement('div'); dim.className = 'gdDim'; dim.setAttribute('aria-hidden', 'true');
     box.className = 'gd'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'What the buttons do');

@@ -8,6 +8,9 @@ const NOOK = {
   share: {link: 'https://nook-on-the-hill.github.io/3d/guest.html', title: 'Nook On The Hill in 3D', words: 'Have a look around Nook On The Hill in 3D'},
   // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
   guide: {keep: ['safe'], steps: [
+    // Only shown if this visitor hasn't turned the sound off before. "old" is for iPhones and iPads too old to play sound while on silent
+    {sound: true, lit: [], w: 'This is what slowing down sounds like. Turn your sound up to hear the creek, the breeze and real birds recorded right here at the Nook.',
+      old: 'This is what slowing down sounds like. Turn your sound up and take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
     {w: 'Drag to look around, pinch or scroll to zoom and tap a dot to see inside.'},
     {lit: [['viewB']], w: 'Go outside, upstairs or downstairs, or walk around yourself.'},
     {lit: [['dayB', 'sndB', 'shareB']], w: 'Watch a whole day go by, turn the sound on or off, or send the Nook to someone.'},
