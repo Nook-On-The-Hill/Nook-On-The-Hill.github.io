@@ -20,7 +20,9 @@
   <button type="button" class="sky" id="skyB"></button><div class="lights" role="group" aria-label="Choose the time of day"><button type="button" data-l="day" aria-pressed="true">Day</button><button type="button" data-l="dusk" aria-pressed="false">Dusk</button><button type="button" data-l="night" aria-pressed="false">Night</button></div>
 </div>
 
-<button type="button" class="nowB" id="nowB" aria-pressed="false"><i aria-hidden="true"></i><span><b>Nook now</b><small id="nowT"></small></span></button>
+<div class="nowRow"><button type="button" class="nowB" id="nowB" aria-pressed="false"><i aria-hidden="true"></i><span><b>Nook now</b><small id="nowT"></small></span></button><button type="button" class="nowB" id="dayB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg><span><b>Watch a day</b></span></button></div>
+<div class="dayFade" id="dayFade" aria-hidden="true"></div>
+<div class="dayBar" id="dayBar" role="group" aria-label="Watch a day"><button type="button" id="dayGo" aria-label="Pause"></button><div><div class="dayL"><b id="dayT"></b><span id="dayW" aria-live="off"></span></div><input type="range" id="daySl" min="0" max="40" step="0.01" value="0" aria-label="Time of day"></div><button type="button" id="dayX" aria-label="Back to the spring day">&times;</button></div>
 <div id="dots"></div>
 <button type="button" class="back" id="back"><span aria-hidden="true">&larr;</span> Back</button>
 <button type="button" class="snd" id="sndB" aria-label="Sound" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="yes" d="M15 9a4.200 4.200 0 0 1 0 6M17.500 6.500a7.800 7.800 0 0 1 0 11"/><path class="no" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>

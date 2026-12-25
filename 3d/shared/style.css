@@ -270,11 +270,27 @@ body.walking .mode.above{display:inline-block}
 
 .recorded a{color:inherit;text-underline-offset:2px}
 /* Nook now: swaps the spring day for the real light and weather */
-.nowB{position:fixed;left:var(--edge);top:calc(14px + var(--h) + var(--gap));z-index:1;min-height:var(--h);box-sizing:border-box;padding:5px 16px 5px 13px;display:flex;align-items:center;gap:9px;border:1px solid var(--steel);border-radius:999px;background:var(--paper);color:var(--steel);font:inherit;font-size:13px;letter-spacing:.03em;line-height:1.25;text-align:left;cursor:pointer}
+.nowRow{position:fixed;left:var(--edge);top:calc(14px + var(--h) + var(--gap));z-index:1;display:flex;align-items:flex-start;gap:var(--gap)}
+.nowB{min-height:var(--h);box-sizing:border-box;padding:5px 16px 5px 13px;display:flex;align-items:center;gap:9px;border:1px solid var(--steel);border-radius:999px;background:var(--paper);color:var(--steel);font:inherit;font-size:13px;letter-spacing:.03em;line-height:1.25;text-align:left;cursor:pointer}
 .nowB i{flex:none;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid currentColor}
 .nowB b{display:block;font-weight:400}.nowB small{display:block;font-size:11px;letter-spacing:.01em}.nowB small:empty{display:none}
 .nowB[aria-pressed=true]{background:var(--steel);color:var(--calm)}.nowB[aria-pressed=true] i{border:0;background:#7CC08A}
 .nowB:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
-.birding .nowB,.showing .nowB{display:none}
-@media (max-width:899px){.nowB{top:calc(12px + var(--h)*2 + var(--gap)*2)}.paneled .nowB{visibility:hidden}}
-@media (max-width:899px) and (max-height:520px){.nowB{top:calc(12px + var(--h) + var(--gap))}}
+.nowB svg{flex:none;width:15px;height:15px;margin-right:-3px;fill:currentColor}
+.birding .nowRow,.showing .nowRow,.daying .nowRow,.daying .tools,.daying .nav,.daying .sky,.daying #dots,.daying .hint{display:none!important}
+@media (max-width:899px){.nowRow{top:calc(12px + var(--h)*2 + var(--gap)*2)}.paneled .nowRow{visibility:hidden}}
+@media (max-width:899px) and (max-height:520px){.nowRow{top:calc(12px + var(--h) + var(--gap))}}
+/* Watch a day */
+.dayBar{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;width:min(520px,calc(100vw - 20px));box-sizing:border-box;padding:8px 8px;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:8px;border:1px solid var(--steel);border-radius:30px;background:var(--paper);color:var(--steel)}
+.daying .dayBar{display:grid}
+.dayBar button{width:46px;height:46px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:inherit;font:inherit;font-size:24px;cursor:pointer}
+.dayBar #dayGo{background:var(--steel);color:var(--calm)}.dayBar svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#dayGo path[d^="M8 5"]{stroke-width:1}
+.dayL{display:flex;align-items:baseline;gap:10px;min-width:0}.dayL b{flex:none;font-weight:400;font-size:17px;font-variant-numeric:tabular-nums}.dayL span{min-width:0;font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dayBar input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;background:none;cursor:pointer;touch-action:none}
+.dayBar input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,var(--glow) var(--v,0%),rgba(35,29,25,.2) var(--v,0%))}
+.dayBar input::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(to right,var(--glow) var(--v,0%),rgba(35,29,25,.2) var(--v,0%))}
+.dayBar input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;background:#fff;border:2px solid var(--steel)}
+.dayBar input::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#fff;border:2px solid var(--steel)}
+.dayBar button:focus-visible,.dayBar input:focus-visible{outline:3px solid var(--glow);outline-offset:2px;border-radius:24px}
+.dayFade{position:fixed;inset:0;z-index:1;background:#0d1822;opacity:0;pointer-events:none;transition:opacity .4s}.dayFade.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.dayFade{transition:none}}
