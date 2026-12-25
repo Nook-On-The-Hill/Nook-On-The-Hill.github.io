@@ -1,4 +1,4 @@
-// ===== Candle, bath steam and the campfire =====
+// ===== Candle, bath steam, fairy lights and the campfire =====
 // The candle by the bath always has a small flame, and lights the bath from dusk. Steam rises off the bath from dusk. The campfire only burns in Watch a day: at dusk, at night and in Nook now it is out, coals and all.
 let fireK = 0;
 { const soft = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return new THREE.CanvasTexture(c); };
@@ -10,6 +10,13 @@ let fireK = 0;
   const lick = sprite(deck, flameT, ADD); lick.center.set(0.5, 0.1); lick.position.set(0.5, 1.036, -0.66); lick.renderOrder = 3; bathLight.distance = 7.5;
   // steam, over the water
   const puffs = Array.from({length: 13}, (_, i) => { const s = sprite(deck, puffT, {rotation: i * 1.7}); s.renderOrder = 2; return {s, at: i / 13, x: Math.sin(i * 5.1) * 0.2, z: Math.sin(i * 2.3 + 1) * 0.6, turn: i % 2 ? 0.1 : -0.13}; });
+  // indoor fairy lights: each bulb slowly brightens and fades on its own, with a soft glow and now and then a sparkle
+  const fairies = []; scene.traverse(o => { if (o.isInstancedMesh && o.material === M.fairy) fairies.push(o); });
+  const fairyM = new THREE.PointsMaterial({map: M.halo.map, size: 0.13, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, fog: false});
+  fairyM.onBeforeCompile = q => { q.vertexShader = q.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mvPosition.xyz *= 1.0 - min(0.3, 0.05 / length(mvPosition.xyz)); gl_Position = projectionMatrix * mvPosition;'); };   // held just in front of the bulb, so the wall never cuts the glow
+  const strings = fairies.map((im, k) => { const n = im.count, m = new THREE.Matrix4(), at = new Float32Array(n * 3), col = new THREE.BufferAttribute(new Float32Array(n * 3), 3); for (let i = 0; i < n; i++) { im.getMatrixAt(i, m); at.set([m.elements[12], m.elements[13], m.elements[14]], i * 3); im.setColorAt(i, new THREE.Color(1, 1, 1)); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(at, 3)); g.setAttribute('color', col); const p = new THREE.Points(g, fairyM); p.frustumCulled = false; p.renderOrder = 3; p.raycast = () => {}; im.add(p); return {im, col, n, k}; });
+  const twinkle = dark => { const glow = 0.3 + 0.5 * dark; strings.forEach(q => { const c = q.im.instanceColor; for (let i = 0; i < q.n; i++) { const p = (i * 2.399 + q.k * 1.7) % 6.283, r = 0.75 + (i * 0.618 + q.k * 0.27) % 1 * 0.7, b = still ? 0.85 : 0.72 + 0.28 * Math.sin(t * r + p), sp = still ? 0 : Math.pow(Math.max(0, Math.sin(t * r * 0.47 + p * 2.3)), 26), v = Math.min(1.25, 0.55 + 0.45 * b + 0.35 * sp), h = glow * (0.45 * b + 0.6 * sp); c.setXYZ(i, v, v, v); q.col.setXYZ(i, h, h, h); } c.needsUpdate = q.col.needsUpdate = true; }); };
   // campfire
   const fxz = [-19.5, -0.15], fire = new THREE.Group(); fire.position.set(fxz[0], hill(...fxz) + 0.2, fxz[1]);
   const tongues = [[0, 0, 0.3, 0.62], [0.13, 0.05, 0.22, 0.44], [-0.14, 0.04, 0.23, 0.48], [0.04, -0.13, 0.22, 0.42], [-0.05, 0.14, 0.2, 0.36], [0.2, -0.07, 0.15, 0.27], [-0.2, -0.08, 0.15, 0.29]].map((q, i) => { const s = sprite(fire, flameT, ADD); s.center.set(0.5, 0.1); s.position.set(q[0], 0, q[1]); return {s, w: q[2], h: q[3], p: i * 2.1}; });
@@ -30,7 +37,7 @@ let fireK = 0;
       tongues.forEach(q => { const n = waver(t * 2.1, q.p); q.s.material.opacity = 0.9 * fireK; q.s.scale.set(q.w * (1.15 - 0.2 * n), q.h * fireK * (0.1 + n * 0.95 + (still ? 0 : 0.16 * Math.sin(t * 6.1 + q.p * 3))), 1); q.s.material.rotation = still ? 0 : 0.13 * Math.sin(t * 3.3 + q.p) + 0.05 * breeze; });
       sparks.forEach(q => { const k = (q.at + t * 0.34) % 1; q.s.position.set(Math.cos(q.a + k * 2) * (0.08 + 0.2 * k), 0.15 + k * 1.3, Math.sin(q.a + k * 2.4) * (0.08 + 0.2 * k)); q.s.scale.setScalar(0.035); q.s.material.opacity = still ? 0 : fireK * Math.pow(1 - k, 1.5); });
       warm.scale.setScalar(2.1 * g); warm.material.opacity = 0.38 * fireK * g * (0.35 + 0.65 * dark); pool.material.opacity = 0.5 * fireK * g * (0.12 + 0.88 * dark); }
-    if (hum) crackle(); };
+    twinkle(dark); if (hum) crackle(); };
   // a soft crackle, only close to the campfire
   let gain = null, seen = 0; const at = V3(fxz[0], hill(...fxz) + 0.3, fxz[1]);
   function crackle() { const near = fireK > 0 && soundOn ? lim(1 - (camera.position.distanceTo(at) - 2) / 9, 0, 1) : 0; if (!gain && !near) return; const c = hum.ctx;

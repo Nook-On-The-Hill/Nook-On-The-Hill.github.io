@@ -294,3 +294,16 @@ body.walking .mode.above{display:inline-block}
 .dayBar button:focus-visible,.dayBar input:focus-visible{outline:3px solid var(--glow);outline-offset:2px;border-radius:24px}
 .dayFade{position:fixed;inset:0;z-index:1;background:#0d1822;opacity:0;pointer-events:none;transition:opacity .4s}.dayFade.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.dayFade{transition:none}}
+
+/* One "Light and sound" button holds the time of day, Nook now, Watch a day and the sound sliders. Safety is a small red button. */
+:root{--safeW:42px}
+.safe{padding:0;border-radius:50%}.safe svg{width:20px;height:20px}
+.snd{width:auto;display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;border-radius:999px;font:inherit;font-size:13px;letter-spacing:.03em;white-space:nowrap}
+.snd .spk{display:none}.snd.off .sun{opacity:1}
+.birding .snd,.daying .snd{width:var(--h);padding:0;justify-content:center}.birding .snd span,.daying .snd span,.birding .snd .sun,.daying .snd .sun{display:none}.birding .snd .spk,.daying .snd .spk{display:block}
+.lightBox{padding:4px 0 14px}.daying .lightBox{display:none}
+.sheet .lightBox .lights{display:flex;background:none}.sheet .lightBox .lights button{flex:1;height:44px;font-size:14px;letter-spacing:.03em}.lightBox .lights button+button{border-left:1px solid rgba(35,29,25,.18)}
+.lightBox .nowRow{position:static;visibility:visible!important;margin-top:10px;gap:8px}.lightBox .nowB{flex:1;min-height:46px;justify-content:center;background:none}.lightBox .nowB[aria-pressed=true]{background:var(--steel)}
+@media (max-width:899px){:root{--safeW:40px}.nav{max-width:440px}}
+@media (max-width:899px) and (max-height:520px){.nav{right:calc(var(--safeW) + 158px + var(--gap)*3)}}
+@media (max-width:389px){.snd{padding:0 13px}.snd .sun{display:none}}

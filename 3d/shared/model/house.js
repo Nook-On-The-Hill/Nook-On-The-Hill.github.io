@@ -33,7 +33,7 @@ function drape(geo, max) { let q = Array.from(geo.attributes.position.array), ou
 
 const mat = (c, o) => new THREE.MeshLambertMaterial(Object.assign({color: c}, o || {}));
 const M = {
-  ground: mat(0xD6C3A2), rock: mat(0xF6EDDF), gravel: mat(0xD9A45F), drive: mat(0x7E8488), slab: mat(0xBDB3A6), road: mat(0xD8B98C), mulch: mat(0xB7A58D),
+  ground: mat(0xD6C3A2), rock: mat(0xF6EDDF), gravel: mat(0xD9A45F), drive: mat(0xA39A8B), slab: mat(0xBDB3A6), road: mat(0xD8B98C), mulch: mat(0xB7A58D),
   brick: mat(C.timber), clad: mat(C.steel), roof: mat(0x2c2622), panel: mat(0x1d2c3a), timber: mat(0x7a5233), deck: mat(0xA79A8B),
   glass: mat(0x9fc0c0, {emissive: 0x000000}), white: mat(0xffffff), tank: mat(0xA9B8A0), rust: mat(C.glow), fire: mat(0x4a3a30, {emissive: 0x000000}),
   leaf: [mat(C.leaf), mat(0x2f5a30), mat(0x4d7040), mat(0x7b8c55), mat(0x9aa088)], russet: mat(0x8a4a2c), gum: [mat(0x33582f), mat(0x4a6b3c), mat(0x244a29)], trunk: mat(0x8a7a6a),
@@ -142,7 +142,7 @@ function range(R, line, m, s0) { const P = [], K = [], n = 220, rows = 9, a0 = l
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); m.vertexColors = true; m.side = THREE.DoubleSide; const h = new THREE.Mesh(g, m); scene.add(h); return h; }
 // Scrub on the closer slopes, gullies between the spurs, and haze that thickens with distance
 [[M.haze, 0.1, 0.5], [M.far, 0.32, 0.34], [M.near, 0.75, 0.24], [M.foot, 1, 0.08]].forEach(q => { q[0].onBeforeCompile = s => { s.vertexShader = 'varying vec3 vPw;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPw = position;');
-  s.fragmentShader = paintNoise.replace('varying vec3 vPn; varying vec3 vPg;', '') + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 c = diffuseColor.rgb; float a = atan(vPw.x, vPw.z) * 60., hz = ' + q[2].toFixed(2) + ', k = ' + q[1].toFixed(2) + '; float bush = pn(vec3(a * 4.2, vPw.y * 2.6, 3.)), big = pn(vec3(a * .55 + vPw.y * .12, vPw.y * .22, 8.)), fine = pn(vec3(a * 10., vPw.y * 6., 5.)); c *= 1. + k * (.24 * (big - .5) + .5 * (bush - .5) + .42 * (fine - .5)); c = mix(c, diffuse * .55 + vec3(.42, .43, .43) * (diffuse.g * 1.6 + .1), hz * smoothstep(26., -4., vPw.y)); diffuseColor.rgb = c; }'); }; q[0].customProgramCacheKey = () => 'nook-hill' + q[1]; });
+  s.fragmentShader = paintNoise.replace('varying vec3 vPn; varying vec3 vPg;', '') + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 c = diffuseColor.rgb; float a = atan(vPw.x, vPw.z) * 60., hz = ' + q[2].toFixed(2) + ', k = ' + q[1].toFixed(2) + '; float bush = pn(vec3(a * 4.2, vPw.y * 2.6, 3.)), big = pn(vec3(a * .55 + vPw.y * .12, vPw.y * .22, 8.)), fine = pn(vec3(a * 10., vPw.y * 6., 5.)); c *= 1. + k * (.24 * (big - .5) + .5 * (bush - .5) + .42 * (fine - .5)); c = mix(c, diffuse * .55 + vec3(.42, .43, .43) * (diffuse.g * 1.6 + .1), hz * smoothstep(26., -4., vPw.y)); ' + (q[0] === M.near ? 'float ledge = pn(vec3(a * .3, vPw.y * .62, 21.)), chip = pn(vec3(a * 1.7, vPw.y * 1.5, 14.)), face = smoothstep(.6, .71, ledge * .7 + chip * .3) * smoothstep(8., 15., vPw.y); c = mix(c, diffuse * vec3(1.5, 1.26, 1.36) * (.8 + .36 * chip), face * .72); ' : '') + 'diffuseColor.rgb = c; }'); }; q[0].customProgramCacheKey = () => 'nook-hill' + q[1]; });
 range(252, [[-60,-2],[-52,1],[-44,3.2],[-34,4.4],[-24,5.4],[-12,5.9],[0,5.6],[14,6.1],[28,6.8],[46,6.6],[62,5.6],[78,6.6],[96,5.6],[112,3.4],[126,1.4],[138,-2]], M.haze, 7);
 range(235, [[-38,-2],[-36,-0.6],[-34.5,1.6],[-33,2.7],[-31.6,2.2],[-29,3],[-24,3.1],[-15,4.1],[-5,4.9],[5,5.4],[15,5.7],[30,5.5],[45,4.2],[60,1],[66,-2]], M.far, 1);
 range(185, [[-16,-2.2],[-8,-0.6],[0,1.3],[7,2.6],[13,4.1],[21,5.9],[34,5.3],[46,6],[58,5.6],[74,5.7],[88,5],[99,3.7],[108,2.2],[115,1],[124,-0.3],[134,-2.2]], M.near, 4);
@@ -244,7 +244,7 @@ const seedWas = seed; seed = 41;      // own random numbers, so the planting sta
 const skin = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
 const G = {}; ['nL', 'sL', 'eL', 'wL', 'nU', 'sU', 'eU', 'wU', 'roof', 'loft', 'down'].forEach(k => { G[k] = new THREE.Group(); scene.add(G[k]); });
 Object.assign(M, {
-  brick: mat(0xA9593A), clad: mat(0x3d4447), cladRib: mat(0x2c3235), roof: mat(0x3a4043), trim: mat(0x4f575b), beam: mat(0x573524), iron: mat(0x2a2827), plate: mat(0xB9BDBC), lining: new THREE.MeshPhongMaterial({color: 0xF8F2E8, specular: 0x000000, shininess: 1}),
+  brick: mat(0xA9593A), clad: mat(0x3d4447), cladRib: mat(0x2c3235), roof: mat(0x3a4043), trim: mat(0x4f575b), beam: mat(0x573524), iron: mat(0x2a2827), plate: mat(0xB9BDBC), lining: new THREE.MeshPhongMaterial({color: 0xFDFBF7, specular: 0x000000, shininess: 1}), ceiling: new THREE.MeshPhongMaterial({color: 0xFDFBF7, specular: 0x000000, shininess: 1}),
   oak: mat(0xC98B52), floorT: [mat(0xC98B52), mat(0xB9783F), mat(0xD9A066)], terrazzo: mat(0xEADFCF), chip: mat(0x3b4a4e), jute: mat(0xE0BF8F), juteD: mat(0xCBA672), stone2: mat(0x6f716c), green: mat(0x1f5a44),
   mustard: mat(0xD99E3C), rustSoft: mat(0xC25A2E), teal: mat(0x23666A), linen: mat(0xffffff), wool: mat(0xCFC6BA), pink: mat(0xE9A98F), tv: mat(0x191817), steelA: mat(0xC4C6C4), pot: mat(0xB86A42), art: mat(0xA8391C), mirror: mat(0xCFDEDD),
   trellis: mat(0x6B4433), cup: mat(0xC6CBCC), soft: mat(0xffffff, {side: THREE.DoubleSide}), grey: mat(0xA9A299, {side: THREE.DoubleSide}), olive: mat(0x7A6B48, {side: THREE.DoubleSide}), wicker: mat(0x9A6A3C), jug: mat(0xA9673F), mug: mat(0x5F6B6C),
@@ -297,9 +297,9 @@ many(G.eU, M.cladRib, Array.from({length: 33}, (_, i) => { const x = -1.92 + i *
 // Roof: two slopes with solar panels, and the skylight over the loft sofa
 [-1, 1].forEach(s => { const g = new THREE.Group(), len = 2.14 / Math.cos(PITCH); g.position.set(s * 1.07, 6.31 - 1.07 * TAN, 0); g.rotation.z = -s * PITCH; G.roof.add(g);
   const sky = s > 0, zs = -0.38, zh = 0.6, ends = sky ? [[zb - 0.08, zs - zh], [zs + zh, 3.35]] : [[zb - 0.08, 3.35]];
-  ends.forEach(e => { hb(g, len, 0.12, e[1] - e[0], M.roof, 0, -0.06, (e[0] + e[1]) / 2); const a = Math.max(e[0], zi), b = Math.min(e[1], zg); hb(g, len - 0.38, 0.04, b - a, M.lining, -s * 0.17, -0.1, (a + b) / 2); });
+  ends.forEach(e => { hb(g, len, 0.12, e[1] - e[0], M.roof, 0, -0.06, (e[0] + e[1]) / 2); const a = Math.max(e[0], zi), b = Math.min(e[1], zg); hb(g, len - 0.38, 0.04, b - a, M.ceiling, -s * 0.17, -0.1, (a + b) / 2); });
   if (sky) { const x0 = -0.19, x1 = 0.51, cx = (x0 + x1) / 2, l0 = -len / 2 + 0.02, l1 = len / 2 - 0.36, along = (m, a, b, y, h) => hb(g, b - a, h, zh * 2, m, (a + b) / 2, y, zs);
-    along(M.roof, -len / 2, x0, -0.06, 0.12); along(M.roof, x1, len / 2, -0.06, 0.12); along(M.lining, l0, x0, -0.1, 0.04); along(M.lining, x1, l1, -0.1, 0.04); hb(g, x1 - x0, 0.03, zh * 2, M.pane, cx, 0.06, zs);
+    along(M.roof, -len / 2, x0, -0.06, 0.12); along(M.roof, x1, len / 2, -0.06, 0.12); along(M.ceiling, l0, x0, -0.1, 0.04); along(M.ceiling, x1, l1, -0.1, 0.04); hb(g, x1 - x0, 0.03, zh * 2, M.pane, cx, 0.06, zs);
     const ring = (m, w, y, h, k) => [-1, 1].forEach(e => { hb(g, x1 - x0 - k * 2, h, w, m, cx, y, zs + e * (zh - k - w / 2)); hb(g, w, h, zh * 2 - k * 2, m, e > 0 ? x1 - k - w / 2 : x0 + k + w / 2, y, zs); });
     ring(M.iron, 0.05, 0.05, 0.09, -0.03); ring(mat(0xDDB075), 0.03, -0.112, 0.162, 0); ring(M.white, 0.045, 0.02, 0.035, 0.03); }
   // panel layout from the overhead photo: [across the slope, along the roof, width, length]
@@ -581,10 +581,10 @@ rail(-1.74, 0.55, 1.74, 0.55); rail(0.3, zi + 0.03, 0.3, -1.44); rail(sx, sz, sx
 { // a little steel and timber book box welded into the rail, and a pot on top of it
   const z = -2.5, y = U + 0.46, q = 0.23, wire = [], lv = []; [-1, 1].forEach(k => { hb(Lf, 0.17, q, 0.01, M.iron, 0.3, y, z + k * q / 2); hb(Lf, 0.18, q - 0.02, 0.018, M.tallow, 0.295, y + 0.01, z + k * (q / 2 - 0.014)); hb(Lf, 0.17, 0.01, q, M.iron, 0.3, y + (k > 0 ? q - 0.01 : 0), z); hb(Lf, 0.18, 0.018, q - 0.02, M.tallow, 0.295, y + (k > 0 ? q - 0.028 : 0.01), z); }); hb(Lf, 0.008, q, q, M.beam, 0.384, y, z); hb(Lf, 0.76, 0.3, 0.02, M.oak, 0.645, U - 0.335, -1.4); hb(Lf, 0.12, 0.022, 0.16, mat(0xEFE6D2), 0.28, y + 0.028, z); hb(Lf, 0.124, 0.004, 0.164, M.rust, 0.28, y + 0.05, z);
   put(Lf, new THREE.LatheGeometry(V2([[0.001, 0], [0.032, 0], [0.047, 0.03], [0.046, 0.055], [0.038, 0.075], [0.034, 0.072], [0.001, 0.06]]), 24), mat(0x5E8F8A), 0.3, U + 1.015, -2.74); for (let i = 0; i < 4; i++) { const a = i * 1.9, t = V3(0.3 + 0.05 * Math.cos(a), U + 1.17 + 0.025 * i, -2.74 + 0.05 * Math.sin(a)); wire.push([V3(0.3, U + 1.07, -2.74), t, 0.002]); lv.push([t, 0.022, 0.03, 0.9, a, 0.3, 0x8DB356]); } rods(Lf, M.leaf[1], wire, 5); leaves(Lf, lv); }
-// Bed in the corner with drawers under, linen in white and mustard
+// Bed in the corner with drawers under, cream linen over mustard sheets
 hb(Lf, 1.55, 0.55, 2.08, M.oak, -0.99, U, -1.85); many(Lf, M.beam, [[-0.99, U + 0.28, -0.808, 1.5, 0.012, 0.01], [-0.99, U + 0.28, -0.808, 0.012, 0.5, 0.01]]);
 hb(Lf, 1.5, 0.2, 2.02, M.mustard, -1.0, U + 0.55, -1.86);
-M.quilt = mat(0xD99E3C, {side: THREE.DoubleSide});
+M.quilt = mat(0xFCFCFC, {side: THREE.DoubleSide});
 { // a soft quilt that rounds over the open side and the foot, with a fringed throw lying across it
   const top = U + 0.885, R0 = 0.15, bend = s => s <= 0 ? [s, 0] : s < R0 * 1.57 ? [R0 * Math.sin(s / R0), R0 * (1 - Math.cos(s / R0))] : [R0 + 0.02 * Math.sin((s - R0 * 1.57) * 6), R0 + s - R0 * 1.57];
   const ruck = (x, z) => 0.016 * Math.sin(x * 7.1 + 2.3 * Math.sin(z * 3.7)) + 0.013 * Math.sin(z * 9.3 + 1.9 * Math.sin(x * 5.1 + 1)) + 0.007 * Math.sin(x * 19 + z * 13);
@@ -592,7 +592,7 @@ M.quilt = mat(0xD99E3C, {side: THREE.DoubleSide});
   const cloth = (u0, u1, v0, v1, nu, nv, lift, m, slant) => { const ps = [], ix = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = u0 + (u1 - u0) * i / nu, v = v0 + (v1 - v0) * j / nv + (slant || 0) * (u + 0.6), p = lay(u, v, lift); ps.push(p.x, p.y, p.z); if (i < nu && j < nv) { const o = j * (nu + 1) + i; ix.push(o, o + nu + 1, o + 1, o + 1, o + nu + 1, o + nu + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); g.setIndex(ix); g.computeVertexNormals(); return put(Lf, g, m, 0, 0, 0); };
   cloth(-1.41, 0.42, -1.32, 0.42, 64, 62, 0, M.quilt);
   const puff = (w, h, d, m, x, y, z, rx, ry, rz) => { const n = 14, ps = [], ix = []; [1, -1].forEach(k => { const o0 = ps.length / 3; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / n * 2 - 1; ps.push(u * w / 2 * (1 - 0.07 * (1 - v * v)), k * h / 2 * Math.pow(Math.max((1 - u * u) * (1 - v * v), 0), 0.42) + 0.006 * Math.sin(u * 9 + v * 6) * (1 - u * u) * (1 - v * v), v * d / 2 * (1 - 0.07 * (1 - u * u))); if (i < n && j < n) { const o = o0 + j * (n + 1) + i; if (k > 0) ix.push(o, o + n + 1, o + 1, o + 1, o + n + 1, o + n + 2); else ix.push(o, o + 1, o + n + 1, o + 1, o + n + 2, o + n + 1); } } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); g.setIndex(ix); g.computeVertexNormals(); const q = put(Lf, g, m, x, y, z); q.rotation.set(rx, ry || 0, rz || 0); return q; };
-  [-1.36, -0.62].forEach((x, i) => { puff(0.72, 0.16, 0.44, M.soft, x, U + 0.95, -2.66, 1.2, 0.04 - 0.08 * i); puff(0.7, 0.21, 0.46, i ? M.mustard : M.soft, x, U + 0.955, -2.5, 0.85, 0.05 - 0.11 * i); }); }
+  [-1.36, -0.62].forEach((x, i) => { puff(0.72, 0.16, 0.44, M.soft, x, U + 0.95, -2.66, 1.2, 0.04 - 0.08 * i); puff(0.7, 0.21, 0.46, M.mustard, x, U + 0.955, -2.5, 0.85, 0.05 - 0.11 * i); }); }
 M.page = mat(0xEFE6D2);
 // Reading sofa under the skylight, with the bookcase at its end
 hb(Lf, 0.72, 0.38, 1.55, M.tallow, 1.4, U, -0.27); [-0.595, -0.145, 0.305].forEach(z => hb(Lf, 0.003, 0.33, 0.004, M.trunk, 1.0395, U + 0.02, z)); hb(Lf, 0.003, 0.004, 1.35, M.trunk, 1.0395, U + 0.18, -0.37); hb(Lf, 0.003, 0.004, 1.5, M.trunk, 1.0395, U + 0.345, -0.27); { const q = new THREE.Shape(); q.moveTo(1.06, 0); q.quadraticCurveTo(1.005, 0.0, 1.0, 0.055); q.quadraticCurveTo(1.0, 0.128, 1.075, 0.13); q.lineTo(1.735, 0.13); q.lineTo(1.735, 0); const e = put(Lf, new THREE.ExtrudeGeometry(q, {depth: 1.55, bevelEnabled: false, curveSegments: 8}), mat(0xD0642B), 0.026, U + 0.38, -1.045); } hb(Lf, 0.14, 0.46, 1.5, M.rust, 1.69, U + 0.5, -0.27);
@@ -711,7 +711,7 @@ let view = 'out';
 const sides = [['n', -1, 0, -half, 0], ['s', 1, 0, half, 0], ['e', 0, -1, 0, zb], ['w', 0, 1, 0, 2.8]];
 function showHouse() { const c = camera.position; G.roof.visible = view === 'out' || (view === 'up' && Math.abs(c.x) < 1.77 && c.z > zi && c.z < zg && c.y < roofLine(c.x) - 0.05); G.loft.visible = view !== 'down'; sides.forEach(q => { const open = (camera.position.x - q[3]) * q[1] + (camera.position.z - q[4]) * q[2] < 0; G[q[0] + 'U'].visible = view === 'out' || (view === 'up' && open); G[q[0] + 'L'].visible = view !== 'down' || open; }); }
 
-Object.assign(M, {perg: mat(0x66523F), pergT: mat(0x8E8172), deckD: [mat(0x4B4038), mat(0x3E352F), mat(0x574A40)]});
+Object.assign(M, {perg: mat(0x66523F), pergT: mat(0x8E8172), deckD: [mat(0x85786A), mat(0x74685C), mat(0x93877A)]});
 // Pergola: square posts, paired beams, slats, festoon lights and leafy climbers, with an A-frame picnic table
 const [pgx, pgz] = P(775, 700);
 [[-1.3,-1.35],[1.3,-1.35],[-1.3,1.35],[1.3,1.35]].forEach(p => box(0.17, 2.78, 0.17, M.perg, pgx + p[0], 0.1, pgz + p[1]));
