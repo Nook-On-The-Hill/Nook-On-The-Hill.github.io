@@ -9,8 +9,8 @@ bushes.forEach(l => { for (let i = l.length - 1; i >= 0; i--) if (heap(l[i][0], 
 { const y = (x, z) => heap(x, z), wood = (x0, y0, z0, x1, y1, z1, a, b) => { const p = V3(x0, hill(x0, z0) + y(x0, z0) + y0, z0), q = V3(x1, hill(x1, z1) + y(x1, z1) + y1, z1), m = new THREE.Mesh(new THREE.CylinderGeometry(b, a, p.distanceTo(q), 7), M.log); m.position.copy(p).add(q).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V3(0, 1, 0), q.clone().sub(p).normalize()); m.castShadow = m.receiveShadow = true; scene.add(m); };
   wood(-16.6, 0.1, 11.6, -18.2, 0.16, 10.9, 0.17, 0.09); wood(-17.3, 0.14, 11.3, -17.7, 0.5, 11.7, 0.08, 0.035); wood(-18.1, 0.16, 10.95, -18.7, 0.42, 10.7, 0.08, 0.03); wood(-16.7, 0.1, 11.6, -16.3, 0.06, 11.95, 0.13, 0.05); wood(-16.7, 0.1, 11.6, -16.75, 0.04, 12.15, 0.11, 0.04);
   const b = add(lumpG[1], M.stone[1], -14.95, 0.3, 12.55, {ry: 2}); b.scale.set(0.55, 0.42, 0.48);
-  // sleeper steps set in the gravel along the glass end
-  for (let i = 0; i < 6; i++) box(0.24, 0.03, 0.78, M.sleeper[i % 3], -2.1 + i * 0.78, 0.1, 5.05 + 0.1 * Math.sin(i * 2), {ry: 0.05 * Math.sin(i * 3)}); }
+  // flat timbers across the gravel, from the glass doors round to the bath
+  [[-0.75, 4.86, 0.1], [-1.5, 4.95, -0.06], [-2.25, 4.9, 0.12], [-2.9, 4.6, 0.5], [-3.1, 3.88, 0.95], [-3.72, 3.4, 0.35], [-4.36, 3.24, 0.04], [-5, 3.16, 0.1]].forEach((p, i) => { box(0.27, 0.035, 0.52, M.sleeper[i % 3], p[0], 0.112, p[1], {ry: p[2]}).userData.r = 1; }); }
 bushes.forEach((l, i) => l.length && many(scene, leafM, l, bushG[i], true)); 
 // The bush behind the house, starting at the tree line measured from the drone photos. Planted in wedges, so the wedge between you and the Nook can step aside.
 const wedges = Array.from({length: 18}, (_, i) => { const g = new THREE.Group(); g.userData = {a: (i + 0.5) / 18 * Math.PI * 2 - Math.PI, near: 1e9}; scene.add(g); return g; });
