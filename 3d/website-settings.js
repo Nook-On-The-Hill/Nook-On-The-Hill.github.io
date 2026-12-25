@@ -37,6 +37,7 @@ const NOOK = {
     'real-plants',  // Plants matched to the photos, by name
     'lower-lawn',   // The lawn below the pond, its bushes, scrub and tall gums, from the drone video
     'driveway',     // Both sides of the driveway, and the top of the creek, from the owner's videos
+    'water-level',  // Sets the ponds and creek down in their banks
     'birds',        // The eight birds and their cards
     'entrance',     // Driveway tracks, the sandstone marker and white loft walls
     'air',          // Wind, cloud and rain
