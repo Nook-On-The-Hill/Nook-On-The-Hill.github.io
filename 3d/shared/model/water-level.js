@@ -18,6 +18,8 @@
     if (surf.has(o.material)) { bend(o); return; }
     box.getCenter(mid); if (box.max.x - box.min.x > 3.2 || box.max.z - box.min.z > 3.2 || mid.y - hill(mid.x, mid.z) > 1.1) return; o.position.y -= pitAt(mid.x, mid.z); });
   bushes.forEach(l => l.forEach(b => { if (close(b[0], b[2])) b[1] -= pitAt(b[0], b[2]); })); }
+// In front of the entry bridge the gravel runs over the top of the sandy bank, so the sand's edge is tucked underneath it
+scene.children.forEach(o => { if (o.material !== M.wetsand) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (z < -7.7 && inside(x, z, driveP)) p.setY(i, p.getY(i) - 0.1 * Math.min((-7.7 - z) / 0.3, 1)); } p.needsUpdate = true; });
 // ---------- The two little waterfalls: one curved sheet of water over the rocks, streaked white where it drops ----------
 { const sheet = new THREE.MeshLambertMaterial({color: 0xffffff, vertexColors: true, side: THREE.DoubleSide}), clear = new THREE.Color(0x9DBDB0), white = new THREE.Color(0xF6FAF6), tone = new THREE.Color();
   [...scene.children].forEach(o => { if (o.isMesh && (o.material === M.fall || (o.material === M.foam && o.geometry.type !== 'SphereGeometry'))) scene.remove(o); });
