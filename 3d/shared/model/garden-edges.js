@@ -1,6 +1,7 @@
 // ---------- The garden edges by the entry bridge, matched to the owner's videos of 15 September 2026 ----------
 { const lim = (v, a, b) => Math.min(b, Math.max(a, v)); let q = 143; const f = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
   const plant = (x, z, r, h, c, k) => bushes[k].push([x, hill(x, z) + 0.03, z, r, h, r, new THREE.Color(c).multiplyScalar(0.98 + f() * 0.1).getHex(), f() * 6.3]);
+  const keepBuds = r => { const l = bushes[0]; l[l.length - 1].n0 = r; };   // its old size, so the flowers on every other shrub stay as they were
   const clear = (x, z, d) => bushes.forEach(l => { for (let i = l.length - 1; i >= 0; i--) if (l[i].length > 5 && Math.hypot(l[i][0] - x, l[i][2] - z) < d) l.splice(i, 1); });
 
   // The bed beside the parking area: mulch right up to the bridge, held by a dark sleeper edge
@@ -12,13 +13,14 @@
   plant(-12.95, -7.35, 0.85, 1.6, 0x587440, 0);     // the round one behind it
   plant(-12.3, -10.45, 0.4, 0.68, 0xB5AE3C, 0);     // the little yellow one on the edge
   youngOnes.push([-12.6, -11.35, 0.38, 0xE6EDDA]); bushes[0].push([-12.6, 0, -11.35, 0.12]);
+  [[-15.25, -12.75, 0.47, 0xffffff], [-14.85, -9.6, 0.43, 0xE6EDDA], [-13.95, -13.35, 0.42, 0xffffff], [-13.15, -11.1, 0.37, 0xCBD9CC], [-15.4, -10.9, 0.5, 0xffffff], [-12.35, -13.5, 0.4, 0xE6EDDA]].forEach(t => { youngOnes.push(t); bushes[0].push([t[0], 0, t[1], 0.12]); });   // a thicker row in front of the tank and the arch
 
   // Between the bridge and the house
   clear(-4.1, -8.4, 0.3); clear(-3.7, -7.7, 0.3); clear(-3.3, -5.6, 0.3); clear(-4.2, -5.2, 0.3); clear(-7, -5.6, 0.2); clear(-9, -3.6, 0.2);
   plant(-3.9, -8.2, 0.85, 0.44, 0x4C6A3C, 2);       // low and spreading, at the driveway edge
-  plant(-3.75, -5.55, 0.68, 1.4, 0x808248, 0);      // tall and feathery, beside the pergola
-  plant(-6.85, -5.45, 0.6, 0.62, 0x8E9E94, 0);      // blue-grey
-  plant(-9, -3.6, 0.72, 0.82, 0x5C5434, 0);         // the dark reddish one past the bridge
+  plant(-3.75, -5.55, 0.85, 1.75, 0x6E7440, 0); keepBuds(0.68);      // tall and feathery, beside the pergola
+  plant(-6.85, -5.45, 0.8, 0.85, 0x8296A0, 0); keepBuds(0.6);      // blue-grey
+  plant(-9, -3.6, 1, 1.3, 0x47502F, 0); keepBuds(0.72);         // the dark reddish one past the bridge
 
   // Chunky pale stones along the driveway side of the garden
   const run = new THREE.CatmullRomCurve3([[-7.75, -8.62], [-7.2, -8.98], [-5, -9.12], [-2.8, -9.12], [-0.8, -8.45], [1, -7.72], [2.3, -6.55], [3.2, -5.5]].map(p => V3(p[0], 0, p[1])), false, 'centripetal');

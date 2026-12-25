@@ -33,7 +33,7 @@ function drape(geo, max) { let q = Array.from(geo.attributes.position.array), ou
 
 const mat = (c, o) => new THREE.MeshLambertMaterial(Object.assign({color: c}, o || {}));
 const M = {
-  ground: mat(0xD6C3A2), rock: mat(0xF6EDDF), gravel: mat(0xD9A45F), drive: mat(0xA39A8B), slab: mat(0xBDB3A6), road: mat(0xD8B98C), mulch: mat(0xB7A58D),
+  ground: mat(0xD6C3A2), rock: mat(0xF6EDDF), gravel: mat(0xD9A45F), drive: mat(0x98968F), slab: mat(0xBDB3A6), road: mat(0xD8B98C), mulch: mat(0xB7A58D),
   brick: mat(C.timber), clad: mat(C.steel), roof: mat(0x2c2622), panel: mat(0x1d2c3a), timber: mat(0x7a5233), deck: mat(0xA79A8B),
   glass: mat(0x9fc0c0, {emissive: 0x000000}), white: mat(0xffffff), tank: mat(0xA9B8A0), rust: mat(C.glow), fire: mat(0x4a3a30, {emissive: 0x000000}),
   leaf: [mat(C.leaf), mat(0x2f5a30), mat(0x4d7040), mat(0x7b8c55), mat(0x9aa088)], russet: mat(0x8a4a2c), gum: [mat(0x33582f), mat(0x4a6b3c), mat(0x244a29)], trunk: mat(0x8a7a6a),
@@ -160,9 +160,13 @@ const driveB = oldRun([[7,-6],[1,-9.3],[-6,-10],[-11,-8.4],[-14.5,-5]]);   // th
 const smooth = (pts, n) => new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal').getPoints(n || pts.length * 5).map(p => [p.x, p.z]);
 const farEdge = [[2015,1155],[2005,1020],[1985,860],[1940,700],[1850,560],[1745,440],[1640,260],[1540,110],[1420,0]].map(p => P(p[0], p[1])).concat([[2,-11.3]]);
 const tankEdge = [[-0.1,-12.1],[-2.3,-13],[-4.4,-14.7],[-6.6,-17],[-8.2,-19]];
-const driveP = smooth([[19.2,47],[18.8,34],[17.5,22],[15.4,13.4],[14,10.2]].concat(farEdge, tankEdge, [[-11.2,-22.2]])).concat([[-13.4,-22.4]], smooth([[-13.9,-20.9],[-11.9,-17],[-11.4,-13.5],[-11.8,-10.4],P(440,110),P(476,215)]), [[500,240],[650,165],[710,110],[1000,100],[1240,185],[1385,335],[1525,570],[1625,905],[1670,1090]].map(p => P(p[0], p[1])), smooth([P(1690,1140),[9.4,10],[10.9,13.4],[13.1,22],[14.4,34],[14.8,47]]));
+// How the drive used to run. Only the seeded planting still steers by it, so nothing already in the garden moves.
+const wasDrive = smooth([[19.2,47],[18.8,34],[17.5,22],[15.4,13.4],[14,10.2]].concat(farEdge, tankEdge, [[-11.2,-22.2]])).concat([[-13.4,-22.4]], smooth([[-13.9,-20.9],[-11.9,-17],[-11.4,-13.5],[-11.8,-10.4],P(440,110),P(476,215)]), [[500,240],[650,165],[710,110],[1000,100],[1240,185],[1385,335],[1525,570],[1625,905],[1670,1090]].map(p => P(p[0], p[1])), smooth([P(1690,1140),[9.4,10],[10.9,13.4],[13.1,22],[14.4,34],[14.8,47]]));
+// As it really runs, measured from four drone photos: it swings away from the lawn and meets next door's drive at the gate.
+const driveP = smooth([[31.6,43.4],[28.3,38],[25.5,32.3],[23.6,27.6],[22.2,24.6],[21.1,22.9],[19.9,21.3],[18.6,19.5],[17.3,17.2],[15.9,14.2],[14.3,10.6]].concat(farEdge, tankEdge, [[-11.2,-22.2]])).concat([[-13.4,-22.4]], smooth([[-13.9,-20.9],[-11.9,-17],[-11.4,-13.5],[-11.8,-10.4],P(440,110),P(476,215)]), [[500,240],[650,165],[710,110],[1000,100],[1240,185],[1385,335],[1525,570],[1625,905],[1670,1090]].map(p => P(p[0], p[1])), smooth([P(1690,1140),[8.9,9],[10.1,10.8],[11.4,12.8],[12.7,15.2],[13.6,17.7],[14.5,19.6],[15.6,21.5],[17.6,24.5],[19.7,28],[21.7,32.2],[24.2,37.5],[27.3,44.2]]));
 flat(driveP, M.drive, 0.06);
-const newDrive = (x, z, d) => inside(x, z, driveP) || driveP.some(p => Math.hypot(p[0] - x, p[1] - z) < d);
+const newDrive = (x, z, d) => inside(x, z, wasDrive) || wasDrive.some(p => Math.hypot(p[0] - x, p[1] - z) < d);
+const driveNow = (x, z, d) => inside(x, z, driveP) || (d > 0 && toEdge(x, z, driveP) < d);
 // 4 the planted strip across the drive, with its timber edge, and the gravel pad for the arch
 flat(smooth(farEdge).concat([[4.6,-12.6],[8,-12.4],[12.4,-10.4],[13.8,-7.3],[15.4,-3.1],[17.7,1.7],[18.4,6.4]]), M.mulch, 0.04);
 flat(smooth(tankEdge).concat([[-6.6,-20.6],[-2.6,-20.4],[0.6,-18.2],[-0.4,-14]]), M.mulch, 0.04);
@@ -185,7 +189,7 @@ const oval = (c, rx, rz, turn, wob) => { const o = []; for (let i = 0; i < 28; i
 const bed = (long ? [[-9, -8.6], [-12, -8], [-13.6, -5]] : [[-12, -4], [-19.6, 1]]).concat([[-15.2, -2], [long ? -15.8 : -20, 3], [-16.6, 9], [-15.4, 14.6], [-13.2, 18.8], [-9, 19.2], [-5.6, 17.6], [-4.6, 13], [-5, 9.5], [-8.5, 6], [-11, 0], [-10, -6]]);
 // The open grass between the pond and the drive: no shrubs or stones go here, only the hill's own grass
 const overflow = oval([-0.4, 16.6], 4.6, 3.2, 0.25, 0.05);
-flat(bed, M.rock, 0.072);
+flat(bed.flatMap(p => p[0] === -13.2 ? [[-13.4, 18.4], [-11.6, 20.3]] : p[0] === -9 && p[1] === 19.2 ? [[-9.4, 20.9], [-7.7, 20.2], [-6.7, 18.6]] : [p]), M.rock, 0.072);   // the stones run in a round patch about the young gum
 const creekW = t => 0.75 + 0.35 * Math.sin(t * 17) * Math.sin(t * 5 + 1) + 0.5 * t;
 // As built, from the creek tour videos: over the sleeper bridge to the bench, then round the mound side to the pond deck
 const paths = [[[-7.6, 1.9], [-9.6, 1.6], [-12, 0.7], [-14.8, -0.3], [-19.5, -0.6]], [[-18.6, 0], [-17.7, 2], [-16.5, 3.9], [-16.7, 6.6], [-16.4, 9.2], [-15, 11.4], [-12.9, 13.1]]];
@@ -197,6 +201,9 @@ ribbon(creekPts, t => creekW(t) + 1.5, M.wetsand, 0.02, 0.095);
 flat(oval(pond, 2.5, 2.95, -0.5, 0.08), M.wetsand, 0.02, 0.097); flat(oval(filter, 1.5, 1.3, 0, 0.05), M.wetsand, 0.02, 0.097);
 const creek = ribbon(creekPts, creekW, M.water, 0.02, 0.115);
 flat(oval(pond, 1.75, 2.2, -0.5, 0.08), M.pondW, 0.02, 0.117); flat(oval(filter, 1.1, 0.95, 0, 0.05), M.water, 0.02, 0.117);
+// The last half metre of the deck hangs over the pond, so the water carries on underneath it
+const underDeck = new THREE.CatmullRomCurve3([[-11.72,13.16],[-11.3,12.72],[-10.7,12.42],[-10.05,12.3],[-9.1,12.9],[-8.3,14.2],[-8.5,15.7],[-9.4,16],[-10.38,15.5],[-11.05,14.35]].map(p => new THREE.Vector3(p[0], 0, p[1])), true, 'centripetal').getPoints(50).slice(0, -1).map(p => [p.x, p.z]);
+flat(underDeck, M.pondW, 0.02, 0.1185);
 const near = (x, z, run, d) => run.some(p => Math.hypot(p.x - x, p.z - z) < d);
 const inWater = (x, z, d) => near(x, z, creek, 0.7 + d) || Math.hypot(x - pond[0], z - pond[1]) < 2.1 + d || Math.hypot(x - filter[0], z - filter[1]) < 1.1 + d;
 const onPath = (x, z, d) => pathRuns.some(r => near(x, z, r, 0.6 + d)) || Math.hypot(x + 11.8, z - 14.7) < 1.85 + d || Math.hypot(x + 19.8, z + 0.6) < 1.7 + d;
@@ -205,20 +212,26 @@ const keepClear = (x, z, d) => inWater(x, z, d) || onPath(x, z, d) || inside(x, 
 // Two wood chip beds, shaped from the November and December 2026 videos: one wraps the fire bowl clearing, the other runs down to the pond deck
 const chipBeds = [
   {h: 0.6, p: [[-18.5,1.95],[-20.1,2.3],[-21.5,1.9],[-22.5,0.8],[-22.7,-0.2],[-23.4,-1.1],[-24.6,-1],[-25.4,0.3],[-25.2,2.4],[-24.2,4.6],[-22.2,6.9],[-20,8.4],[-18.2,8.5],[-17.2,7.7],[-17.05,6.4],[-16.85,4.4],[-17.6,2.8]]},
-  {h: 0.95, p: [[-16.9,9.6],[-16.2,10.6],[-15.1,11.8],[-14.4,12.8],[-13.9,13.5],[-13.95,14.9],[-13.3,16.5],[-12.9,17.7],[-13.1,19.4],[-14,20.8],[-16.2,21.4],[-18.6,20],[-20.1,17],[-20.1,13.4],[-19,10.8],[-18,9.7]]}];
+  {h: 0.95, p: [[-16.9,9.6],[-16.2,10.6],[-15.1,11.8],[-14.4,12.8],[-13.9,13.5],[-13.95,14.9],[-13.3,16.5],[-12.7,17.6],[-12.0,18.8],[-10.9,19.85],[-9.5,20.35],[-8.1,20.0],[-7.1,19.2],[-6.1,18.6],[-5.7,18.9],[-6.5,20.6],[-8.5,22.3],[-11.2,23.5],[-14.2,23.4],[-17.2,22.2],[-19.3,20],[-20.1,17],[-20.1,13.4],[-19,10.8],[-18,9.7]]}];
 chipBeds.forEach(b => { b.p = new THREE.CatmullRomCurve3(b.p.map(q => V3(q[0], 0, q[1])), true, 'centripetal').getPoints(70).slice(0, -1).map(q => [q.x, q.z]); });
+const mulchLine = new THREE.CatmullRomCurve3([[-16.9,9.6],[-15.1,11.8],[-13.9,13.5],[-13.3,16.5],[-12,18.8],[-10.9,19.85],[-9.5,20.35],[-8.1,20],[-6.2,19]].map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal').getPoints(60);
+const freshBand = (x, z) => { let d = 1e9; mulchLine.forEach(p => { d = Math.min(d, Math.hypot(p.x - x, p.z - z)); }); const w = 3 - 1.5 * Math.min(Math.max((x + 13.5) / 6, 0), 1) + 0.25 * Math.sin(x * 1.3 + z * 0.9); return Math.min(Math.max((w - d) / 0.7, 0), 1); };
 const toEdge = (x, z, p) => { let d = 1e9; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.min(Math.max(((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz), 0), 1); d = Math.min(d, Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z)); } return d; };
-const heap = (x, z) => { let h = 0; chipBeds.forEach(b => { if (inside(x, z, b.p)) { const t = Math.min(toEdge(x, z, b.p) / 2.3, 1); h = 0.1 + b.h * t * (2 - t) * (0.94 + 0.06 * Math.sin(x * 1.7 + z * 1.1)); } }); return h; };
+const heap = (x, z) => { let h = 0; chipBeds.forEach(b => { if (inside(x, z, b.p)) { const t = Math.min(toEdge(x, z, b.p) / 2.3, 1); h = 0.1 + b.h * (z > 17 ? 1 - 0.72 * Math.min(Math.max((x + 14.5) / 6.5, 0), 1) : 1) * t * (2 - t) * (0.94 + 0.06 * Math.sin(x * 1.7 + z * 1.1)); } }); return h; };
 chipBeds.forEach((b, n) => { const e = new THREE.ExtrudeGeometry(new THREE.Shape(b.p.map(q => new THREE.Vector2(q[0], -q[1]))), {depth: 0.1, bevelEnabled: false}); e.rotateX(-Math.PI / 2); const g = drape(e, 0.42), p = g.attributes.position, nn = g.attributes.normal, K = [], dark = new THREE.Color(0x86644C), fresh = new THREE.Color(0xB5764A), H = (x, z) => hill(x, z) + heap(x, z);
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (nn.getY(i) > 0.7) { const k = toEdge(x, z, b.p) < 0.02; if (!k) p.setY(i, H(x, z)); const o = 0.12, a = k ? 0 : H(x - o, z) - H(x + o, z), c = k ? 0 : H(x, z - o) - H(x, z + o), l = Math.hypot(a, 2 * o, c); nn.setXYZ(i, a / l, 2 * o / l, c / l); } const near = n ? Math.min(Math.max((x + 18.1 - 0.12 * (z - 10)) / 1.2, 0), 1) : 0.12, q = dark.clone().lerp(fresh, near); K.push(q.r, q.g, q.b); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (nn.getY(i) > 0.7) { const k = toEdge(x, z, b.p) < 0.02; if (!k) p.setY(i, H(x, z)); const o = 0.12, a = k ? 0 : H(x - o, z) - H(x + o, z), c = k ? 0 : H(x, z - o) - H(x, z + o), l = Math.hypot(a, 2 * o, c); nn.setXYZ(i, a / l, 2 * o / l, c / l); } const near = n ? freshBand(x, z) : 0.12, q = dark.clone().lerp(fresh, near); K.push(q.r, q.g, q.b); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); const m = new THREE.Mesh(g, M.chips); m.receiveShadow = true; scene.add(m); });
 const onMound = (x, z) => Math.hypot((x + 19.9) / 3.2, (z - 9.8) / 7) < 1 || Math.hypot((x + 18.6) / 4.4, (z + 5) / 2.8) < 1;
 // Boulders along both banks, logs and reeds
 const rockG = new THREE.IcosahedronGeometry(1, 0);
-function boulder(x, z, r) { r *= 1.3; const b = add(rockG, M.stone[Math.floor(rnd() * 4)], x, r * 0.35, z, {ry: rnd() * 6}); b.geometry = lumpG[Math.floor(lr() * 4)]; b.scale.set(r * (0.9 + rnd() * 0.4), r * 0.7, r); }
-function reeds(x, z) { for (let i = 0; i < 5; i++) { const h = 0.4 + rnd() * 0.5, r = add(new THREE.ConeGeometry(0.035, h, 4), M.reed, x + (rnd() - 0.5) * 0.35, 0.1 + h / 2, z + (rnd() - 0.5) * 0.35); r.rotation.z = (rnd() - 0.5) * 0.5; } }
+const bank = [];
+function boulder(x, z, r) { r *= 1.3; const b = add(rockG, M.stone[Math.floor(rnd() * 4)], x, r * 0.35, z, {ry: rnd() * 6}); b.geometry = lumpG[Math.floor(lr() * 4)]; b.scale.set(r * (0.9 + rnd() * 0.4), r * 0.7, r); bank.push(b); }
+function reeds(x, z) { for (let i = 0; i < 5; i++) { const h = 0.4 + rnd() * 0.5, r = add(new THREE.ConeGeometry(0.035, h, 4), M.reed, x + (rnd() - 0.5) * 0.35, 0.1 + h / 2, z + (rnd() - 0.5) * 0.35); r.rotation.z = (rnd() - 0.5) * 0.5; bank.push(r); } }
 creek.forEach((p, i) => { if (i % 2 || i < 3 || i > creek.length - 4) return; const q = creek[i + 1], n = Math.hypot(q.x - p.x, q.z - p.z) || 1; [-1, 1].forEach(e => { const k = creekW(i / 60) / 2 + 0.22 + rnd() * 0.25, x = p.x - (q.z - p.z) / n * k * e, z = p.z + (q.x - p.x) / n * k * e; if (onPath(x, z, 0.1) || Math.hypot(x + 9.3, z + 7.5) < 1.5) return; if (rnd() < 0.72) boulder(x, z, 0.16 + rnd() * 0.3); else reeds(x, z); }); });
 oval(pond, 2.0, 2.45, -0.5, 0.06).forEach(p => { if (onPath(p[0], p[1], -0.1) || near(p[0], p[1], creek, 0.7) || (p[0] > -6.9 && p[1] > 14 && p[1] < 15.6)) return; if (rnd() < 0.7) boulder(p[0], p[1], 0.2 + rnd() * 0.32); else reeds(p[0], p[1]); });
+// Nothing between the end of the deck and the water: you can sit there with your feet in
+const deckFront = (x, z) => { const a = (x + 11.75) * 0.868 - (z - 14.75) * 0.497, b = (x + 11.75) * 0.497 + (z - 14.75) * 0.868; return a > 0 && a < 2.5 && b > -1.75 && b < 2.15; };
+bank.forEach(m => { if (deckFront(m.position.x, m.position.z)) scene.remove(m); });
 oval(filter, 1.35, 1.2, 0).forEach((p, i) => { if (i % 2 || near(p[0], p[1], creek, 0.6)) return; if (rnd() < 0.6) boulder(p[0], p[1], 0.16 + rnd() * 0.2); else reeds(p[0], p[1]); });
 [[-5.6, 12.2, 2.2, 0.6], [-6.6, 17.2, 2.4, 0.1], [-12, 6.6, 2.6, 1.45], [-14.9, 8.4, 2, 1.2]].forEach(l => { const g = add(new THREE.CylinderGeometry(0.15, 0.27, l[2], 6), M.log, l[0], 0.24, l[1]); g.rotation.order = 'YXZ'; g.rotation.y = l[3]; g.rotation.z = Math.PI / 2; const e = l[2] / 2 + 0.38, k = add(new THREE.CylinderGeometry(0.05, 0.15, 0.95, 6), M.log, l[0] - Math.cos(l[3]) * e, 0.33, l[1] + Math.sin(l[3]) * e); k.rotation.order = 'YXZ'; k.rotation.y = l[3] + 0.35; k.rotation.z = Math.PI / 2 - 0.25; });
 // Seating spot across the creek: a rusty fire bowl, and an old timber bench facing west over it to the ranges
@@ -803,6 +816,7 @@ for (let n = 0, tries = 0; n < 60 && tries < 4000; tries++) { const x = -60 + rn
 // Every shrub in the overhead photo, in its own spot: photo x, y and radius, then colour and habit. Skipped where the creek now runs.
 { const keep = (l, f) => { const k = l.filter(f); l.length = 0; k.forEach(q => l.push(q)); };
   bushes.forEach(l => keep(l, q => Math.abs(q[2] - trackZ(q[0])) > 2.6 + q[3] && !newDrive(q[0], q[2], q[3] + 0.3) && !(q[2] < 13.4 && q[0] > -5) && !(q[0] > 8 && q[2] < 8)));
+  bushes.forEach(l => l.forEach(q => { if (q[0] < 14.5 && q[0] > -30 && q[2] > 9) q.madeUp = 1; }));   // made-up shrubs on the lower lawn, swapped for the real ones in lower-lawn.js
   gums.forEach(l => keep(l, q => !newDrive(q[0], q[2], 1.2) && Math.hypot(q[0] + 2.4, q[2] + 16.9) > 3.6 && Math.hypot(q[0] - 0.5, q[2] + 15.6) > 3 && Math.hypot(q[0] + 13.1, q[2] + 25.9) > 4.2));
   let q = 3; const tr = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }, big6 = [[-14.9, -3.3], [-9.7, 4.6], [-9, -3.6], [-6.2, 9.4], [-3.4, 12.2], [-1.6, 9.8]];
   const set = (list, y, check) => list.forEach(p => { const [x, z] = P(p[0], p[1]), r = p[2] / 66; if (check && (keepClear(x, z, r * 0.5) || onMound(x, z) || big6.some(b => Math.hypot(b[0] - x, b[1] - z) < 0.45 + r * 0.6))) return; bushes[p[4]].push([x, y + hill(x, z), z, r, r * (p[4] === 1 ? 1.15 : 0.95 + tr() * 0.2), r, new THREE.Color(p[3]).multiplyScalar(0.98 + tr() * 0.14).getHex(), tr() * 6.3]); });
@@ -817,17 +831,19 @@ function tubeAt(x, z) { add(new THREE.CylinderGeometry(0.33, 0.33, 0.08, 20), M.
   for (let i = 0; i < 520; i++) { const c = creek[Math.floor(rnd() * creek.length)], a = rnd() * 6.3, d = rnd() * 0.45, r = 0.02 + rnd() * 0.05; drop(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d, r, 0.128); }
   for (let i = 0; i < 1500; i++) { const c = creek[Math.floor(rnd() * creek.length)], a = rnd() * 6.3, d = 0.7 + Math.pow(rnd(), 1.6) * 1.7, x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d; if (inWater(x, z, -0.1) || onPath(x, z, 0.05) || Math.hypot(x + 9.3, z + 7.4) < 1.5 || inside(x, z, gravel) || !(inside(x, z, island) || inside(x, z, bed))) continue; drop(x, z, 0.05 + rnd() * 0.1, 0.1); }
   for (let i = 0; i < 3400; i++) { const x = -15 + rnd() * 25, z = -9 + rnd() * 26; if (!(inside(x, z, island) || inside(x, z, bed)) || inside(x, z, gravel) || onDrive(x, z) || keepClear(x, z, 0.05)) continue; drop(x, z, 0.04 + rnd() * 0.08, 0.09); }
+  for (let i = out.length - 1; i >= 0; i--) if (deckFront(out[i][0], out[i][2]) && inside(out[i][0], out[i][2], underDeck)) out.splice(i, 1);
   many(scene, M.any, out, cobG, true);
   [[24, 1, 0.62, 3], [27, -1, 0.7, 1], [34, 1, 0.55, 0], [15, 1, 0.6, 3], [46, -1, 0.6, 1], [52, 1, 0.66, 0]].forEach(q => { const a = creek[q[0]], b = creek[q[0] + 1], n = Math.hypot(b.x - a.x, b.z - a.z), k = creekW(q[0] / 60) / 2 + q[2] * 0.75, x = a.x - (b.z - a.z) / n * k * q[1], z = a.z + (b.x - a.x) / n * k * q[1]; if (onPath(x, z, 0.3)) return; const m = add(lumpG[q[0] % 4], M.stone[q[3]], x, q[2] * 0.25, z, {ry: q[0]}); m.scale.set(q[2] * 1.15, q[2] * 0.75, q[2]); });
   // Sleeper deck beside the pond, with the big silver log and the broken stump at its edge
-  const deckT = 0.52; for (let k = 0; k < 13; k++) { const u = (k - 6) * 0.275, ln = 2.75 - 0.05 * k + 0.12 * Math.sin(k * 5); box(ln, 0.15, 0.26, M.sleeper[k * 2 % 3], -11.75 + Math.sin(deckT) * u + 0.05 * Math.sin(k * 3), 0.15, 14.75 + Math.cos(deckT) * u, {ry: deckT}); }
+  const deckT = 0.52; for (let k = 0; k < 13; k++) { const u = (k - 6) * 0.275, ln = 2.75 - 0.05 * k + 0.12 * Math.sin(k * 5); box(ln, 0.15, 0.26, M.sleeper[k * 2 % 3], -11.75 + Math.sin(deckT) * u + 0.05 * Math.sin(k * 3), 0.2, 14.75 + Math.cos(deckT) * u, {ry: deckT}); }
+  [0.62, -0.95].forEach(a => box(0.16, 0.16, 3.2, M.sleeper[1], -11.75 + 0.868 * a, 0.04, 14.75 - 0.497 * a, {ry: deckT}));   // the bearers it sits on
   const lay = (x, z, len, r1, r2, turn, m, y) => { const g = add(new THREE.CylinderGeometry(r1, r2, len, 9), m, x, y, z); g.rotation.order = 'YXZ'; g.rotation.y = turn; g.rotation.x = Math.PI / 2; return g; };
   lay(-13.45, 15.35, 2.7, 0.26, 0.38, deckT + 0.12, M.silver, 0.42); add(new THREE.CylinderGeometry(0.19, 0.27, 1.25, 8), M.log, -14.25, 0.62, 13.75); [0, 2.1, 4.2].forEach(a => { const p = add(new THREE.ConeGeometry(0.08, 0.35, 4), M.log, -14.25 + Math.cos(a) * 0.11, 1.35, 13.75 + Math.sin(a) * 0.11); });
   // The giant boulder where the creek meets the pond, and rocks sitting under the water
   const bigG = new THREE.IcosahedronGeometry(1, 1), bp = bigG.attributes.position; for (let i = 0; i < bp.count; i++) { const x = bp.getX(i), y = bp.getY(i), z = bp.getZ(i), k = 1 + 0.13 * Math.sin(x * 5 + y * 3) * Math.cos(z * 4 - y * 2); bp.setXYZ(i, x * k, y * k, z * k); } bigG.computeVertexNormals();
   const big = (x, z, r, m, sq) => { const b = add(lumpG[Math.floor(lr() * 4)], m, x, r * 0.38, z, {ry: x * 3}); b.scale.set(r * 1.2, r * (sq || 0.62), r * 0.9); };
   big(-11.6, 11.95, 0.8, M.stone[1]); big(-6.35, 15.35, 0.5, M.stone[3]); big(-7.1, 12.1, 0.55, M.stone[0]);
-  [[-9.5, 14.9, 0.42], [-9.3, 13.3, 0.36], [-7.5, 12.9, 0.4], [-6.95, 13.9, 0.36], [-7.2, 15.2, 0.4], [-8.5, 16, 0.34], [-9.1, 15.7, 0.3]].forEach((q, i) => flat(oval([q[0], q[1]], q[2], q[2] * 0.72, i, 0.08), M.sunk, 0.004, 0.137));
+  [[-9.5, 14.9, 0.42], [-9.3, 13.3, 0.36], [-7.5, 12.9, 0.4], [-6.95, 13.9, 0.36], [-7.2, 15.2, 0.4], [-8.5, 16, 0.34], [-9.1, 15.7, 0.3]].forEach((q, i) => flat(oval([q[0], q[1]], q[2], q[2] * 0.72, i, 0.08), M.sunk, 0.004, 0.146));
   tubeAt(-7.6, 16.35);
   // Two little waterfalls: one just above the sleeper bridge, one just below
   let bi = 0, bd = 9; pathRuns[0].forEach(p => creek.forEach((c, i) => { const d = Math.hypot(p.x - c.x, p.z - c.z); if (d < bd) { bd = d; bi = i; } }));
@@ -842,5 +858,5 @@ function tubeAt(x, z) { add(new THREE.CylinderGeometry(0.33, 0.33, 0.08, 20), M.
   // Young tussocks planted in the sand along the far bank
   for (let i = 27; i < 46; i++) { const a = creek[i], b = creek[i + 1], n = Math.hypot(b.x - a.x, b.z - a.z), k = -(0.95 + rnd() * 0.55), x = a.x + (b.z - a.z) / n * k, z = a.z - (b.x - a.x) / n * k; if (onPath(x, z, 0) || inWater(x, z, 0)) continue; for (let j = 0; j < 4; j++) { const h = 0.18 + rnd() * 0.16, c = add(new THREE.ConeGeometry(0.022, h, 3), M.reed, x + (rnd() - 0.5) * 0.14, 0.1 + h / 2, z + (rnd() - 0.5) * 0.14, {noCast: true}); c.rotation.z = (rnd() - 0.5) * 0.8; } }
   // Big flowering natives beside the creek: grevillea, banksia and thryptomene colours
-  const fl = []; [[-14.9, -3.3, 1.05, 4, 0xF0E9C8], [-9.7, 4.6, 0.95, 4, 0xE0506A], [-9, -3.6, 0.7, 1, 0xE88A3A], [-6.2, 9.4, 0.7, 1, 0xF2B24A], [-3.4, 12.2, 0.75, 3, 0xF3C9D0], [-1.6, 9.8, 0.65, 2, 0xE0506A]].forEach(q => { if (inside(q[0], q[1], gravel)) return; shrub(q[0], q[1], q[2], M.leaf[q[3]]); bushes.forEach((l, i) => { if (i && l.length && l[l.length - 1][0] === q[0]) bushes[0].push(l.pop()); }); for (let i = 0; i < 95; i++) { const a = rnd() * 6.3, e = Math.acos(rnd() * 0.95), sn = Math.sin(e); fl.push([q[0] + Math.cos(a) * sn * q[2] * 1.0, q[2] * 0.46 + hill(q[0], q[1]) + Math.cos(e) * q[2] * 0.74, q[1] + Math.sin(a) * sn * q[2] * 1.0, 0.045, 0.045, 0.045, q[4], a]); } });
+  const fl = []; [[-14.9, -3.3, 1.05, 4, 0xF0E9C8], [-9.7, 4.6, 0.95, 4, 0xE0506A], [-9, -3.6, 0.7, 1, 0xE88A3A], [-6.2, 9.4, 0.7, 1, 0xF2B24A], [-3.4, 12.2, 0.75, 3, 0xF3C9D0], [-1.6, 9.8, 0.65, 2, 0xE0506A]].forEach(q => { if (inside(q[0], q[1], gravel)) return; shrub(q[0], q[1], q[2], M.leaf[q[3]]); bushes.forEach((l, i) => { if (i && l.length && l[l.length - 1][0] === q[0]) bushes[0].push(l.pop()); }); for (let i = 0; i < 95; i++) { const a = rnd() * 6.3, e = Math.acos(rnd() * 0.95), sn = Math.sin(e); (q[0] === -14.9 ? [] : fl).push([q[0] + Math.cos(a) * sn * q[2] * 1.0, q[2] * 0.46 + hill(q[0], q[1]) + Math.cos(e) * q[2] * 0.74, q[1] + Math.sin(a) * sn * q[2] * 1.0, 0.045, 0.045, 0.045, q[4], a]); } });
   many(scene, M.any, fl, cobG); seed = back; }
