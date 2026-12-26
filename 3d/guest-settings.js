@@ -130,12 +130,15 @@ const NOOK = {
     'butterflies',  // butterflies over the garden flowers, by day and in season
     'hikes-book',   // The hikes and attractions book on the Book Nook seat, and its pages
     'story-book',   // The Nook Story on the Book Nook throw. Opens the online book at /story
-    'built-stages', // See it built, the thirteen stages the model goes through
-    'see-it-built', // See it built, the ink dial that turns them. Take out this line and the one above to switch it off
+    'built-steps',  // See it built, every step, its words and where you stand
+    'built-rooms',  // See it built, the rooms, board by board
+    'built-stages', // See it built, the pieces and when each one arrives
+    'see-it-built', // See it built, the ink dial that turns them
     'night-life',   // After dark: a sugar glider in the old gum
     'frogmouth',    // After dark: a tawny frogmouth, still as the limb it sits on
     'pond-frogs',   // After dark: frogs calling at the pond, by season
     'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
+    'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
     'start',        // Opens the view and starts everything
     'guide',        // The button guide
     'paper-menus',  // every menu on torn paper, edge to edge on phones
