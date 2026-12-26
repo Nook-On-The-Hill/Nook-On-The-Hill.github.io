@@ -113,6 +113,7 @@ const NOOK = {
     'sunbeam',      // the sun through the glass, on the floor and bricks
     'butterflies',  // butterflies over the garden flowers, by day and in season
     'hikes-book',   // The hikes and attractions book on the Book Nook seat, and its pages
+    'story-book',   // The Nook Story on the Book Nook throw. Opens the online book at /story
     'night-life',   // After dark: a sugar glider in the old gum
     'frogmouth',    // After dark: a tawny frogmouth, still as the limb it sits on
     'pond-frogs',   // After dark: frogs calling at the pond, by season
