@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>The Nook Story</title>
+<meta name="description" content="How a handmade tiny house in the Grampians came to be. A book of words and photos by Benj, with pages you can turn.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="book"><meta property="og:title" content="The Nook Story"><meta property="og:description" content="How a handmade tiny house in the Grampians came to be. A book of words and photos by Benj, with pages you can turn.">
+<meta property="og:url" content="https://nook-on-the-hill.github.io/story/"><meta property="og:image" content="https://nook-on-the-hill.github.io/story/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/house-timber.webp">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174722">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300..500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--timber:#b26e3f;--calm:#f3e4d0;--steel:#231d19;--leaf:#174722;--paper:#fffdf8;--sand:#b7907a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--leaf);color:var(--steel);font:350 16px/1.6 "Roboto Slab",Rockwell,Georgia,serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+img{display:block;max-width:100%}
+p{margin:0}p+p{margin-top:.85em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* the table the book lies on */
+#table{position:relative;flex:1;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#23602f 0,#174722 48%,#0f3218 100%)}
+#book{position:absolute;left:50%;top:50%;width:0;height:0;z-index:0}
+#swipe{position:absolute;inset:0;z-index:1;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;display:flex;outline:0;touch-action:pan-x;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#swipe::-webkit-scrollbar{display:none}
+#swipe i{flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+
+/* leaves and pages */
+.leaf{position:absolute;top:calc(var(--h)/-2);left:0;width:var(--w);height:var(--h);transform-origin:0 50%;will-change:transform}
+.pg{position:absolute;inset:0;background:var(--paper);display:flex;flex-direction:column;overflow:hidden;font-size:var(--fs,16px)}
+.leaf>.pg:nth-child(2){transform:rotateY(180deg)}
+.pg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(35,29,25,.2),rgba(35,29,25,.05) 4%,transparent 11%)}
+.wide .pg.L::after{background:linear-gradient(270deg,rgba(35,29,25,.24),rgba(35,29,25,.06) 5%,transparent 14%)}
+.shade{position:absolute;inset:0;pointer-events:none;background:#1a0f08;opacity:0;z-index:3}
+.gloss{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;background:linear-gradient(90deg,rgba(35,18,8,.55),rgba(255,255,255,.32) 55%,rgba(35,18,8,.28))}
+
+/* a page: one photo and a few lines */
+.ph{flex:1 1 0;min-height:24%;margin:0;position:relative;overflow:hidden;background:#e8d9c4}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tx{flex:none;padding:1.35em 1.6em 2.5em;position:relative}
+.tx p{text-wrap:pretty}
+.rule{display:block;width:46%;height:5px;margin-bottom:.95em;color:var(--timber)}
+.m2,.m3,.m4{display:grid;gap:4px;background:var(--paper)}.ph.m2 img,.ph.m3 img,.ph.m4 img{position:static;min-height:0}
+.m2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.m2.w{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.m3{grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1.35fr) minmax(0,1fr)}.m3 img:first-child{grid-row:1/3}
+.pics .ph{gap:5px}.pics .m2{grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}.pics .m3{grid-template:minmax(0,1.25fr) minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}.pics .m3 img:first-child{grid-row:auto;grid-column:1/3}.pics .m4{grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
+.pics .num,.wide .flip .num{color:#fff;text-shadow:0 0 6px rgba(0,0,0,.75)}.pics .num img{display:none}
+.wide .flip{flex-direction:column-reverse}
+.wide .flip .tx{padding-top:1.9em;padding-bottom:1.5em}
+.wide .tx{padding:1.5em 2.1em 2.9em}
+.num{position:absolute;bottom:.85em;right:1.7em;font-size:13px;line-height:1;color:#8a5a37;display:flex;gap:.5em;align-items:center;z-index:2}
+.num img{height:15px;width:auto}
+.wide .L .num{right:auto;left:2.1em}
+.wide .flip .num img{display:none}
+.start{height:1.05em;width:auto;margin:.1em 0 .9em}
+
+/* pages of words only */
+.words{justify-content:center;background:var(--calm) url(img/paper-calm.jpg) 0 0/420px}
+.words .tx{padding:2em 2em 3em;font-size:1.1em}
+.words .last{font-size:1.24em;line-height:1.45;margin-top:1.1em;color:#7d431f}
+.tone{color:#fbf0e1}.words.tone .last{color:#f7cfa9}.words.tone .rule{color:#e3aa7e}.words.tone .num{color:var(--calm)}.words.tone .num img{display:none}
+.words.dusk{background:#2f5659}.words.moss{background:#15401f url(img/cloth-leaf.jpg) 0 0/460px}.words.timber{background:#96491f}
+.big .tx p{font-size:1.45em;line-height:1.4}
+.mem .tx{text-align:center}.mem .rule{display:none}.mem .start{margin:0 auto 1.6em;height:.95em}.mem p{font-size:1.35em;line-height:1.9}
+
+/* photo to the edges, words on top */
+.full .ph{position:absolute;inset:0}
+.full .tx::before{content:"";position:absolute;inset:-6em 0 0;z-index:-1;background:linear-gradient(0deg,rgba(20,12,8,.88) 0,rgba(20,12,8,.74) 62%,rgba(20,12,8,.5) 80%,transparent)}
+.full .tx{margin-top:auto;color:#fffaf2;z-index:1}.full .num{color:#fffaf2}.full .num img{display:none}.full .rule{color:#f0c39c}
+.full .cr{position:absolute;bottom:1em;left:1.8em;font-size:13px;line-height:1;color:#f3e4d0;z-index:2}
+.wide .full .cr{left:2.2em}
+.full .sig{height:3.1em;width:auto;margin:.5em 0 .3em -.3em}
+
+/* cloth cover, chapter pages */
+.cloth{background:#b26636 url(img/cloth-timber.jpg) 0 0/460px;color:var(--calm)}
+.cover{align-items:center;justify-content:center}
+.cover .mark{height:36%;width:auto}.cover .ttl{width:37%;height:auto;margin-top:8%}
+.open{position:absolute;bottom:7%;left:0;right:0;text-align:center;font-size:16px;color:#fff1df}
+.open svg{display:block;margin:0 auto .5em;width:46px;height:14px}
+@media (prefers-reduced-motion:no-preference){.open svg{animation:nudge 2.2s ease-in-out infinite}@keyframes nudge{50%{transform:translateX(-10px)}}}
+.cover::before{content:"";position:absolute;inset:0 auto 0 0;width:7.5%;background:linear-gradient(90deg,rgba(60,25,5,.35),rgba(60,25,5,.08) 60%,rgba(60,25,5,.3) 88%,rgba(255,220,190,.18))}
+.chap{justify-content:center;padding:0 12%}
+.chap .hs{height:34px;width:auto;margin-bottom:1.2em;align-self:flex-start}
+.chap .t{width:auto;max-width:100%;height:clamp(34px,calc(var(--w)*.122),66px);object-fit:contain;object-position:0 50%;align-self:flex-start}
+.chap.calm{background:var(--calm) url(img/paper-calm.jpg) 0 0/420px}.chap.moss{background:#15401f url(img/cloth-leaf.jpg) 0 0/460px}
+.chap p{margin-top:1.1em;font-size:1.05em;text-wrap:balance}
+.next{background:var(--calm) url(img/paper-calm.jpg) 0 0/420px;color:var(--steel)}
+.go{position:relative;z-index:2;align-self:flex-start;margin-top:1.6em;min-height:46px;padding:0 1.3em;border:0;border-radius:3px;background:var(--leaf);color:var(--calm);font:inherit;cursor:pointer}
+.cover .go{align-self:center;position:absolute;bottom:15%;margin:0;background:rgba(60,24,6,.55);border:1px solid rgba(243,228,208,.55);font-size:16px}.cover .go[hidden]{display:none}.cover.kept .open svg{display:none!important}.land .cover .go{bottom:auto;top:6%;right:4%}
+.plate{align-items:center}.plate .mark{height:34%;width:auto}
+.contents{padding:0 9%}.contents .t{margin-bottom:.7em}
+.row{width:100%;min-height:clamp(46px,calc(var(--h)*.075),60px);padding:6px 0;border:0;border-top:1px solid rgba(35,29,25,.16);background:none;color:inherit;font:350 clamp(16.5px,calc(var(--w)*.034),19px)/1.3 "Roboto Slab",Rockwell,Georgia,serif;text-align:left;cursor:pointer;display:flex;align-items:baseline;gap:.6em}
+.row:last-of-type{border-bottom:1px solid rgba(35,29,25,.16)}.row{align-items:center}.row i{flex:1}.row b{font-weight:350;color:#8a4a22}
+.land .contents .t{display:none}.land .row{min-height:40px}
+.endp{background:var(--calm) url(img/paper-calm.jpg) 0 0/420px}
+.back{align-items:center;justify-content:center}.back .s1,.back .s2{width:auto;height:clamp(38px,calc(var(--w)*.13),64px)}.back .s2{margin-top:-.1em}
+/* boards stick out past the paper on a laptop */
+.wide .board{inset:-8px -8px -8px 0;border-radius:0 5px 5px 0}
+.wide .board.L{border-radius:0 5px 5px 0}
+.in{position:absolute;inset:0;display:flex;flex-direction:column}.wide .board .in{inset:8px 8px 8px 0}.wide .board.L .in{inset:8px 0 8px 8px}
+.wide .leaf:not(.hard) .pg{box-shadow:0 0 0 .5px rgba(35,29,25,.16)}
+.edges{position:absolute;display:none;top:calc(var(--h)/-2 + 2px);height:calc(var(--h) - 4px);background:repeating-linear-gradient(90deg,#efe4d3 0 1px,#cdbca6 1px 2px)}
+.wide .edges{display:block}#el{z-index:101}
+#lie{position:absolute;display:none;top:calc(var(--h)/-2 + 6px);height:var(--h);border-radius:6px;box-shadow:0 22px 50px 6px rgba(3,18,7,.55),0 4px 12px rgba(3,18,7,.5)}
+.wide #lie{display:block}
+.solo .leaf{box-shadow:0 14px 40px rgba(3,18,7,.5)}
+/* a curling page: thin upright slices of it, wrapped round a roll */
+.curl{position:absolute;width:0;height:0;transform-origin:0 0;pointer-events:none}
+.curl s{position:absolute;display:block;transform-origin:0 50%;will-change:transform;text-decoration:none}
+.curl .f{position:absolute;inset:0;overflow:hidden;will-change:opacity}
+.curl .o{position:absolute;overflow:hidden;transform-origin:0 0}
+.curl .f>.o>.pg{box-shadow:none}
+.curl .bk>.o::after{content:"";position:absolute;inset:0;background:#fbf5ea;opacity:.9}
+.wide .curl .bk>.o::after{display:none}
+.wide .curl .bk .pg{transform:scaleX(-1)}
+.curl .dk b{position:absolute;left:0;top:0;transform-origin:0 0}
+.curl .d1 b{background:linear-gradient(90deg,#1c0f07 3px,rgba(28,15,7,0) var(--e))}.curl .d2 b{background:linear-gradient(90deg,rgba(28,15,7,0) 3px,#1c0f07 var(--e))}
+.curl .ec{position:absolute;left:0;top:0;overflow:hidden;will-change:transform}
+.curl .ec b{position:absolute;left:0;top:0;width:44px;transform-origin:100% 0;will-change:transform;background:linear-gradient(270deg,rgba(28,15,7,.34),rgba(28,15,7,.1) 45%,transparent)}
+#cast{position:absolute;overflow:hidden;pointer-events:none;z-index:290;display:none}
+#cast b{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;background:linear-gradient(90deg,rgba(28,15,7,.5),rgba(28,15,7,.2) 32%,transparent)}
+/* a phone on its side */
+.land .pg:not(.cloth):not(.words):not(.next):not(.full):not(.pics):not(.chap){flex-direction:row}
+.land .ph{flex:0 0 42%}.land .tx{flex:1;align-self:center;padding:.6em 1.8em 1.6em}.land .cover .mark{height:52%}.land .cover .ttl{width:16%;margin-top:3%}.land .full .ph,.land .pics .ph{flex:none}.land .pics .ph{height:100%}.land .pics .m2{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}.land .pics .m3{grid-template:minmax(0,1fr)/repeat(3,minmax(0,1fr))}.land .pics .m3 img:first-child{grid-column:auto}.land .pics .m4{grid-template:minmax(0,1fr)/repeat(4,minmax(0,1fr))}.land .full .tx{align-self:stretch;flex:none}.land .rule{display:none}.land .open{bottom:4%}.land .open svg{display:none}
+
+/* the bar */
+nav{flex:none;height:calc(54px + env(safe-area-inset-bottom,0px));padding:0 6px env(safe-area-inset-bottom,0px);background:#0f3218;color:var(--calm);display:flex;align-items:center;gap:6px}
+nav button{flex:none;width:52px;height:48px;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;border-radius:6px}
+nav button:disabled{opacity:.3;cursor:default}
+nav button>svg{width:24px;height:24px}
+nav #where{flex:1;width:auto;height:54px;display:grid;gap:5px;justify-items:center;align-content:center;font:350 14px/1 "Roboto Slab",Rockwell,Georgia,serif;max-width:420px;margin:0 auto}
+#txt{display:flex;gap:.8em;align-items:center}#pill{display:flex;gap:.5em;align-items:center;padding:7px 12px 7px 10px;border:1px solid rgba(243,228,208,.45);border-radius:20px;font-weight:450}#lab:empty{display:none}#txt svg{width:15px;height:15px;opacity:.85}
+dialog{width:min(440px,calc(100vw - 32px));max-height:min(660px,calc(100% - 32px));padding:0;border:0;border-radius:6px;background:var(--calm) url(img/paper-calm.jpg) 0 0/420px;color:var(--steel);box-shadow:0 24px 70px rgba(0,0,0,.5);overflow:auto}
+dialog::backdrop{background:rgba(6,22,10,.62)}
+dialog header{display:flex;align-items:center;justify-content:space-between;padding:14px 10px 6px 22px}dialog h2{margin:0;font-size:20px;font-weight:450}
+#shut{width:46px;height:46px;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}#shut svg{width:22px;height:22px}
+dialog ol{list-style:none;margin:0;padding:0 12px 14px}
+dialog li button{width:100%;min-height:58px;padding:8px 10px;border:0;border-top:1px solid rgba(35,29,25,.14);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px;align-items:center}
+#skip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;margin:0 22px 20px;padding-top:14px;border-top:1px solid rgba(35,29,25,.14)}#skip label{font-weight:450}#skip output{grid-column:1/3;font-size:14px;color:#6d4a33}
+#skip label{grid-column:1/3}#pageto{width:100%;height:44px;margin:0;accent-color:#a55c2c;cursor:pointer}#pagego{min-width:64px;min-height:44px;border:0;border-radius:3px;background:var(--leaf);color:var(--calm);font:inherit;cursor:pointer}
+#home{display:flex;align-items:center;min-height:48px;margin:0 22px 14px;border-top:1px solid rgba(35,29,25,.14);color:#8a4a22;text-underline-offset:3px}
+dialog li img{width:46px;height:46px;object-fit:cover;border-radius:3px}dialog li small{font-size:15px;color:#8a4a22}
+dialog li button[aria-current=true]{background:rgba(178,110,63,.18);border-radius:4px}@media(hover:hover){dialog li button:hover{background:rgba(178,110,63,.12)}}
+#line{width:100%;height:3px;border-radius:2px;background:rgba(243,228,208,.22);overflow:hidden}#line b{display:block;height:100%;width:100%;background:#d98a55;transform-origin:0 0;transform:scaleX(0)}
+:focus-visible{outline:3px solid #f0c39c;outline-offset:2px}#where:focus-visible{outline:0}#where:focus-visible #pill{outline:3px solid #f0c39c;outline-offset:2px}
+</style>
+</head>
+<body>
+<h1 class="sr">Nook On The Hill: The Story</h1>
+<main id="table">
+  <div id="book" aria-live="polite"><div id="lie"></div><div class="edges" id="el"></div><div class="edges" id="er"></div><div id="cast"><b></b></div></div>
+  <div id="swipe" tabindex="-1" aria-hidden="true"></div>
+</main>
+<nav aria-label="Turn the pages">
+  <button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="where" aria-haspopup="dialog" aria-label="Contents"><span id="txt"><span id="pill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Contents</span><span id="lab"></span></span><div id="line"><b></b></div></button>
+  <button id="next" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+<dialog id="toc" aria-labelledby="toch"><header><h2 id="toch">Contents</h2><button id="shut" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><ol id="list"></ol><div id="skip"><label for="pageto">Skip to a page</label><output id="pagesay" for="pageto"></output><input type="range" id="pageto" min="1" step="1"><button id="pagego">Go</button></div><a id="home" href="https://nookonthehill.com.au/story">Back to the Nook website</a></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),R=document.documentElement;
+/* Photo name: [what it shows, which part to keep when it is cropped] */
+const PHOTOS={
+"nook-garden":["The Nook, a tall black and brick tiny house, sitting in its native garden","62% 40%"],
+"holly-benj-lake":["Holly and Benj smiling beside a lake with mountains behind them","70% 30%"],
+"shack":["The Shack, a small corrugated iron cottage with a red door, tucked among gum trees","45% 50%"],
+"dad-trench":["Benj’s dad standing in a muddy trench, flexing both arms with a shovel in one hand","50% 22%"],
+"mum-art":["Two old photos: Benj’s mum painting in her studio, and a small child in yellow at an easel","50% 40%"],
+"log-cottage":["A redgum log cottage with a stone chimney under a big sky","42% 60%"],
+"benj-helping-dad":["Benj as a small boy in overalls, working at a bench in the big shed with his dad","70% 45%"],
+"tent-workshop-inside":["Inside a green and white canvas scout tent set up as a workshop with benches and tools","40% 50%"],
+"the-block":["A faint rainbow over the green paddock and hills of the block before the Nook was built","65% 50%"],
+"graduation":["Benj in a graduation cap and gown between his dad and mum","50% 20%"],
+"luke-benj":["Benj and his brother Luke grinning at the camera","50% 45%"],
+"pilbara-harness":["Benj smiling in a hard hat, orange shirt and safety harness on a Pilbara work site","50% 18%"],
+"pilbara-cones":["Benj in hi-viz with a traffic cone on each arm, each leg and his head, lying on red dirt","50% 45%"],
+"benj-dad-footy":["Benj in a cartoon goggle mask and his dad in sunglasses and a footy scarf, both grinning at the football","50% 35%"],
+"benj-shane-sunset":["Benj and a mate at the top of a hill as the sun sets over the sea","50% 70%"],
+"benj-holly-friend":["Shane, Holly and Benj raising their glasses at a long timber table in a busy bar","62% 60%"],
+"inglenook-breakfast":["Benj eating breakfast at a long kitchen table","80% 40%"],
+"inglenook":["Ali’s thatched cottage in the UK with pink lilies by the door","40% 60%"],
+"filming-the-nook":["Bryce and Rasa filming at the glass doors of the Nook","45% 40%"],
+"concept-drawings":["Early hand drawn and computer drawings of small houses","50% 30%"],
+"dad-elizabeth":["Benj’s dad and Elizabeth side by side with hills behind them","50% 25%"],
+"hands":["Benj’s hands and his dad’s hands resting on the same length of timber","50% 50%"],
+"nook-files":["A folder labelled The Nook Files with the planning and building permits tucked inside","50% 40%"],
+"mum-benj":["Benj and his mum with their arms around each other","50% 30%"],
+"survey":["Matti surveying the empty block among bright pink wildflowers","50% 40%"],
+"pricey":["Benj and Pricey at a table, smiling","50% 40%"],
+"helpers":["Luke, Benj’s mum, Sammy and Benj having a cuppa outside under the trees","60% 40%"],
+"brett-slab":["Brett giving a thumbs up in front of the freshly poured slab","25% 45%"],
+"timmy-bricks":["Tim and Benj standing on the slab inside the new brick walls","50% 55%"],
+"old-bricks":["Four weathered old bricks stood on end with the hills behind","50% 60%"],
+"brick-piles":["The slab surrounded by piles of old bricks ready to lay","50% 60%"],
+"sketchup":["The Nook’s timber frame and brick walls drawn in SketchUp","50% 45%"],
+"brick-walls":["Three finished brick walls standing around the slab","50% 65%"],
+"burkeys-trailer":["Burkey’s old builder’s trailer parked beside the brick walls","50% 50%"],
+"burkey-benj":["Benj and Burkey in ear muffs working a piece of timber together","50% 45%"],
+"roof-frame":["Looking down on the timber roof frame with the valley behind","50% 45%"],
+"newta-matti-benj":["Newta, Matti and Benj up ladders cladding the frame","50% 45%"],
+"newta-working":["Newta in hi-viz cutting a length of steel","55% 35%"],
+"newta-finished":["Newta with his arms flung wide in front of the clad Nook","42% 60%"],
+"oktoberfest":["Benj and Holly in Oktoberfest outfits posing under the open frame of the Nook","50% 72%"],
+"parks-uniform":["Benj and Holly in bright yellow Parks Victoria shirts","50% 40%"],
+"fire-crew":["Benj and Holly in green overalls beside a fire vehicle, smoke rising from the hills","40% 75%"],
+"lockup":["The Nook with its glass in, standing on bare ground under a blue sky","50% 68%"],
+"colin-window":["Colin and a workmate fitting a window into the brick wall","55% 45%"],
+"colin-glazing":["Colin putting a window together on the floor","55% 50%"],
+"thicknesser":["Callipers measuring a floorboard in front of the thicknesser","45% 45%"],
+"boards-trailer":["A trailer stacked with old basketball court floorboards","50% 45%"],
+"board-before-after":["The same floorboard before and after cleaning, painted on the left and bare timber on the right","50% 50%"],
+"tent-dusk":["The scout tent glowing at dusk beside the Nook","55% 60%"],
+"frame-pointing":["Sammy pointing out where the pipes will run through the wall frame","82% 40%"],
+"family-helpers":["Benj’s mum, Luke, Benj’s dad and Benj in front of the Nook with Byron the dog","52% 40%"],
+"slab-polishing":["Polishing the slab with a big grinding machine","40% 25%"],
+"polished-slab":["The polished slab shining like a mirror, with the hills reflected in it","50% 50%"],
+"jovan":["Jovan cutting back the concrete with a polishing machine","40% 55%"],
+"insulation":["Blowing the insulation in behind the wall wrap","65% 40%"],
+"mezzanine-floor":["The new floorboards down on the mezzanine with the hills through the window","50% 55%"],
+"wall-frames":["Timber frames for the inside walls going up","50% 50%"],
+"wayne-welding":["Sparks flying as Wayne welds the staircase post, a hand pointing at the light","50% 40%"],
+"septic-trench":["Long trenches dug across the paddock for the septic system","50% 60%"],
+"holly-planting":["Holly kneeling to plant a young native plant","55% 35%"],
+"benj-lying":["Benj lying on the half built bed frame, looking up at the skylight","50% 85%"],
+"benj-thinking":["Benj sitting outside at a little table with a laptop, thinking","35% 55%"],
+"workbench":["Benj at an outdoor workbench beside the Nook","35% 40%"],
+"stair-sketch":["A sketch of the balustrade held up beside the computer model","45% 50%"],
+"celebrate-wins":["Wayne and Benj raising a beer in the workshop","60% 35%"],
+"fire-crew-group":["The fire crew in green lined up on a rocky ridge","50% 70%"],
+"dad-benj-bench":["Benj and his dad talking on a bench in the sun","42% 60%"],
+"family-lunch":["Lunch with Deborah, Elizabeth, Holly, Benj’s dad and Benj","92% 45%"],
+"dad-car":["Benj and his dad in the car together","50% 12%"],
+"table-lunch":["Benj, his dad, Luke and Elizabeth around a table","12% 40%"],
+"holly-smoko":["Holly on the grass with tea and sandwiches for smoko","40% 60%"],
+"holly-benj-dinner":["Benj and Holly having dinner outside at dusk","50% 45%"],
+"documenting":["Benj sitting on a bed with his laptop, writing the day’s update","50% 45%"],
+"storm-cloud":["A huge storm cloud lit orange at sunset over the block","50% 55%"],
+"holly-tiles":["Holly smiling over the blue patterned bathroom tiles","50% 50%"],
+"timber-trailer":["A trailer loaded with timber on the way up to the Nook","45% 45%"],
+"nook-tent-night":["The Nook and the scout tent lit up at night","50% 60%"],
+"tiles-doorway":["Looking down from the bathroom ceiling at Benj and the finished tiles","50% 65%"],
+"stair-risers":["Steel risers fanned around the staircase post, seen from above","50% 45%"],
+"stair-doorway":["The staircase post through the timber lined doorway","60% 50%"],
+"stair-welding":["Bright sparks as the risers are welded to the post","55% 65%"],
+"stair-treads":["A stair tread glued up and held in clamps","50% 50%"],
+"handrail":["The first length of ironbark handrail against the brick wall","50% 55%"],
+"stairs-lit":["The finished staircase from above, lit from under each tread","50% 50%"],
+"balustrade-jig":["The timber jig for the balustrade lying on the ground","50% 50%"],
+"balustrade-clamped":["The balustrade clamped up in Wayne’s workshop","50% 60%"],
+"balustrade-welding":["Wayne welding the balustrade","55% 50%"],
+"cad-bracket":["A cardboard model of the hoist bracket sitting on the laptop that designed it","50% 45%"],
+"hoist":["The hoist hanging from the roof truss","50% 60%"],
+"balustrade-in":["The balustrade in place in front of the big window","50% 50%"],
+"bracket":["The finished steel bracket","50% 45%"],
+"bench-mould":["A black mould for the concrete benchtop","45% 45%"],
+"concrete":["Benj smoothing wet concrete in the moulds","60% 45%"],
+"benchtops":["The finished concrete benchtops","45% 55%"],
+"bed-frame":["The plywood bed frame taking shape in the corner","50% 60%"],
+"drawer-fronts":["Rows of oiled drawer fronts drying in the sun","50% 60%"],
+"sammy-aircon":["Sammy putting together the air conditioning unit","45% 45%"],
+"luke-switchboard":["Luke wiring the switchboard","60% 45%"],
+"mum-painting":["Benj’s mum up a ladder painting the wall white","35% 45%"],
+"gutters":["The black cladding and new gutters against a blue sky","50% 60%"],
+"dad-kris":["Benj’s dad and Kris on the couch with a cup of tea","65% 60%"],
+"josh-hiviz":["Josh laughing in hi-viz in front of the crew’s planner","25% 45%"],
+"dad-holly-benj":["Holly, Benj’s dad and Benj in front of the Nook","55% 55%"],
+"josh-benj":["Benj and Josh on a mountain lookout at sunset","40% 50%"],
+"good-people":["A group of friends waving from the rocks by the beach","55% 55%"],
+"handrail-corner":["A hand holding the corner joiner where two handrails meet","50% 62%"],
+"ironbark":["Lengths of ironbark ready to become the handrail","55% 55%"],
+"occupancy-permit":["The finished Nook, with Benj out the front, bent over and smiling upside down through his legs with the permit","40% 72%"],
+"nook-opening-speech":["Benj and Holly standing up to speak in the golden evening light","75% 60%"],
+"nook-opening":["Everyone at the opening, arms around each other in front of the Nook","50% 65%"],
+"ribbon-cutting":["Holly and Benj cutting the red ribbon across the front doors","50% 75%"],
+"dad-elizabeth-table":["Elizabeth and Benj’s dad at the table in the brick cottage","50% 55%"],
+"dad-holly-elizabeth":["Benj’s dad, Holly and Elizabeth together by a sunny window","50% 40%"],
+"luke-dad":["Luke and his dad laughing together on a balcony","50% 45%"],
+"nursing-home-lunch":["Lunch at the nursing home with Benj’s dad, Elizabeth, Holly and family","92% 50%"],
+"dad-final-nook":["Benj’s dad standing proudly in front of the finished Nook","49% 60%"],
+"upstairs-window":["Benj, his dad and Holly from behind, arms around each other at the upstairs window","50% 45%"],
+"fyans-mum":["Benj, Holly and Benj’s mum holding Byron the dog by the lake at sunset","8% 60%"],
+"woodlot-walk":["Holly, Benj’s mum and Byron the dog among the gum trees","40% 40%"],
+"shack-with-mum":["Benj, Holly and his mum squeezed into the Shack on a winter evening","8% 50%"],
+"mum-earmuffs":["Benj’s mum in red ear muffs on the block","65% 45%"],
+"mum-birthday":["Benj, his mum and Byron the dog with a birthday cake","50% 45%"],
+"shack-dinner":["A candlelit dinner in the Shack","50% 65%"],
+"mum-leaf":["Benj’s mum holding up a bright autumn coloured gum leaf","45% 45%"],
+"mum-gardening":["Benj’s mum putting up a wire fence with Byron the dog watching","50% 50%"],
+"mum-weeding":["Benj and his mum with an armful of weeds","92% 50%"],
+"cloud-nook":["The storm cloud glowing orange above the Nook","55% 60%"],
+"lookout-sunset":["Friends sitting on a lookout watching the sun go down","50% 60%"],
+"workshop-frame":["The workshop frame going up beside the container","55% 55%"],
+"workshop-clad":["The workshop clad in old corrugated iron","55% 50%"],
+"workshop-tools":["Tools hung in rows above the workshop bench","60% 45%"],
+"side-entrance":["The ironbark truss for the side entrance waiting below the Nook’s back wall","50% 60%"],
+"workshop-holly":["Holly at the bench in the finished workshop","50% 45%"],
+"pergola-frame":["The redgum pergola posts beside the Nook","50% 55%"],
+"clothes-line":["The recycled hardwood clothes line","50% 40%"],
+"rocks-pile":["A pile of rock mulch in the middle of the young garden","55% 60%"],
+"washing-box":["The washing machine box, black outside and lined with timber","50% 45%"],
+"solar":["Solar panels going onto the Nook’s roof","50% 45%"],
+"rocks-golden":["The Nook in golden light behind a bank of rocks","50% 35%"],
+"burkey":["Burkey smiling at a table with a glass of wine","50% 22%"],
+"bench-build":["Wayne and Bek’s island bench nearly finished in the workshop","55% 45%"],
+"bench-trailer":["The island bench strapped onto a trailer","50% 60%"],
+"bench-kitchen":["Wayne and Benj leaning on the island bench in its new kitchen","50% 45%"],
+"dad-elizabeth-beach":["Elizabeth and Benj’s dad arm in arm by the sea","45% 60%"],
+"elizabeth-dad-hug":["Elizabeth hugging Benj’s dad from behind as he reads","60% 40%"],
+"garden-edge":["Railway sleepers edging the garden in soft morning light","50% 60%"],
+"rocks-finished":["The finished rock garden curving around the side entrance","50% 60%"],
+"shelves":["Two curved timber shelves on the workbench","50% 65%"],
+"stool":["A steel stool frame being welded together","50% 50%"],
+"mirror":["The round mirror frame hung on the wall","45% 40%"],
+"bath-footings":["Three concrete footings for the bath in the garden","50% 50%"],
+"eave":["Benj fixing the ironbark awning above the kitchen window","45% 40%"],
+"path-gravel":["The new gravel path curving through the rocks to the Nook","50% 60%"],
+"driveway-dusk":["The driveway up to the Nook under a pink evening sky","50% 72%"],
+"holly-benj-kitchen":["Holly and Benj arm in arm in the finished kitchen","52% 45%"],
+"holly":["Holly smiling in warm light with a glass of wine","50% 45%"],
+"plans":["Pricey’s elevation drawing of the Nook","50% 40%"],
+"tim-working":["A spirit level on the new brickwork with Tim behind","45% 50%"]};
+/* The six chapters: title, colour of the opening page, lines of lettering (img/c1-1.webp and so on) */
+const CHAPTERS=[{"t":"Humble Beginnings","col":"timber","n":2},{"t":"Daring to Dream","col":"calm","n":2},{"t":"Like Father, Like Son","col":"leaf","n":2},{"t":"Home Wasn’t Built in a Day","col":"timber","n":2},{"t":"A Slow, Grounding Sanctuary","col":"calm","n":3},{"t":"Acknowledgements","col":"leaf","n":1}];
+/* Every page, in reading order. The words are the printed book's, unchanged.
+   k: kind (none = photo and words, words, full = words over a photo, pics = photos only), c: chapter,
+   ph: photos, t: paragraphs, h: heading [file, words], tone: colour of a words page. Chapters must open on an odd place, the left side on a laptop */
+const PAGES=[
+{"k":"cover","c":0},
+{"k":"endpaper","c":0},
+{"k":"full","c":0,"ph":["nook-garden"],"t":["This is the story of how the Nook came to be. A journey of life's twists and turns, love and loss, friends and family, teamwork and support, dedication and dreaming. Thank you to all of those involved and all of those yet to be. See you all at the little house on the hill."],"credit":"Photo: Harley Brown","sig":1},
+{"k":"plate","c":0},
+{"k":"contents","c":0},
+{"k":"chapter","c":1},
+{"c":1,"ph":["holly-benj-lake"],"t":["My partner Holly and I had been “living tiny” for about four years. We completed the bulk of the construction of this little house, known as the Nook, in November 2020, 32 months after starting in mid 2018."],"h":["the-start-of-it-all","The start of it all"]},
+{"c":1,"ph":["shack"],"t":["During the construction phase, we were living in a small cottage, (the Shack), for around two and a half years. The Shack is located through the bush in the corner of the property and is still our own personal little hideaway for when we visit Gariwerd."]},
+{"c":1,"ph":["mum-art"],"t":["I grew up on a larger property, just over the hill behind the Nook that encompassed the block the Nook now sits on. I had a humble upbringing, Mum was an artist/art teacher and Dad a retired farmer."]},
+{"c":1,"ph":["dad-trench"],"t":["At the age of 52 dad finished up farming and met mum, he was chasing a dream that had been rolling over in his mind for years as he monotonously drove machinery hours on end during harvest season in the Wimmera. That dream was to build unique cottages and run them as a tourism accommodation business."]},
+{"c":1,"ph":["log-cottage"],"t":["Mum and Dad built four individual cottages made entirely from recycled materials. Each cottage is uniquely designed and uses just one type of material to create the overall structure of the dwelling. In the end there was: a redgum log cottage, a red brick cottage, a mud brick cottage and a stone cottage."]},
+{"c":1,"ph":["tent-workshop-inside"],"t":["The property used to be run as a dairy farm. When we moved there, we used the old dairy shed as our workshop, the size of which I unknowingly took for granted, only to fully realise the convenience of a large workspace during the construction of the Nook when I was operating out of an old scout tent."]},
+{"c":1,"ph":["benj-helping-dad"],"t":["I was always working in the big shed making things with dad for the cottages, or by myself making whatever I could dream up, or in mum’s studio painting and creating. It was an upbringing that was truly inspirational for my imagination, with the freedom of limitless creative expression. It was a time that laid solid foundations and taught me that sometimes you have to do what you can with what you’ve got."]},
+{"c":1,"ph":["the-block"],"t":["My parents split up in my teens, split the property in two and lived as neighbours; I conveniently roamed between households as a kid. Over the years they subdivided some smaller blocks off and slowly sold those, one being the block we are on now. Eventually they sold the rest of what they had and moved on, leaving our little two acre block the remaining piece of home."]},
+{"c":1,"ph":["graduation"],"t":["In 2008 I moved away to Geelong for university immediately after finishing year 12. I started studying architecture, but I didn’t quite fit the mould our senior lecturer was trying to carve out. So naturally I did as everyone does and changed to an Arts degree. I think somewhat caught up in the wild ride that was Jon Hamm in Mad Men, I had this idea that the advertising industry was for me and so I started a job in an agency in Melbourne."]},
+{"c":1,"ph":["luke-benj"],"t":["My sliding doors moment came in 2013, two goals had now clearly moved to the forefront of my mind: travel the world and build a house, all before I turned the ripe age of 30. So I did the logical thing, I quit my job, and in the space of a week I went from sitting at my desk overlooking South Melbourne, to standing out like a sore thumb, bedecked in hi-viz, looking across the sandy red Pilbara landscape, working in electrical construction with my brother. This is where everything changed for me."]},
+{"c":1,"ph":["pilbara-cones"],"t":["I came in fresh, with a naive smile on my face, a few high risk work and machinery tickets under my belt, thinking it’d be a quick and easy cash grab - surely I’d be able to knock off goal one in no time? While I was working FIFO I started to develop this deeper understanding of the role and importance that relationships and human connection play in our lives."]},
+{"c":1,"k":"pics","ph":["pilbara-harness"]},
+{"c":1,"k":"words","t":["The isolation that came with working in a remote community thousands of kilometres from my friends and family weighed down on me immensely. Working 12 hours a day for 26 of my 28 days away meant I was forced to actively pursue those connections in the limited time I had, even more so when the three hour Vic/WA time difference was factored in. I became heavily reliant on messaging and email. Not ideal, however, it led to the most profound development in one of my existing relationships, one that I shared with my dad."]},
+{"c":1,"ph":["benj-dad-footy"],"t":["Dad’s neglected 80 year old farming ears had been the cause of much pubescent frustration in my teens, sitting somewhere between outright deafness and downright questionable selective hearing, often resulting in conversations ending with him staring at me blankly and responding with a chuckle and a wavering, “ah, yes”."]},
+{"c":1,"k":"words","t":["To dad, this modern form of communication, known as “e-mail”, was the perfect medium with which to communicate. Often he would answer the phone to a friend, battle his way through a few misinterpreted sentences, inevitably concede to his chatty opponent and suggest they email him instead.","From that point on Dad and I communicated almost daily, and so began the initial stages of what became one of the deepest relationships I have ever experienced."],"tone":"dusk","last":1},
+{"c":1,"ph":["benj-holly-friend"],"t":["Nevertheless, two and a half years later, the FIFO industry inevitably spat my emotionally void and morally confused carcass onto its last plane ride home to Victoria. I spent the next little while getting my head straight by catching up on all the surfing I had missed and had my first chance encounter with Holly, who had flown into Australia with the same smile I’d been wearing just a few years prior when I left for the Pilbara."]},
+{"c":1,"k":"full","ph":["benj-shane-sunset"],"t":["Six months later, goal one was underway and I was flying to Thailand with one of my best mates by my side and absolutely no idea how I was financially going to be able to tackle goal two. But who cares... I was off!"]},
+{"k":"chapter","c":2},
+{"c":2,"ph":["inglenook"],"t":["I spent 19 months travelling Asia, Europe, North America and then living the \"Australian dream\" doing a snow season with Holly in Whistler, Canada. Eventually the two of us landed in the UK. Holly's father, Rupert, had sadly passed away the previous year and so we moved to the UK and lived with her mum, Ali, for five months, supporting each other as a family."]},
+{"c":2,"ph":["inglenook-breakfast"],"t":["With goal two seemingly still financially out of reach but bursting with tons of architectural inspiration from my travels across the globe, I hunkered down in Ali’s little thatched roof Hobbit house and began dreamily designing a small house structure to sit on the block back home. Each morning I’d wake up, eat my breakfast, sip my tea and work on my relationship with Kevin McCloud (Grand Designs). I’d then boot up the laptop, email dad the latest ideas and concepts for his thoughts and then jump into Sketchup, easing into the design process with Kev’s dulcet tones murmuring in the background."]},
+{"c":2,"ph":["concept-drawings"],"t":["A mishmash of somewhat directionless hand drawn concepts of dwellings utilising containers, trailers and compact slabs littered Ali’s dining table and the remaining CAD files were beginning to clog up my laptop’s desktop. It wasn’t until at some point during this repetitive daily ritual, the algorithm decided it had finally worked me out and YouTube spat a recommendation my way - Living Big In A Tiny House."]},
+{"c":2,"ph":["filming-the-nook"],"t":["Living Big then consumed my world, Kev’s now obnoxious drawl was being kindly drowned out by the chirpy kiwi-accented Living Big host, Bryce, who had somehow figured out the secret to being invited graciously into random strangers’ tiny houses for a cheeky little snoop."]},
+{"c":2,"k":"words","t":["Originally my design concepts had been constrained to small structures due to serious budget limitations, however, after bingeing Living Big my perception of small space living had changed and I was embracing the opportunities that came with that. All I needed now was a way to fund this crazy idea."],"tone":"dusk"},
+{"c":2,"ph":["dad-elizabeth"],"t":["After seeing the progress and passion I had developed for the idea, dad emailed me one day with a proposal. A year and a half earlier he had retired at the ripe young age of 80, he was now living with the love of his life, Elizabeth, on the Mornington Peninsula. He had sold his house and business and after paying off some substantial debts he had a modest sum of money to see him out into retirement."]},
+{"c":2,"ph":["hands"],"t":["He proposed that he’d loan me a significant portion of his retirement money to buy the block and then a bit more to help fund the initial stages of the house construction. I was utterly overwhelmed to say the least. This tremendous offer generated so many conflicting thoughts, many of which revolved around dad’s age, retirement goals and the uncertainty of an elderly person's health."]},
+{"c":2,"k":"words","t":["After months of discussions back and forth, he convinced me that the investment would be for his own benefit. That being the joy he would get from watching his son complete what he had done so many times before in his life, creative expression, through the design and construction of a house."]},
+{"c":2,"ph":["mum-benj"],"t":["Mum had also been patiently holding on to the block of land specifically for me for a few years now. It often dawned on me that I was more than likely holding her back, so I figured the stars were aligning and this was definitely the best time to pull the trigger. These two, selfless and generous acts, became two of the most significant forces behind my drive to complete the project and they continue to inspire me to this day."]},
+{"c":2,"ph":["nook-files"],"t":["At the end of 2017, Holly and I moved back to Australia carrying a laptop with a somewhat crude 3D model of the Nook. I spent the next six months working on the permit applications which included; the owner builder licence submission &amp; sign off, the final site &amp; dwelling drawings, the energy efficiency compliance report, the engineering sign-off reports for the slab &amp; the trusses, the bushfire management statement, multiple soil tests &amp; reports, and finally the waste management design &amp; proposal."]},
+{"c":2,"ph":["helpers"],"t":["A valuable lesson, one that continued throughout the project and beyond, that wherever possible, draw on the experience of those that you know and trust. Never be afraid to ask for help, advice and support."]},
+{"c":2,"ph":["survey"],"t":["Beginning of summer 2018, a fantastic friend of mine Matti (who just so happens to also be a surveyor) ventured out with me to the block one afternoon and digitally remapped it in its entirety, using his magical Gandalf staff with built in GPS. Hearing his kiwi voice muttering around the paddock brought some familiar Living Big vibes and gave me a strange sense of reassurance (That you, Bryce?)."]},
+{"c":2,"k":"words","t":["Afterwards we celebrated with a beer at the top of the hill and watched the sun set behind the mountains. It was at that moment I decided I had figured out the orientation of the house, a bold, naïve and mightily contentious North-Westerly aspect. I can only sit here and smile as I imagine my old archi lecturer’s eyes welling with frustration at the thought of it, “ARCHITECTURALLY BLASPHEMOUS!”. Luckily I only made it through a semester of architecture, or I may never have committed to the idea."],"tone":"leaf"},
+{"c":2,"ph":["pricey"],"t":["During this application phase a legendary friend of mine, Pricey, also a draftsman, drew up the final professional drawings to accompany the rest of the printed designs and reports that were now stacking well beyond the capabilities of my everyday office stapler.","Honestly, having a good relationship with a drafty is so important, even though I had drawn up my designs to what I thought were absolutely final there was still much work to be done, and it was only after a couple of months of back and forth that we finally nailed down the “final” design."]},
+{"c":2,"ph":["plans"],"t":["The intrinsic knowledge that a drafty has of the fundamental building codes and standards is priceless (or in this case Pricey). Pricey basically helped recode my design so that it would work within the Australian building standards. Invaluable to say the least.","Aside from engaging an engineer who had taken on far too much work in what he called his, \"winding down, retirement stage of the business\", I managed to get the permit application pushed through council, approved on time and with no adjustments by April 2018."]},
+{"k":"chapter","c":3},
+{"c":3,"ph":["brett-slab"],"t":["I had already engaged a builder, Brett, and a plumber, Tony, to help with the slab. I asked Brett to help with the slab as I thought it would be best to ensure the foundations were laid as close to perfect as possible to set the house up for the best chance of success and avoid any potential that the house be known as the Gariwerd equivalent of the leaning tower of Pisa."],"h":["breaking-ground","Breaking ground"]},
+{"c":3,"k":"words","t":["Brett and Tony had both known dad for years and previously completed work on the cottages. I trusted them both completely, and so began one of the most invaluable lessons from the project - work only with those that you trust.","We swiftly cut the site into the hill, dug the trenches for the foundations, Tony laid the plumbing, Brett laid the reo mesh &amp; organised for a pest specialist to wrap the plumbing with termite protection. The building inspector took a look at everything and gave the go ahead and then we laid the slab. I promptly emailed dad the good news; he replied, “fantastic, no turning back now”."]},
+{"c":3,"ph":["old-bricks"],"t":["Next up was the task of laying the bricks. My initial bricklayer fell through only a month beforehand, excusing himself from the project with, “oh, I just thought you weren’t going ahead, I’ve already booked another job”, despite our last conversation being specifically about how I’d be ready to start laying in May!"]},
+{"c":3,"ph":["brick-piles"],"t":["However, some things happen for a reason, as I wallowed on how my first significant setback came at such an early stage in the project and was anxiously wondering how on earth the walls were going to look if I laid them myself, dad was working behind the scenes, contacting friends and contacts that may know a bricklayer."]},
+{"c":3,"ph":["tim-working"],"t":["Next minute, he calls me with a number, “it’s a bloke called Tim, he’s apparently a lovely young chap, used to do bricklaying, now he’s a panel beater, worth a shot”. I apprehensively picked up the phone and called Tim. To my surprise, he was keen, and could start straight away."]},
+{"c":3,"k":"words","t":["I learnt an invaluable lesson that day, one that has become the core of who I am and how I operate. It’s how you deal with the setbacks that define you and ultimately the path of your project. There is a solution to everything... time.","This lesson has always sat at the back of my mind since, it helps me continue operating logically and rationally, it keeps anxiety at bay and establishes constraints to work within, that helps me develop creative solutions to any problem that may come my way."],"tone":"timber"},
+{"c":3,"ph":["timmy-bricks"],"t":["Tim came out, assessed the job, looked at the 120 year old bricks with an air of concern and got to it. For the next month we worked through the unreasonably wet winter weather. Tim battling against the four different sized bricks that he had to Tetris together, and me, the newbie, trying to shovel the correct ratios of lime, cement and sand into the mixer, then determinedly trying not to flip each overloaded wheelbarrow full of concrete as I delivered it to Tim’s workspace."]},
+{"c":3,"ph":["brick-walls"],"t":["At the end of the month, Tim had miraculously created three walls, perfectly plumb and entirely unique, from a bunch of hand made bricks, where no brick was ever quite the same as any other. The next lesson of the project, sometimes you just need to follow your gut and take a punt! The brick walls were now complete, I had solid foundations, with strong plumb walls. It was all up to me now."]},
+{"c":3,"ph":["sketchup"],"t":["Something I realised fairly early on in the project was the power of CAD software. Ultimately, Sketchup was the most powerful tool I had. One of the first times it demonstrated this power was when I used it to generate a cutting list of timber based off my 3D plans. Prior to starting construction, I had built the house from scratch six times in Sketchup, each time going deeper and deeper in the level of detail. By the time I was ready to build the timber frame of the upper storey, I had designed the entire frame structure in CAD and so could come up with a reasonably accurate cutting list to order the timber."]},
+{"c":3,"ph":["burkeys-trailer"],"t":["While the timber request was being processed I received a call from one of my dad’s best friends, Burkey. He was a retired carpenter, very old-school, with a set of enviable skills, half of which I’d be overjoyed to call my own. He had called to very generously offer me his old builder's trailer, still in perfect working order, full of useful tools - including a compressor and a nail gun. I graciously accepted his offer and the trailer and Nook sat together side-by-side as best pals, inseparable for the rest of the project."]},
+{"c":3,"ph":["burkey-benj"],"t":["Burkey would go on to be one of my key motivators and mentors; championing me along the way, inspecting my work and boosting my confidence with each word of admiration. The timber arrived and with Burkey’s 25 year old nail gun, I set to work on constructing the frame, trusses and front façade."]},
+{"c":3,"ph":["roof-frame"],"t":["For the next month and a half I was like a 10 year old boy frantically playing on a set of monkey bars at the local playground. Undoubtedly the lessons I learnt from this were to embrace the power of modern technology but never neglect that which is tried and true."]},
+{"c":3,"ph":["newta-matti-benj"],"t":["After getting news that my new job would start in October, I now had a deadline to get the shell of the house complete. I had lined up a good friend, Newta, a qualified plumber, almost a year prior to help clad the walls and the roof in Australia’s colorbond of choice, Monument. However, Newta was living in Brisbane and we needed to coordinate our dates perfectly so that he could fly down for a few days over a weekend and smash it out before flying home."]},
+{"c":3,"ph":["newta-working"],"t":["Conveniently I was still ballin’ in frequent flyer points that I had banked up during my FIFO days. Several thousand points later and I was picking Newta up from Melbourne airport over the AFL grand final long weekend. A few days of hard work, an AFL grand final and a hangover later we had a roof and three walls completed. Newta was gone as quickly as he arrived, generously donating his time to the project purely for the love of being involved and the opportunity to drop down and see his family in Halls Gap."]},
+{"c":3,"ph":["newta-finished"],"t":["I will be forever grateful for this act of generosity - a true friend - a gesture I would someday like to pay forward to another friend myself. I had always expected to pay Newta, however the Nook was starting to generate excitement amongst some of my friends, Newta included and some were genuinely just keen to be involved. I am in awe of the power of passionate friendships like these, where we inspire, captivate and excite each other with our ideas."]},
+{"c":3,"ph":["oktoberfest"],"t":["Three and a half months of straight work later and we had a shell of a house, almost at lock up, apart from the huge gaping draft gaps where the windows were supposed to be. And physically I resembled something not dissimilar to a rake. Time for a break, time to get back in shape and time to start earning some moolah to cash flow this thing a bit further myself. While all of this construction was happening I was burning through cash and looking for the next injection, so I was also madly looking for a job to fit in with the project."]},
+{"c":3,"ph":["parks-uniform"],"t":["Holly and I were both incredibly keen to work in the national park and the only way to really achieve that was to work for the Halls Gap Parks Victoria team. Coincidentally, job applications opened up to work on the Halls Gap fire crew, so we both applied. A highly sought after job in this neck of the woods, neither of us was holding our breath, but we were hopeful that at least one of us would get on."]},
+{"c":3,"k":"words","t":["It was a rather prolonged and drawn out application process that left us in the lurch for months, then, out of the blue and on my birthday, we were both offered interviews. Two months later, the two of us waltzed into the Halls Gap Parks Victoria depot reporting for training and ready to start our six month seasonal roles. And just like that, my job anxiety and funding for the next stage of the project was seemingly extinguished... (Dad joke quota exhausted)."]},
+{"c":3,"ph":["fire-crew"],"t":["Donning our bright new green firefighting overalls, Holly and I walked excitedly into the 2018/19 Victorian bushfire season with big smiles on our dials, keen to get stuck in and learn all these new skills. The season inevitably was one of the biggest bushfire seasons in years! I had come into the season naively thinking that I would be able to get work done on the house on weekends... how wrong I was! Large campaign fires had popped up over in East Gippsland and we spent half the fire season working on the other side of the state, over 600kms from the Nook."]},
+{"c":3,"ph":["lockup"],"t":["I was eventually able to accept the fact that we would just need to be patient and wait for the off-season to start thinking about doing any large-scale work on the house. The Nook sat patiently alone, waiting on the hill until mid January 2019, when we managed to coordinate the installation of the glazing with the legendary Colin, of Thermosmart windows."]},
+{"c":3,"ph":["colin-glazing"],"t":["I took a day off and Colin and his boys drove up all the way from Allansford and astonishingly completed installing all of the glazing in one day! Just like that, the house was at lock up."]},
+{"c":3,"ph":["colin-window"],"t":["Also, “just like that”, the delivery driver who dropped off the scissor lift almost caved the entire front façade in when he tried to drive the machine full speed under the front beams and into the house! Lessons - be patient and be extremely careful who you let onto your work site."]},
+{"c":3,"ph":["boards-trailer"],"t":["The bushfire season ended at the end of May 2019 and I hit the ground running. Now it was time to focus on the work inside the house, the space where I felt my skill set was most suited, that of finer woodwork. During the fire season I had spotted a deal on facebook marketplace for a pile of recycled floorboards that were ripped out of an old basketball court in Camperdown. So I drove down to Camperdown and picked up the lot! So continued the tradition of driving everywhere and anywhere at the drop of a hat for recycled materials. It was worth it... most of the time."]},
+{"c":3,"ph":["thicknesser"],"t":["I set up my dad’s 54 year old canvas scout tent as a workshop to protect the boards from the wet winter. Another chance marketplace purchase later and I had a second hand thicknesser setup in the tent too. After de-nailing thousands of nails by hand from over 600 lineal metres of boards, I started to painstakingly push them through the thicknesser. It took three passes to clean the paint off one side and another two passes to clean up the bottom side (the new top side) that’s roughly 3km of thicknessing!"]},
+{"c":3,"ph":["board-before-after"],"t":["When I started this floorboard cleaning process, Holly went on a trip home to the UK - she said goodbye to me in the tent and when she returned a month later, I greeted her in the same place, doing the exact same thing. It was quite possibly the most monotonous task of the entire project, but the results were totally worth it. Those boards now make up the kitchen drawer fronts, the kitchen ceiling &amp; walls, the mezzanine flooring and the bedroom drawer fronts. It’s funny how far 600 lineal metres of floorboards will take you... from insanity to vanity."]},
+{"c":3,"ph":["tent-dusk"],"t":["Honestly, the lesson here is, sometimes there’s no choice but to swim up that river of shit with your mouth open - some jobs you just ain’t gonna like.","The 2019/20 fire season was rolling around fast! Knowing this time around that I wouldn’t have much time to get any work done on the house during the season I continued working furiously day in, day out. Working 6-7 day weeks for most of the off-season, I managed to get a lot done."]},
+{"c":3,"ph":["family-helpers"],"t":["My brother Luke being a sparky was in charge of all things electrical for the house - we designed the lighting, switch and appliance layout together. He came down and we roughed in the house’s electricals."]},
+{"c":3,"ph":["frame-pointing"],"t":["A good friend Sammy is a fridge mechanic and spent a day plumbing all the pipes through the walls of the house to the future locations of the two indoor split system units."]},
+{"c":3,"ph":["slab-polishing","jovan"],"t":["The legendary Serbian concrete magician, Jovan Jovanov, arrived with his unique set of diamond encrusted tools to cut and polish the slab."]},
+{"c":3,"k":"full","ph":["polished-slab"],"t":["This resulted in a silky smooth feel under foot and a glorious matte satin sheen that subtly welcomed the colours of the mountains and sky into the space."]},
+{"c":3,"ph":["insulation"],"t":["We used batts to insulate the ceiling, made from scrap wool that was a by-product from a carpet factory in Melbourne. The second storey walls were then insulated with a new technology to Australia called Isocell. This is a cellulose material made from shredded newspapers and mineral salts and is blown into the wrap sealed frame of the house. This was the first domestic installation of the Isocell product in Australia... ever! After that, things just kept getting ticked off the list!"]},
+{"c":3,"ph":["mezzanine-floor","wall-frames"],"t":["Finally I was able to reap the rewards from all of that hard work spent in the tent over winter thicknessing the floorboards. These were installed on the kitchen wall &amp; ceiling, then on the mezzanine floor upstairs."]},
+{"c":3,"ph":["wayne-welding"],"t":["We stood up the spiral staircase king post, which was welded and bolted to the floor and ceiling. This was the beginning of a lovely friendship and working relationship with a local welding artisan, Wayne. We struck up a contra deal where we would barter labour-for-labour. I would eventually repay him by building an island bench for his and his wife Bek's house, just down the road."]},
+{"c":3,"ph":["septic-trench"],"t":["Weather permitting, work headed outside and I worked with Dave to install the septic system. Dave dug all the trenches and the hole for the system, then laid down all the rock, trench liners, matting and piping. Eventually he dropped in the septic tank and filled all his hard work back in again, like nothing was ever there. At the same time Tony also came back and connected up the system to the house."]},
+{"c":3,"ph":["holly-planting"],"t":["Holly and I also started planting out the first stage of the garden. Finding time to do this was difficult, as it was hard to tear my attention away from the immediate gratification provided by working on jobs in the house. But, by taking a breath, a step back and a moment to reflect on the bigger picture, it was clear that time needed to be spent in the garden so that the native plants would grow at the same pace as the house. Holly's extra set of hands were invaluable to the future success of the garden to say the least."]},
+{"k":"chapter","c":4},
+{"c":4,"ph":["benj-lying"],"t":["Even after achieving so much in such a short period of time, I remember being somewhat disappointed with where the project was at and how it was progressing. Looking back on it now, it’s easy to see where the time went. I had established this incredibly high standard and quality of finish from the very beginning of the project, and by doing so had handicapped the timeline. Now everything that I built for the house needed to meet this high benchmark."],"h":["aaand-breathe","Aaand breathe"]},
+{"c":4,"ph":["benj-thinking"],"t":["I was also building the house in a very fluid and organic way. Being the designer and the builder I was working on the fly a lot of the time, I had never really completely finished designing the inside of the house, I was more or less working with the space, responding to it as it changed with each new sub-project."]},
+{"c":4,"k":"words","t":["This allowed me to adjust designs along the way and think up new ideas as we witnessed the space change. With each day that went by Holly would come over and complete her ritual walk through and then we'd soundboard ideas. The space would keep evolving bringing new opportunities, some of which we could never have foreseen until they were staring us blatantly in the face."]},
+{"c":4,"ph":["workbench"],"t":["This sounds like a project manager’s nightmare... and to be honest, (being the project manager myself), it was. But, being the designer and the builder at the same time, any negative feelings associated with lost time were heavily outweighed by the satisfaction provided by having complete freedom of creative expression.","So what were the lessons learnt at this stage? There were many, but there were two of most significance."]},
+{"c":4,"ph":["stair-sketch"],"t":["Don’t be afraid to stop and make changes. When your gut is telling you something can be changed or improved, lean into that feeling and at the bare minimum, explore the idea in your mind or on paper."],"h":["lesson-one","Lesson one"]},
+{"c":4,"ph":["celebrate-wins"],"t":["Celebrate the wins! No matter how small, just do it, or at least acknowledge them somehow - cheers a beer, eat an ice-cream, tell someone you’re stoked with the result - otherwise you can head down a path where nothing is enough. Most of the time I was so determined to keep making progress that I actively pushed back against this, but it is so important - acknowledge your achievements, we all deserve it!"],"h":["lesson-two","Lesson two"]},
+{"c":4,"ph":["fire-crew-group"],"t":["Once again, the start of the fire season rolled around just as fast as it ended. This time we approach the 2019/20 season, which can only be associated with the most overused word of 2020, “UNPRECEDENTED”. Multiple mega fires spread across Eastern Australia, Covid-19 began running riot across the globe, and yet neither of these things would be the most defining event in my life that year."]},
+{"c":4,"ph":["dad-benj-bench"],"t":["December 24th, Christmas Eve, 2019, we were in the middle of a week-long battle trying to control two large fires running along the ridgelines of two adjacent mountain ranges in Gariwerd National Park. One evening I received a call from my dad. He reluctantly told me that he had been diagnosed with stage four kidney cancer, treatable, but incurable."]},
+{"c":4,"ph":["family-lunch"],"t":["For the rest of the season Holly and I were driving between Gippsland, Halls Gap and the Mornington Peninsula. It took about four hours to drive from home over to the peninsula to care for dad and help accompany him to his treatments &amp; appointments."]},
+{"c":4,"ph":["table-lunch"],"t":["There are so many lessons to learn from this moment in time, but the most important was and is: some things are just completely out of your control. It’s worth more to you to focus on things that are good than it is stressing about those that are bad and that you have no control over... harder in reality."]},
+{"c":4,"ph":["dad-car"],"t":["Sadly at the time it was incredibly hard for me to understand this concept, thankfully my psychologist was gradually guiding me through it. Unfortunately, navigating the world of terminal cancer is hard at the best of times and navigating it during the coronavirus pandemic certainly added a few more complexities. As we went in and out of lockdowns it was getting harder and harder to make the trip over to see dad as freely as it had been in the past. During the season I had taken dad to numerous targeted radiotherapy treatment sessions, which seemed to be holding the growth of the cancer at bay for the time being."]},
+{"c":4,"ph":["holly-smoko"],"t":["As the fire season ended I hit the ground sprinting around 120%, cup of tea in hand, thanks to Holly. I figured if I wasn’t going to be able to see dad as often as I wanted to, then I was going to hold up my side of the agreement and make him as proud as possible of what we were all working towards together."]},
+{"c":4,"ph":["holly-benj-dinner"],"t":["By now it had become clear to me that even though I was completing the majority of the work day-to-day myself, this project had required a team of people to get it to this point. Even after I had relentlessly soundboarded ideas at her for over two years, Holly still had my back, no matter what, she was always there - just like mum, and just like dad, this meant everything to me."]},
+{"c":4,"ph":["documenting"],"t":["So I made it my mission to finish the house before the next fire season and vowed to document every minute of it in the process. Documenting came in the form of a new update every morning on Instagram, meaning dad could start his day in isolation by following the journey as closely as possible. Naturally he would access Instagram the only way any 80 year old logically would, by turning on his laptop and typing “Instagram” into Google each time."]},
+{"c":4,"ph":["storm-cloud"],"t":["I call this part of the project, “the perfect storm”. A culmination of dad’s cancer, covid lockdowns and the imminent beginning of the next fire season. This part of the project was pretty much a blur, I would wake up at 5:30 in the morning and work 12-14 hours a day. I did this for 167 days of a possible 181 and operated at a level far beyond anything I’ve ever operated at before and possibly ever will again. For me, it was simultaneously exhausting and exhilarating, almost like I was stuck to a giant snowball that just kept travelling down a hill whether I liked it or not."]},
+{"c":4,"k":"words","t":["Lesson learnt? We are capable of more than we know."],"tone":"leaf","big":1},
+{"c":4,"ph":["timber-trailer"],"t":["During the fire season I had been gathering lots of materials for the impending off-season. I wanted to have as many materials and items for the house ready to go when the season ended so that I could work as efficiently as possible. Thankfully I had started assembling the arsenal of materials prior to Covid becoming as big as it did, so we were well ahead of the imminent national shortages."]},
+{"c":4,"ph":["holly-tiles"],"t":["Bar one... the tiles for the bathroom had eluded us for the entire project so far, everything so far had missed the mark and didn't fit the aesthetic we had in mind. Finally, after a year of searching, we had a breakthrough and finally found them... full credit goes to Holly on this one, what a find!"]},
+{"c":4,"k":"full","ph":["nook-tent-night"],"t":["Now a winter tradition, we once again set up the old green and white scout tent and began crossing projects off the seemingly endless list!"]},
+{"c":4,"ph":["tiles-doorway"],"t":["I spent a month and a half cutting and gluing over 1800 tiles in the bathroom that covered all the way from the floor to the ceiling! Fitting the room out entirely with custom made barn door, custom vanity, custom hand made basin, custom wooden toilet roll drawer, custom shower screen, custom mirrors, a toilet and all the faucets/accessories. 'Custom' was now a running theme for this house. The bathroom basin is without a doubt one of my personal favourite custom pieces in the house, we couldn't have achieved it without the incredible expertise of the legendary ceramicist, Judy, who ran classes just five minutes down the road."]},
+{"c":4,"ph":["stair-risers","stair-welding","stair-doorway"],"t":["Wayne returned and we continued assembling the staircase. Designing and building this staircase was a masterclass in upskilling for me - it required learning another CAD software to design the steel risers so that they could be laser cut and folded with precision. The 5mm steel used for the risers was then bolted to the walls and welded to the centre post. Designing and sourcing the materials for the staircase took over a year - a slow burn, but totally worth it in the end."]},
+{"c":4,"ph":["stair-treads"],"t":["After Wayne had helped weld the risers it was time to get to work on the treads. Made from lengths of oak that spent their previous life holding up the ceiling of an old Melbourne warehouse, they would now become the centrepiece of this new staircase."]},
+{"c":4,"ph":["stairs-lit","handrail"],"t":["The continuous ironbark handrail was built in situ, requiring lots of patience, deep breaths and delicate massaging (we'll get to that in a bit).","Finally the staircase was capped off with the installation of the LED strip lights on the underside of the treads."]},
+{"c":4,"ph":["balustrade-welding","balustrade-clamped","balustrade-jig"],"t":["A giant jig was made for the assembly of the balustrade, that way, it could all be held together so Wayne could weld it accurately. To lift and install the steel balustrade, I designed a bracket which Wayne welded together. This bracket bolted onto the existing truss plate and held a small hoist. With much care the balustrade was gently lifted off the floor and delicately swung into place... fitting \"like a glove\"."]},
+{"c":4,"k":"pics","ph":["balustrade-in","cad-bracket","bracket","hoist"]},
+{"c":4,"ph":["concrete","bench-mould"],"t":["Form plywood was used to construct the moulds for the concrete benchtops, after that it was as simple as mixing, pouring, packing and smoothing the concrete into the moulds. These were then delicately wrapped in black plastic, warmed with an electric blanket for 24 hours and then patiently left to sit for two weeks while the concrete cured."]},
+{"c":4,"ph":["benchtops"],"t":["It took a lot of self control to not sneak a peek under the covers as the concrete had to remain tightly wrapped up during the whole curing process. Patience paid off as the concrete didn't bow in the moulds or crack when Holly, Faz and I carefully lifted each piece into place."]},
+{"c":4,"ph":["bed-frame"],"t":["After the success we had using 17mm thick plywood in the kitchen carcass construction, it was a no-brainer to use it again for the bed frame. What remained of the hardwood floorboards was then used to finish the outward facing edge of the carcass and build the entire bed head, \" et voilà\", we had a bed!"]},
+{"c":4,"ph":["drawer-fronts"],"t":["Like most things on this project, I heavily underestimated how long it would take to cut, join and assemble over 30 drawer boxes for the kitchen, bedroom and bathroom. Each of these were made almost entirely from recycled floorboards. In hindsight, I'm actually astounded at the speed at which I managed to get these boxes made, particularly with the spatial limitations of the tent and Nook work areas. Thank goodness for the hotter weather as the sunshine meant I could set up and oil all the pieces outside - although it did give the impression we were building a mountain bike track out the front of the house!"]},
+{"c":4,"ph":["luke-switchboard"],"t":["Luke returned again for the final fit-off and termination of all the electrical switches, appliances and isolation boxes. He then immaculately wired the switchboard to such a degree of orderliness, even Marie Kondo would have approved... talk about pride in your work!"]},
+{"c":4,"ph":["sammy-aircon"],"t":["Sammy took advantage of Luke's return and also came by to finalise the install of the AC units. We lifted up and secured the outdoor unit on the wall, then Sammy connected up all the wiring and plumbing before mounting the two indoor units in the lounge room and bedroom."]},
+{"c":4,"ph":["mum-painting"],"t":["Not wanting to miss out on the reunion, Mum drove across to join in on all of the fun and spent two weeks painting the upper storey plaster walls and ceiling. I cannot overstate the appreciation and gratitude I have for her help with this. My level of patience for the act of painting walls is closely aligned to that of watching it dry. Thanks Mum!"]},
+{"c":4,"ph":["gutters"],"t":["Tony also came back and fitted off the rest of the plumbing, then he and I lifted up the guttering and he used his Colorbond mastery to cut and install the beautiful kinked down-pipe to the storm water run off."]},
+{"c":4,"ph":["dad-kris"],"t":["For the first four months of this gruelling six-month period, Dad’s health appeared to be stable. The treatment at the beginning of the year had thankfully slowed the growth of the tumour on his kidney. Unfortunately, however, a scan then revealed that the cancer had spread into his lymphatic system."]},
+{"c":4,"k":"words","t":["When I asked a dear friend Kris what this meant, her response was, “it’s a highway to the rest of the body”. I’ve always loved her for her honesty. It was crushing. This cloud of uncertainty loomed above - how much time do we have left with Dad? Will he make it back home again to see the house finished? Will I finish the house before he dies? Will he die next month...next week...tomorrow?"],"tone":"dusk"},
+{"c":4,"ph":["dad-holly-benj"],"t":["The last two months were the hardest of the entire journey. Morale, motivation and energy were at an all time low and I was running off the smell of an oily rag at this stage. I was being held together by the drive to finish the house for Dad, so that we may see out the project together, just like we started it a few years prior. I had made all of the creative decisions required to finish the project by this stage and so pushed ahead on what was essentially autopilot. My body was now just a tool to get each job done."]},
+{"c":4,"ph":["josh-hiviz"],"t":["During this madness, with a month and a half to go until the next fire season, a very good friend of mine, Josh (who also happened to be my supervisor on the fire crew), dropped around after work one evening to say hello. He arrived as dusk was falling and I was hastily packing up and cleaning all of my tiling equipment, while at the same time rushing about the garden planting native shrubs in the dark with a torch."]},
+{"c":4,"ph":["josh-benj"],"t":["The man can hold a straight face, but I could see it in his eyes, he was definitely thinking, “this bloke is insane”. We had a yarn, I explained I was optimistic about the timeline, thinking that I’d just scrape it in. He mentioned that there was every possibility I could request to push my start date back, a thought I briefly entertained, but then stubbornly dismissed."]},
+{"c":4,"k":"words","t":["After a few days, with the timeline getting ever tighter and my anxiety levels ever higher, I decided that maybe it would be a good idea for me to delay my start date. I messaged Josh, who promptly responded, “good idea, I put the request through after we spoke anyway, it’s already been approved. If you want it, take it”. I felt this immediate rush of relief as if a weight had been lifted off my shoulders, then a moment of clarity as it coursed through my veins."]},
+{"c":4,"ph":["good-people"],"t":["The lesson? Have good people in your corner, whether they are directly involved in the project or not - let them in, be open, talk through your ideas and emotions with them. Sometimes we are so fixated on one thing that we need someone else, with fresh eyes, to break through our perceptions and help us see things clearly."]},
+{"c":4,"ph":["ironbark"],"t":["It was two weeks out from the beginning of the fire season, the building inspector was coming the following day to complete the final inspection and hopefully grant me an occupancy permit. Everything was almost ready, all I needed to finish now was the continuous handrail around the spiral staircase. Somehow I had managed to give myself one day to figure out how to make and install this thing!"]},
+{"c":4,"ph":["handrail-corner"],"t":["I got to work and by the end of the day I stood victorious, surrounded by numerous piles of timber (discarded in frustration) each bit a failed attempt to produce the joiner pieces that sit in the corners of the staircase. These pieces seamlessly connect all four rails together, an integral piece of the handrail puzzle as to meet regulations the handrail must be continuous."]},
+{"c":4,"k":"words","t":["After 14 hours I had actually done it, I had constructed a single continuous handrail, all screwed, glued and clamped. I nervously left it to dry overnight. When morning came around, I held my breath and took off all the clamps. Everything remained in place and I exhaled in relief. Working quickly, I sanded all the joins and gave it a well needed oil."],"tone":"timber"},
+{"c":4,"k":"words","t":["Three hours later, Jason (the inspector), came through the front doors and began doing his thing. With my fingers crossed, we hoped this visit would be his last. My stomach had been twisted all night leading up to this moment. I had this fear in my mind, if there was something wrong with the staircase, I was convinced it would be the end of me. All of this doubt! Even though I had quadruple checked the measurements on the staircase time and time again."]},
+{"c":4,"ph":["occupancy-permit"],"t":["Jason cut a few casual laps while I nervously provided him with idle chit-chat, mumbling something about covid lockdowns and the unusually dry winter in a feeble attempt to find some common ground that may somehow get me over the line for the final inspection. Two days later, we received an email with a signed occupancy permit for the Nook. We. Had. Done. It!"]},
+{"c":4,"k":"words","t":["Lesson learnt? Back yourself, if you’ve put in the time, done all of the research and worked to 100% of your abilities, then you have no reason to doubt yourself. Your best is your best!"],"tone":"leaf","big":1},
+{"c":4,"ph":["nook-opening"],"t":["A week later, Dad, Holly, a small group of friends and myself gathered to cut the ribbon (quite literally - thanks Holly!) and open the house. It was a monumental moment, to be surrounded by some of our closest buds, who had all in some way supported us through the last few years of chaos. I am a better person because of each and every one of them and seeing Dad there at the house was indescribable. A moment forever etched in my memory."]},
+{"c":4,"k":"pics","ph":["ribbon-cutting","nook-opening-speech"]},
+{"c":4,"ph":["dad-holly-elizabeth"],"t":["We started the 2020/21 fire season - our third - I was already exhausted. Holly and I slowly moved from the shack into the Nook. During this season Holly switched roles, moving into one focused on community engagement and partnerships for the department in our district. I always admire her thirst to challenge herself and learn new things."]},
+{"c":4,"k":"words","t":["In this new job she was able to utilise her exceptional communication and people skills, laying a new foundation and benchmark for the role. It was a much quieter season than those to which we had become accustomed. I took full advantage of this, spending most of my time between Halls Gap and the Mornington Peninsula, taking Dad to appointments and check-ups."]},
+{"c":4,"ph":["dad-elizabeth-table"],"t":["Sadly his partner Elizabeth had been showing signs of Alzheimer’s over the last 12 months and after a few visits to a specialist, it became evident that this was indeed the cause. Although the house was liveable, it was by no means fully “complete”. The image I had been dreaming in my mind was yet to be completely fulfilled, but there was no time to waste energy thinking about that; the focus now was completely on helping Dad through the final stages of his life."]},
+{"c":4,"ph":["nursing-home-lunch"],"t":["After many conversations between Dad, Elizabeth, Deborah (Elizabeth's wonderful daughter), Holly and myself the \"dynamic duo\" made the big decision to leave their home and transition into a nursing home."]},
+{"c":4,"ph":["luke-dad"],"t":["This way they both had access to the appropriate care for their specific needs. Dad taught me a valuable lesson in this move. Throughout his journey, he would always say, “All will be well” and “What will be, will be” - my final lesson in dealing with things that are outside of our control: resisting acceptance requires more energy than any of us will ever have, eventually we will break. The sooner we lean in and accept what's happening, the sooner we can, as Dad would say, “get on with it”."]},
+{"c":4,"ph":["dad-final-nook"],"t":["On June 8th, 2021, my best friend, Robert Henry Webb, died; a happy, fulfilled, loving, passionate and devoted 85 year old man."],"keep":1},
+{"c":4,"ph":["upstairs-window"],"t":["I finished the 2020/21 fire season immediately and after a number of days returned home with Holly from Rosebud to the Nook. The Nook then became our carer, looking after both Holly and myself. It provided us with a beautiful space to rest, rejuvenate and enjoy each other's company."]},
+{"k":"chapter","c":5},
+{"c":5,"ph":["fyans-mum"],"t":["It was at this point that my mum and her special little man Byron moved back to the block in her camper van. This allowed us all to be together and support one another. Mum and dad had been separated for nearly 20 years but it was important to us all that we were together, as a family."]},
+{"c":5,"ph":["mum-gardening"],"t":["This period of time that we all shared together is one of the most special moments in my life, a time I will always remember fondly. During this time mum did a tremendous amount of work in the garden. The beautiful flourishing garden out on the front of the hill is due in large part to her hard work as well, a pleasant reminder to us of what we shared while she and Byron were with us on the block."]},
+{"c":5,"k":"pics","ph":["mum-earmuffs","shack-with-mum","woodlot-walk","mum-birthday"]},
+{"c":5,"k":"pics","ph":["mum-weeding","shack-dinner","mum-leaf"]},
+{"c":5,"ph":["lookout-sunset"],"t":["During the 2021 off-season I took the opportunity to go slow, something I regularly discussed with my psychologist, but had rarely been able to implement. The regimented start time was thrown out the window, each day I would wake up and follow my internal compass. Directed by that flame inside, still burning. But what once was a bonfire, was now just an ember."]},
+{"c":5,"ph":["cloud-nook"],"t":["I concentrated on doing the things that I actually wanted to do, many of them still on the block and the house, but I now found a sense of calm by cruising along and being creative at a pace dictated by nothing other than my own desire to do the work. Rather than grabbing the needle of my internal compass, I had let it go and allowed it to point to where it was naturally drawn."]},
+{"c":5,"ph":["workshop-frame"],"t":["First on the list was building a small workshop off the side of the container up the back of the block. The irony in the timing of building this workshop (after the project) is not lost on me. Many people have asked why I didn’t do this first, but it just never felt like the right time and the marvellous scout tent never left me wanting for more."]},
+{"c":5,"ph":["workshop-clad"],"t":["Building this workshop was more of a healing process than anything else. Made only from existing materials on the block, a lot of which were Dad’s, left over from when he sold the cottages down the road. It was an opportunity to build within the constraints of what I had, to embrace my creative ingenuity, to just make what I had available “work”."]},
+{"c":5,"ph":["workshop-holly","workshop-tools"],"t":["Putting this little workshop together ad hoc reminded me of what it felt like to enjoy the process of building again. It felt closer to how Dad and I used to build things together when I was a kid, practical, but also free and expressive. It felt like I was reconnecting with Dad.","I built this at a fairly cruisey pace over the course of a month and it set me up perfectly for the projects that lay ahead. Slowly but surely I started making some progress on the Nook again. These are but a few of those additions made during that time."]},
+{"c":5,"ph":["side-entrance"],"t":["The recycled ironbark timber side entrance to the house. This was made using the remaining timber from our friend's pig farm as well as some identical timber I miraculously found on Gumtree that an older bloke in Ararat pulled from an ancient farm house out near Tatyoon. Getting a heavy ironbark truss structure more than two metres off the ground solo certainly presented some interesting gravitational challenges. Despite the serious weight advantage the truss had over me, I was able to come out victorious with the help of our big fibreglass ladder."]},
+{"c":5,"ph":["pergola-frame"],"t":["The recycled redgum and hardwood timber pergola. The redgum posts for this were pulled from an old factory in Stawell and the hardwood framing timber came from an old shed in someone's backyard in Horsham that they had recently pulled down and I had immediately pounced on."]},
+{"c":5,"ph":["clothes-line"],"t":["The recycled hardwood and stainless steel string clothes line was made entirely from some of Dad’s leftover timber, it had been sitting around for years, waiting to be given new life."]},
+{"c":5,"ph":["washing-box"],"t":["The colorbond outdoor washing machine box had been on the backburner for years, never quite reaching high enough priority as we were still able to use the washing machine down at the shack. Its time finally came right at the perfect moment, the motivation had started flowing through me again which resulted in possibly the most glamorous purpose built washing machine \"house\" ever created... overkill? I think not."]},
+{"c":5,"ph":["rocks-pile"],"t":["With the help of local earth mover, Jimmy, dropping off a small truck load of rocks each week, I began the incredibly slow, yet, immensely rewarding process of hand carting the rock mulch for the garden. Wheelbarrow load by wheelbarrow load the rocks gradually started to surround the plants around the Nook. All the rock was sourced locally from St Arnaud and was a byproduct filtered out from the grading process for road base."]},
+{"c":5,"ph":["rocks-golden"],"t":["The choice to use rocks as mulch for the garden was multi-faceted. While certainly aesthetically pleasing, it also served as a fire break around the house in the possible event of a bushfire; not to mention it providing excellent habitat for lizards!"]},
+{"c":5,"ph":["solar"],"t":["We took another big step towards our dream of operating the Nook completely off-grid; installing a 4.5kw solar system with high output panels. This system covers 50% of the Nook's yearly electricity requirements."]},
+{"c":5,"k":"words","t":["After this slower winter, I continued working through my fourth fire season (2021/22) and slowly ticked things off the list. I found gardening to be one of the most rewarding and healing activities, as it gave me the time to process things in my mind while connecting and caring for the land. Most mornings I would spend an hour or so carting rocks around the garden, listening to music or a podcast and enjoying the task purely for what it was."],"tone":"leaf"},
+{"c":5,"ph":["burkey"],"t":["Sadly, near the end of the season my dear friend and mentor, Burkey, died suddenly from a heart attack. Burkey was a qualified carpenter, but really he was more than that - he was an artisan, a fully fledged timber wizard... no... a warlock!"]},
+{"c":5,"k":"words","t":["Burkey played a huge part in my development as a timber craftsman. He taught me how to read the direction of the grain in timber and by knowing the direction how to then use a thicknesser to plane the timber to perfection. He taught me the difference between timber and wood, stressing time and time again, a craftsman works with timber, a wood cutter works with wood; something I have learnt to understand more clearly as my own experience as a craftsman has continued to develop."]},
+{"c":5,"k":"words","t":["He taught me generosity and trust, lending me his carpentry trailer, full of useful tools, for the entire duration of the build, a gesture I will always cherish and pass on whenever I too have the opportunity to give to someone else.","There was always something to learn from Burkey and it saddens me greatly that my lessons with him have come to what feels like a premature end.","Along with Dad, Burkey was one of the figures I most admired in my life and drew experience from throughout the Nook project. He was always there to lend me an ear to soundboard ideas and provide feedback when I needed it. For that, I am so thankful."],"tone":"timber"},
+{"c":5,"ph":["bench-kitchen","bench-build","bench-trailer"],"t":["One of the most significant jobs that I completed during the season was actually my repayment to Wayne for all the welding and metal work he completed on the project. We had agreed on a contra deal where I would make something for him in exchange for all of his hard work and expertise he provided on the project. He and his partner Bek were keen on making a custom island bench for their kitchen, so I put the new workshop to use and over the course of the summer designed and built their new island bench."]},
+{"c":5,"ph":["dad-elizabeth-beach"],"t":["At the end of the season and as covid restrictions lifted, Holly and I flew over to the UK to spend some much needed time with her mum, family and friends. On my way home, almost exactly a year after Dad passed away, I received a message from Deborah that so too had his soul mate, Elizabeth.","Elizabeth was a kind, caring and compassionate woman, but she was also fierce, daring and bold. Her and Dad's relationship was one to envy."]},
+{"c":5,"k":"words","t":["Finding each other in their late 70s they spent a wonderful nine years together. What they shared together was truly beautiful. They supported each other boldly, affectionately and always as each other's equal. They complemented each other flawlessly.","I learnt so much during the time that I spent with Elizabeth; her ability to see the good and the joy in the most pure of things was uplifting, her willingness and determination to retrain at university in her 50s after she split from her husband was inspirational, but the most significant of all, was her ability to joke around - never one to shy away from sharing a funny story or miss an opportunity to add her own flair."],"tone":"dusk"},
+{"c":5,"ph":["elizabeth-dad-hug"],"t":["Whenever I witnessed even the most mild disagreement between her and Dad, Dad would always gently hold Elizabeth’s hand, laugh, and with that cheeky glint in his eyes, he’d shoot me a wry smile, and say, “we’re too old to fight.” Elizabeth would pretend she hadn’t heard him, then shoot me a subtle wink that said, “he’s right, but he can’t have all the credit.”"]},
+{"c":5,"ph":["garden-edge"],"t":["As we entered what would be our final off season in Halls Gap I focused on finishing the remaining jobs outside. Over the next few months I worked on refining the garden and landscaping. This involved lining the edges of the road and car park with railway sleepers picked up from a friend's farm in Stawell and then wood chipping the garden using wood chips from a local arborist. I was able to use some of these railway sleepers for the platforms at the side entrance and the washing machine as well."]},
+{"c":5,"ph":["rocks-finished"],"t":["While carting the rocks, Jimmy also brought in some higher quality railway sleepers to use at the front of the house and for the outdoor bath platform. All the while I continued carting rocks around the garden, all up, this mulch carting process took over a year and a half. A lesson in patience and a gentle reminder to appreciate the smaller things, to give the mind space to think about whatever it wants. Sometimes that can be thinking of nothing, which is somewhat relieving."]},
+{"c":5,"ph":["mirror","shelves","stool"],"t":["Inside the house there were shelves to set, stools to weld, mirrors to craft, wine racks to fit, sofas to build and curtains to hang!"]},
+{"c":5,"ph":["eave"],"t":["There was still a little bit of ironbark timber remaining- the perfect amount to construct the awning off the kitchen window, in the same style as the entrance on the other side of the house."]},
+{"c":5,"ph":["path-gravel","bath-footings"],"t":["I boxed up and concreted in three whopping great big foundations for the platform that would hold the bath. Well over-engineered and rock solid, Dad would have approved! Tony came back and we plumbed it all in. After that I filled in all the trenches, laid down the gravel and finished it off with the whacker packer. Phewfff. Tools down. I think we've made it."]},
+{"c":5,"ph":["driveway-dusk"],"t":["The Nook is forever evolving, who knows if it will ever be completely, \"done\", but that takes us nicely into the final lesson. It’s not the speed at which you get something done that matters, it’s that you enjoy the process and recognise that what we perceive as being 'done' will be forever changing. The Nook, like us, is constantly evolving. Creativity and imagination inspired this house into being and make up its very essence. We hope this little house on the hill continues to inspire all those who walk through its doors and become the next chapter in its story."]},
+{"c":5,"ph":["holly-benj-kitchen"],"t":["The Nook has been our special sanctuary. A place that has pushed us, inspired us, wounded us, nursed us and created clarity for us. We have shared so many memories on this block and in this space. It is a space we cannot keep for ourselves and feel must be enjoyed, appreciated and experienced by others.","The Nook will always feel like home to us, but we hope it will also feel like home to you."],"h":["moving-on","Moving on"]},
+{"k":"chapter","c":6},
+{"c":6,"ph":["holly"],"t":["Undoubtedly I couldn’t have achieved this without the unwavering support of one person in particular, the endlessly patient and immensely compassionate Holly. Her hundreds of pep talks, thousands of cups of tea, countless bear hugs and beautifully deep belly laughs dragged me out of some significant holes and inspired me to keep going.","Thank you Madam Pestington xx"],"h":["thank-you","Thank you"]},
+{"c":6,"k":"words","t":["Dad<br>Burkey<br>&amp;<br>Elizabeth"],"h":["in-loving-memory-of","In loving memory of"],"mem":1},
+{"k":"end","c":0},
+{"k":"back","c":0}];
+
+const RULE='<svg class="rule" viewBox="0 0 200 5" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 2.7C28 1.3 62 1.1 101 1.5 142 1.9 176 2.1 200 2.4 171 2.9 139 3.3 98 3.6 58 3.9 24 3.4 0 2.7z"/></svg>';
+const words=p=>`<div class="tx">${RULE}${p.h?`<h3 style="margin:0"><img class="start" src="img/h-${p.h[0]}.webp" alt="${p.h[1]}"></h3>`:''}${p.t.map((s,i)=>`<p${p.last&&i==p.t.length-1?' class="last"':''}>${s}</p>`).join('')}${p.sig?'<img class="sig" src="img/l-benj.webp" alt="Benj">':''}</div>`;
+const photo=p=>`<figure class="ph${p.ph.length>1?' m'+p.ph.length+(p.wide?' w':''):''}">${p.ph.map(n=>`<img data-src="img/p/${n}.webp" alt="${PHOTOS[n][0]}" style="object-position:${PHOTOS[n][1]}" decoding="async" draggable="false">`).join('')}</figure>`;
+const num=(p,i)=>`<span class="num"><img src="img/house-timber.webp" alt="">${i-1}</span>`;
+const html={
+ cover:()=>'<img class="mark" src="img/logo-calm.webp" alt="Nook On The Hill"><img class="ttl" src="img/l-story.webp" alt="The Story"><button class="go" id="keep" data-go="keep" hidden></button><p class="open"><svg viewBox="0 0 46 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 7H3M9 1L3 7l6 6"/></svg><span id="hint"></span></p>',
+ endpaper:()=>'<div class="in endp"></div>',
+ plate:()=>'<img class="mark" src="img/logo-calm.webp" alt="">',
+ contents:()=>'<h2 style="margin:0"><img class="t" src="img/l-contents.webp" alt="Contents"></h2>'+CHAPTERS.map((c,j)=>{const a=PAGES.findIndex(p=>p.c==j+1);return `<button class="row" data-go="${a}"><span>${c.t}</span><i></i><b>${a-1}</b></button>`}).join(''),
+ chapter:p=>{const c=CHAPTERS[p.c-1];return `<img class="hs" src="img/house-${c.col=='calm'?'timber':'calm'}.webp" alt=""><h2 class="sr">Chapter ${p.c}, ${c.t}</h2>${Array.from({length:c.n},(_,j)=>`<img class="t" src="img/c${p.c}-${j+1}.webp" alt="">`).join('')}`},
+ full:(p,i)=>photo(p)+words(p)+(p.credit?`<span class="cr">${p.credit}</span>`:'')+num(p,i),
+ words:(p,i)=>words(p)+num(p,i),
+ pics:(p,i)=>photo(p)+num(p,i),
+ end:()=>'<div class="in next chap"><img class="hs" src="img/house-timber.webp" alt=""><img class="t" src="img/l-end.webp" alt="The end"><button class="go" data-go="0">Back to the cover</button></div>',
+ back:()=>'<img class="s1" src="img/l-s1.webp" alt="A slow escape"><img class="s2" src="img/l-s2.webp" alt="from a fast world.">'};
+const cls={cover:'cloth cover board',endpaper:'cloth board',plate:'chap moss tone plate',contents:'chap calm contents',full:'full',words:'words',pics:'pics',end:'cloth board',back:'cloth back board'};
+const els=PAGES.map((p,i)=>{const e=document.createElement('section'),k=p.k;
+  e.className='pg '+(k=='chapter'?'chap '+({timber:'cloth',calm:'calm',leaf:'moss tone'})[CHAPTERS[p.c-1].col]:k?cls[k]:'')+(!k&&i%2&&!p.keep?' flip':'')+(p.tone?' tone '+(p.tone=='leaf'?'moss':p.tone):'')+(p.big?' big':'')+(p.mem?' mem':'')+(i%2?' L':' Rt');
+  e.innerHTML=k?html[k](p,i):photo(p)+words(p)+num(p,i);
+  e.insertAdjacentHTML('beforeend','<div class="shade"></div><div class="gloss"></div>');return e});
+
+const book=$('book'),sw=$('swipe');
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let mode='',leaves=[],W=0,H=0,cur=0,busy=0,rush=0;
+const load=i=>els[i]?.querySelectorAll('img[data-src]').forEach(im=>{im.src=im.dataset.src;im.removeAttribute('data-src')});
+
+function layout(){
+  const vw=sw.clientWidth,vh=sw.clientHeight;if(!vw||!vh)return;
+  const at=pageNow();
+  const m=vh<470&&vw>vh?'land':vw>=860&&vw>vh*1.12?'wide':vw>540?'solo':'phone';
+  R.className=m;
+  if(m=='wide'){H=Math.min(vh-56,880);W=Math.min(H*.8,(vw-110)/2)}
+  else if(m=='solo'){H=vh-36;W=Math.min(vw-36,H*.8)}
+  else{H=vh;W=vw}
+  W=Math.round(W);H=Math.round(H);
+  R.style.setProperty('--w',W+'px');R.style.setProperty('--h',H+'px');
+  const two=m=='wide',was=mode=='wide';
+  if(!mode||two!=was){
+    leaves.forEach(l=>l.remove());leaves=[];
+    const list=two?els:els.filter((e,i)=>!/endpaper|plate/.test(PAGES[i].k));
+    for(let i=0;i<list.length;i+=two?2:1){const l=document.createElement('div');l.className='leaf'+(two&&(!i||i+2>=list.length)?' hard':'');l.append(list[i]);if(two&&list[i+1])l.append(list[i+1]);l._p=two?[i,i+1]:[els.indexOf(list[i])];book.append(l);leaves.push(l)}
+    sw.innerHTML='<i></i>'.repeat(two?leaves.length+1:leaves.length);
+  }
+  dropCurls();mode=m;const touch=matchMedia('(pointer:coarse)').matches;$('hint').textContent=touch?'Swipe to open':'Click to open';$('hint').previousSibling.style.display=touch?'':'none';
+  fk++;go(posOf(at),true);
+}
+/* the photo takes what the words leave: shrink the words a little if a page is short. Done as a page comes near */
+let fk=0;
+function fit(l){
+  if(l._f===fk)return;l._f=fk;const was=l.style.display;l.style.display='block';
+  const base=mode=='phone'?Math.min(17,Math.max(15.5,W*.0425)):mode=='land'?14.5:Math.min(18,Math.max(14,W*.0295));
+  l._p.forEach(i=>{const e=els[i],t=e?.querySelector('.tx');if(!t)return;
+    const k=PAGES[i].k,room=k||mode=='land'?H*(k=='full'?.78:.97):H*(H<600?.76:.7);let f=base;
+    e.style.setProperty('--fs',f+'px');
+    while(t.offsetHeight>room&&f>13){f-=.5;e.style.setProperty('--fs',f+'px')}});
+  l.style.display=was;
+}
+/* The curl. A page is cut into slices along a line tilted a little, so the bottom corner lifts first.
+   Slices past the roll line u0 go round a roll of radius r, then lie flat on their backs.
+   Slices are drawn once and only moved, which keeps it smooth on a phone. */
+const curls=new Map();
+const canCurl=i=>!still.matches&&i>=0&&i<leaves.length-(mode=='wide'?1:0)&&i>0;
+function dropCurls(keep=()=>false){for(const [i,c] of curls)if(!keep(i)){c.F.remove();curls.delete(i)}}
+function makeCurl(i){
+  if(curls.has(i))return curls.get(i);
+  fit(leaves[i]);
+  const two=mode=='wide',t=two?0:mode=='land'?.07:.13,c=Math.cos(t),n=Math.sin(t),U=W*c+H*n,sw=two?Math.max(12,Math.round(W/42)):Math.max(11,U/38),N=Math.ceil(U/sw),ov=two?1:1.5,P=2100;
+  const F=document.createElement('div');F.className='curl';F.setAttribute('aria-hidden','true');
+  F.style.cssText=`left:${two?0:-W/2}px;top:${-H/2}px;transform:rotate(${t}rad);perspective:${P}px;perspective-origin:${W/2*c+H/2*n}px ${H/2*c-W/2*n}px;z-index:0`;
+  const pgs=leaves[i]._p.map(k=>{load(k);const e=els[k].cloneNode(true);e.inert=false;e.style.visibility='';e.querySelectorAll('.shade,.gloss').forEach(x=>x.remove());e.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return e});
+  const top=u=>n?Math.max(-u*n/c,(u*c-W)/n):0,bot=u=>n?Math.min((H-u*n)/c,u*c/n):H;
+  const ec=document.createElement('div');ec.className='ec';ec.innerHTML='<b></b>';ec.style.width=U*2.5+'px';ec.style.height=H*3+'px';ec.firstChild.style.height=H+'px';F.append(ec);
+  const S=[];
+  for(let j=0;j<N;j++){
+    const u=j*sw,a=Math.floor(Math.min(top(u),top(u+sw+ov))),b=Math.ceil(Math.max(bot(u),bot(Math.min(U,u+sw+ov)))),e=document.createElement('s');
+    e.style.cssText=`left:${u}px;top:${a}px;width:${sw+ov}px;height:${Math.max(1,b-a)}px;z-index:${j+1}`;
+    const box=(k,pg)=>{const f=document.createElement('div'),o=document.createElement('div');f.className='f '+k;o.className='o';o.style.cssText=`left:${-u}px;top:${-a}px;width:${W}px;height:${H}px;transform:rotate(${-t}rad)`;if(pg)o.append(pg.cloneNode(true));f.append(o);e.append(f);return f};
+    const tone=k=>{const f=box('dk '+k),g=document.createElement('b');g.style.cssText=`width:${sw+ov+6}px;height:${b-a+6}px;transform:rotate(${t}rad) translate(${u-3}px,${a-3}px);--e:${sw+3}px`;f.firstChild.append(g);f.style.opacity=0;return f};
+    const fr=box('fr',pgs[0]),bk=box('bk',pgs[two?1:0]),d1=tone('d1'),d2=tone('d2');bk.style.opacity=0;
+    F.append(e);S.push({e,fr,bk,d1,d2,u,st:0});
+  }
+  book.append(F);F.style.transform=`translate(${W*.01}px,${H*.01}px) scale(.98) rotate(${t}rad)`;const o={F,S,ec,t,c,n,U,sw,P,two,R:Math.min(two?74:62,Math.max(30,W*(two?.115:.135)))};curls.set(i,o);return o;
+}
+function pose(o,f){
+  const {S,ec,t,c,n,U,sw,P,two,R}=o,q=Math.min(1,(1-f)/.32),rr=Math.max(.05,R*q*(2-q)),u0=U*(1-f),half=Math.PI*rr;
+  const at=u=>{const d=u-u0;return d<=0?[u,0]:d<half?[u0+rr*Math.sin(d/rr),rr*(1-Math.cos(d/rr))]:[u0-d+half,2*rr]};
+  /* light from the upper left: the front darkens as it stands up, the back starts dim and brightens as it lies down */
+  const tone=(u,over)=>{const h=Math.min(2,Math.max(0,(u-u0)/rr/(Math.PI/2)));return (over?.36*Math.pow(2-Math.max(1,h),2.2)+.03:.36*Math.pow(Math.min(1,h),1.8)).toFixed(3)};
+  let far=0,first=-1;
+  S.forEach((s,j)=>{
+    if(s.u+sw<=u0){if(s.st){s.st=0;s.e.style.transform='';s.fr.style.opacity=1;s.bk.style.opacity=s.d1.style.opacity=s.d2.style.opacity=0}far=Math.max(far,s.u+sw);return}
+    s.st=1;const A=at(s.u),B=at(s.u+sw),a=Math.atan2(B[1]-A[1],B[0]-A[0]),w=a<0?a+2*Math.PI:a;
+    s.e.style.transform=`translate3d(${(A[0]-s.u).toFixed(2)}px,0,${A[1].toFixed(2)}px) rotateY(${(-w).toFixed(4)}rad)`;
+    const over=w>1.25;if(over&&first<0)first=j;
+    s.fr.style.opacity=over?0:1;s.bk.style.opacity=over?1:0;
+    s.d1.style.opacity=tone(s.u,over);s.d2.style.opacity=tone(s.u+sw,over);
+    far=Math.max(far,A[0],B[0]);
+  });
+  /* the shadow the turned part drops on this page, left of its free edge */
+  const cx=W/2*c+H/2*n,cy=H/2*c-W/2*n,k=P/(P-2*rr),X=cx+(2*u0-W*c+half-cx)*k,Y=cy+(-W*n-cy)*k,CW=U*2.5,CH=H;
+  ec.style.zIndex=first<0?0:first+1;ec.style.opacity=first<0?0:Math.min(1,rr/R*1.2);
+  ec.style.transform=`translate(${(u0-CW).toFixed(1)}px,${-CH}px)`;
+  ec.firstChild.style.transform=`translate(${(X-(u0-CW)-44).toFixed(1)}px,${(Y+CH).toFixed(1)}px) rotate(${t}rad) scaleY(${k.toFixed(3)})`;
+  /* and the one it drops on the page underneath, right of the roll */
+  const K=$('cast'),b=K.firstChild;K.style.cssText=`display:block;left:${two?0:-W/2}px;top:${-H/2}px;width:${W}px;height:${H}px`;
+  b.style.width=R*2.3+'px';b.style.height=H*3+'px';b.style.transform=`rotate(${t}rad) translate(${(far-5).toFixed(1)}px,${-H}px)`;b.style.opacity=(Math.min(1,f*9)*Math.min(1,rr/R*1.1)).toFixed(3);
+}
+/* get the pages either side of the reader ready while nothing is moving */
+let ready=0;function prepare(){clearTimeout(ready);ready=setTimeout(()=>{const k=Math.round(cur);if(Math.abs(cur-k)>.002){prepare();return}
+  dropCurls(i=>i>=k-1&&i<=k+1);[k,k-1].forEach((i,x)=>setTimeout(()=>{if(canCurl(i)&&Math.abs(cur-k)<.6)makeCurl(i)},x*90))},140)}
+/* where the reader is, as a page, and as a turn of the leaf */
+function pageNow(){return mode=='wide'?Math.max(0,Math.min(els.length-1,Math.round(cur)*2-(Math.round(cur)?0:0))):mode?leaves[Math.round(cur)]?._p[0]??0:0}
+function posOf(p){return mode=='wide'?Math.ceil(p/2):Math.max(0,leaves.findIndex(l=>l._p[0]>=p))}
+const last=()=>mode=='wide'?leaves.length:leaves.length-1;
+
+function draw(){
+  const s=cur,n=leaves.length,two=mode=='wide';let rolled=-1;
+  for(let i=0;i<n;i++){
+    const l=leaves[i],f=Math.min(1,Math.max(0,s-i)),on=two?Math.abs(s-i-.5)<2.6:i-s<1.02&&s-i<1;
+    if(!on){if(l._on!==0){l._on=0;l.style.display='none'}continue}l._on=1;fit(l);l.style.display='block';
+    if(f>0&&f<1&&canCurl(i)&&(curls.has(i)||!rush)){const o=makeCurl(i);if(o.F.style.zIndex!='300'){o.F.style.zIndex=300;o.F.style.transform=`rotate(${o.t}rad)`}pose(o,f);l.style.display='none';rolled=i;continue}
+    let a=still.matches?(f>=.5?(two?180:90):0):Math.acos(two?1-2*f:1-f)*180/Math.PI;
+    if(f>=1)a=two?180:90;
+    l.style.zIndex=two?(a>90?100+i:200-i):200-i;
+    l.style.transform=(two?'':`translateX(${-W/2}px) `)+`perspective(${Math.round(Math.max(1500,W*4.6))}px) rotateY(${-a}deg)`;
+    const mv=f>0&&f<1,fr=l.children[0],bk=l.children[1];
+    if(two&&bk){fr.style.visibility=a<=90?'visible':'hidden';bk.style.visibility=a>90?'visible':'hidden'}
+    else l.style.visibility=a>=89.9?'hidden':'visible';
+    for(const p of l.children){p.querySelector('.gloss').style.opacity=mv?Math.sin(f*Math.PI)*.5:0}
+    /* the page underneath lightens as the one above lifts away */
+    const nf=Math.min(1,Math.max(0,s-i+1));fr.querySelector('.shade').style.opacity=!f&&nf<1&&nf>0?(1-nf)*(rolled==i-1?.1:.34):0;
+    if(bk){const pf=Math.min(1,Math.max(0,s-i-1));bk.querySelector('.shade').style.opacity=f>=1&&pf>0&&pf<1?pf*(i+1<n-1&&!still.matches?.1:.3):0}
+  }
+  for(const [i,o] of curls){o.F.style.visibility=two&&i!=rolled&&s>n-.999?'hidden':'';if(i!=rolled&&o.F.style.zIndex!='0'){o.F.style.zIndex=0;o.F.style.transform=`translate(${W*.01}px,${H*.01}px) scale(.98) rotate(${o.t}rad)`;pose(o,0)}}
+  if(rolled<0)$('cast').style.display='none';
+  if(two){
+    const o=Math.min(1,s),c=Math.min(1,Math.max(0,s-(n-1))),pack=Math.min(.65,7.5/n);$('er').style.zIndex=202-n;
+    book.style.transform=`translateX(${(-(1-o)+c)*W/2}px)`;
+    const lw=Math.max(0,Math.min(s,n-1)-1)*pack,rw=Math.max(0,n-1-Math.max(1,s))*pack;
+    const L=$('el').style,Q=$('er').style;L.width=lw+'px';L.left=-W-lw+'px';L.opacity=o<1||c?0:1;Q.width=rw+'px';Q.left=W+'px';Q.opacity=o<1||c?0:1;
+    const y=$('lie').style;const a=W*Math.max(0,2*o-1),b=W*Math.max(0,1-2*c);y.left=-a+'px';y.width=a+b+'px';
+  }else book.style.transform='';
+  const k=Math.round(s);if(rolled<0)prepare();
+  for(let i=k-2;i<=k+(two?3:5);i++)leaves[i]?._p.forEach(load);
+  if(k!==draw.k||draw.m!==mode){draw.k=k;draw.m=mode;
+    const vis=new Set(two?[k*2-1,k*2]:leaves[k]._p);els.forEach((e,i)=>{e.inert=!vis.has(i)});
+    $('prev').disabled=k<=0;$('next').disabled=k>=last();
+    const at=Math.min(...[...vis].filter(i=>i>=0&&i<PAGES.length)),a=PAGES[two&&PAGES[at+1]&&!PAGES[at].c&&PAGES[at+1].c?at+1:at];
+$('lab').textContent=k==0||at<5||at>PAGES.length-3?'':'Page '+(at-1);
+    if(k==0)offer();else if(at>5&&at<PAGES.length-3)keep(at);
+  }
+  $('line').firstChild.style.transform=`scaleX(${last()?s/last():0})`;
+}
+function read(){const w=sw.clientWidth;if(w){cur=Math.min(last(),Math.max(0,sw.scrollLeft/w));draw()}}
+sw.addEventListener('scroll',read,{passive:true});
+/* buttons, taps and keys turn at book speed, a swipe follows the finger */
+function go(k,now){
+  k=Math.max(0,Math.min(last(),k));const w=sw.clientWidth,from=sw.scrollLeft,to=k*w,id=++busy;
+  if(now||still.matches){sw.style.scrollSnapType='none';sw.scrollLeft=to;sw.style.scrollSnapType='';cur=k;draw.k=-1;draw();return}
+  sw.style.scrollSnapType='none';const t0=performance.now(),D=mode=='wide'?950:760,big=Math.abs(to-from)>w*2.5;rush=big;
+  const tick=t=>{if(id!=busy)return;const x=Math.min(1,(t-t0)/(big?1300:D)),e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;sw.scrollLeft=from+(to-from)*e;if(x<1)requestAnimationFrame(tick);else{rush=0;sw.style.scrollSnapType='';read()}};
+  requestAnimationFrame(tick)}
+/* a long way off: ready its photos, land one page short, then turn into it */
+async function jump(p){
+  const k=Math.max(0,Math.min(last(),posOf(p)));if(Math.abs(k-cur)<=2.5){aim=k;go(k);return}
+  const id=++busy;(mode=='wide'?[p-1,p,p+1,p+2]:[p-1,p,p+1]).forEach(load);
+  await Promise.race([Promise.all([p,p+1].flatMap(i=>[...(els[i]?.querySelectorAll('.ph img')||[])]).map(m=>m.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,900))]);
+  if(id!=busy)return;rush=0;const from=k>cur?k-1:k+1;go(Math.max(0,Math.min(last(),from)),true);aim=k;requestAnimationFrame(()=>requestAnimationFrame(()=>go(k)));
+}
+const KEY='nook-story-place-2',keep=p=>{try{localStorage.setItem(KEY,p)}catch(e){}},kept=()=>{try{const p=+localStorage.getItem(KEY);return p>5&&p<PAGES.length-3?p:0}catch(e){return 0}};
+function offer(){const p=kept(),b=$('keep');b.hidden=!p;els[0].classList.toggle('kept',!!p);if(p)b.textContent='Keep reading from page '+(p-1)}
+const act=g=>g=='keep'?jump(kept()):jump(+g);
+let aim=0;const turn=d=>{const b=sw.style.scrollSnapType=='none'?aim:Math.round(cur);aim=Math.max(0,Math.min(last(),b+d));go(aim)};
+const letGo=()=>{if(sw.style.scrollSnapType=='none'){busy++;rush=0;sw.style.scrollSnapType=''}};
+let T=null;
+sw.addEventListener('touchstart',e=>{letGo();T={x:e.touches[0].clientX,t:performance.now(),k:Math.round(cur)}},{passive:true});
+/* a quick flick always turns the page, even a short one: step in only if the browser is letting it fall back */
+sw.addEventListener('touchend',e=>{if(!T)return;const d=T.x-e.changedTouches[0].clientX,k=T.k+Math.sign(d),c0=cur,b=busy,quick=performance.now()-T.t<380;T=null;
+  if(Math.abs(d)>28&&quick)setTimeout(()=>{if(b==busy&&Math.sign(d)*(cur-c0)<.004){aim=Math.max(0,Math.min(last(),k));go(aim)}},80)},{passive:true});
+sw.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))letGo()},{passive:true});
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+sw.addEventListener('click',e=>{
+  const g=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.dataset.go);if(g){act(g.dataset.go);return}
+  const r=sw.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+  if(Math.round(cur)==0)turn(1);else if(x>.6)turn(1);else if(x<.4)turn(-1)});
+els.forEach(e=>e.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>act(b.dataset.go)));
+const toc=$('toc');
+$('list').innerHTML=CHAPTERS.map((c,j)=>{const a=PAGES.findIndex(p=>p.c==j+1),f=PAGES.find((p,i)=>i>a&&p.ph);return `<li><button data-p="${a}"><img src="img/p/${f.ph[0]}.webp" alt="" loading="lazy" style="object-position:${PHOTOS[f.ph[0]][1]}"><span>${c.t}</span><small aria-label="page ${a-1}">${a-1}</small></button></li>`}).join('');
+$('where').onclick=()=>{const c=PAGES[Math.min(PAGES.length-1,pageNow())].c;$('list').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j+1==c));$('pageto').value=Math.max(1,Math.min(PAGES.length-4,pageNow()-1));say();toc.showModal()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){toc.close();jump(+b.dataset.p)}};
+const pr=$('pageto');pr.max=PAGES.length-4;
+const say=()=>{const c=PAGES[+pr.value+1].c;$('pagesay').textContent=`Page ${pr.value}${c?', '+CHAPTERS[c-1].t:''}`;pr.setAttribute('aria-valuetext',$('pagesay').textContent)};
+pr.oninput=say;$('pagego').onclick=()=>{toc.close();jump(+pr.value+1)};
+$('shut').onclick=()=>toc.close();toc.addEventListener('click',e=>{if(e.target==toc)toc.close()});
+addEventListener('keydown',e=>{const k=e.key;if(toc.open)return;if(k=='ArrowRight'||k=='PageDown'||k==' '&&!e.target.closest('button')){e.preventDefault();turn(1)}else if(k=='ArrowLeft'||k=='PageUp'){e.preventDefault();turn(-1)}else if(k=='Home')jump(0);else if(k=='End')jump(PAGES.length-1)});
+const seen=new ResizeObserver(()=>layout());seen.observe(sw);
+document.fonts?.ready.then(()=>{if(mode){fk++;dropCurls();draw()}});
+window.__book={go,turn,jump,posOf,get cur(){return cur},get mode(){return mode},last,PAGES,els};
+}
+</script>
+</body>
+</html>
