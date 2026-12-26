@@ -106,6 +106,7 @@ const NOOK = {
     'picnic',       // A picnic on the rug, out on the open grass
     'sunshower',    // Rain with the sun out, over the pond and garden
     'moments-menu', // The Nook moments button, and the page that lists every moment
+    'step-back',    // The phone's own Back button closes what is open before it leaves the page
     'built-stages', // See it built, the thirteen stages the model goes through
     'see-it-built', // See it built, the ink dial that turns them. Take out this line and the one above to switch it off
     'lamp-wake',    // at dusk the lamps come on one at a time
@@ -115,6 +116,7 @@ const NOOK = {
     'night-life',   // After dark: a sugar glider in the old gum
     'frogmouth',    // After dark: a tawny frogmouth, still as the limb it sits on
     'pond-frogs',   // After dark: frogs calling at the pond, by season
+    'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
     'start',        // Opens the view and starts everything
     'track-taps',   // What gets passed on, and the names used
     'guide',        // The button guide

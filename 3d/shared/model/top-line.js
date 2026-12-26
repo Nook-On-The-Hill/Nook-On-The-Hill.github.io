@@ -2,7 +2,7 @@
 // One word that says where you are and opens the list of views, then a circle that steps through day, dusk and night
 { const pickB = el('viewB'), list = el('viewList'), NAMES = {out: 'Outside', up: 'Upstairs', down: 'Downstairs'};
   const open = on => { list.hidden = !on; pickB.setAttribute('aria-expanded', String(on)); }, name = () => { el('viewT').textContent = NAMES[view]; };
-  pickB.onclick = () => { const on = list.hidden; if (on) closePanel(); open(on); };
+  pickB.onclick = () => { const on = list.hidden; if (on) { closePanel(); if (card.classList.contains('open')) el('close').click(); } open(on); };
   list.addEventListener('click', e => { if (e.target.closest('button')) open(false); });
   addEventListener('pointerdown', e => { if (!list.hidden && !e.target.closest('#viewPick')) open(false); }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { open(false); pickB.focus(); } });
