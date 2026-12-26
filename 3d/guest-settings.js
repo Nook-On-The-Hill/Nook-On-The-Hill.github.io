@@ -129,6 +129,7 @@ const NOOK = {
     'sunbeam',      // the sun through the glass, on the floor and bricks
     'butterflies',  // butterflies over the garden flowers, by day and in season
     'hikes-book',   // The hikes and attractions book on the Book Nook seat, and its pages
+    'story-book',   // The Nook Story on the Book Nook throw. Opens the online book at /story
     'built-stages', // See it built, the thirteen stages the model goes through
     'see-it-built', // See it built, the ink dial that turns them. Take out this line and the one above to switch it off
     'night-life',   // After dark: a sugar glider in the old gum
