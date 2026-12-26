@@ -16,4 +16,9 @@
   new MutationObserver(() => { if (document.body.classList.contains('walking')) T('3d_view', 'walk'); }).observe(document.body, {attributes: true, attributeFilter: ['class']});
   tap('sndB', () => { if (!soundOn) T('3d_view', 'muted'); }); tap('skyB', () => { if (mode !== 'day') T('3d_view', mode); });
   { const was = nookNow; nookNow = on => { was(on); if (on && wxOn) T('3d_view', 'live_weather'); }; }
+  // Nook moments: opening the list, then which one was picked. A new moment needs a short name here, or it is left out
+  const MOMENT = {wake: 'wake_up', tea: 'cuppa', bath: 'bath', fire: 'fire', binos: 'binoculars', day: 'watch_a_day', marsh: 'marshmallow', stars: 'stargazing', pond: 'pond', picnic: 'picnic', skylight: 'skylight', reviews: 'review_stars', build: 'see_it_built', shower: 'sunshower'};
+  tap('momB', () => T('3d_view', 'moments')); { const was = momentGo; momentGo = m => { T('3d_moment', MOMENT[m.id]); was(m); }; }
+  // Review stars: that they were opened, how many were read (1, 5, 10 or 25) and which shape was picked. Never who wrote one or what it says
+  { const WORDS = {opened: 'review_stars', read_1: 'read_1', read_5: 'read_5', read_10: 'read_10', read_25: 'read_25', shape_bath: 'shape_bath', shape_ranges: 'shape_ranges', shape_loaf: 'shape_loaf', shape_book: 'shape_book', shape_wren: 'shape_wren', shape_flame: 'shape_flame'}; reviewStars.note = w => T(w === 'opened' ? '3d_moment' : '3d_reviews', WORDS[w]); }
   T('3d_open', performance.now() > 8000 ? 'loaded_slow' : 'loaded'); }
