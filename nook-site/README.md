@@ -24,4 +24,4 @@ GitHub Pages tells browsers to keep it for 10 minutes, so a push to main reaches
 ## Also in this repo
 
 - `llms.txt` (repo root): the Nook's summary for AI tools, published at https://nook-on-the-hill.github.io/llms.txt. Cloudflare serves it at https://nookonthehill.com.au/llms.txt (Tom Parkes set up the Cloudflare side). Edit it here and push to main; it updates within about an hour. Keep it factual: awards with category and year, review count with month, prices only as they appear on the website.
-
+- `story/`: The Nook Story, Benj's printed book as an online book with pages that turn, at https://nook-on-the-hill.github.io/story/ (26 Dec 2026). One page plus its photos in `story/img/`, no tracking and marked noindex. The words match the printed book (Snapfish, May 2026) apart from 14 typo fixes and one added paragraph on page 51. To change words or photo descriptions, edit `PAGES` and `PHOTOS` in `story/index.html`. Number plates in the trailer photos are blurred on purpose.
