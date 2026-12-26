@@ -157,6 +157,7 @@ body.walking .mode.above{display:inline-block}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ask{display:flex;border:1.5px solid var(--line);border-radius:24px;overflow:hidden;background:#fffaf2;margin-bottom:8px}
 .ask input{flex:1;min-width:0;height:46px;padding:0 6px 0 18px;border:0;background:none;color:inherit;font:inherit;font-size:16px;outline:none}
+.ask input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-left:6px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1a18' stroke-width='1.700' stroke-linecap='round'%3E%3Cpath d='M5 5.600Q12 11.500 19.400 18.600M18.800 4.800Q12.600 11.800 5.200 19.200'/%3E%3C/svg%3E") center/contain no-repeat}
 .ask:focus-within{outline:3px solid var(--glow);outline-offset:2px}
 .ask .micB{width:52px;border:0;background:none;color:var(--steel);cursor:pointer;display:grid;place-items:center}
 #askSay:not(:empty){margin:4px 2px 10px;font-size:14px;color:var(--steel)}

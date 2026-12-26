@@ -124,6 +124,7 @@ const NOOK = {
     'picnic',       // A picnic on the rug, out on the open grass
     'sunshower',    // Rain with the sun out, over the pond and garden
     'moments-menu', // The Nook moments button, and the page that lists every moment
+    'step-back',    // The phone's own Back button closes what is open before it leaves the page
     'lamp-wake',    // at dusk the lamps come on one at a time
     'sunbeam',      // the sun through the glass, on the floor and bricks
     'butterflies',  // butterflies over the garden flowers, by day and in season
@@ -133,6 +134,7 @@ const NOOK = {
     'night-life',   // After dark: a sugar glider in the old gum
     'frogmouth',    // After dark: a tawny frogmouth, still as the limb it sits on
     'pond-frogs',   // After dark: frogs calling at the pond, by season
+    'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
     'start',        // Opens the view and starts everything
     'guide',        // The button guide
     'paper-menus',  // every menu on torn paper, edge to edge on phones
