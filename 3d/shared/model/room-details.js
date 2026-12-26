@@ -4,7 +4,7 @@
   [-1, 1].forEach(s => { const g = new THREE.Group(); g.position.set(s * 1.07, 6.31 - 1.07 * TAN, 0); g.rotation.z = -s * PITCH; G.roof.add(g); lightAt(g, s * 0.69, -0.105, -0.3); if (s > 0) { hb(g, 0.12, 0.03, 0.12, W1, 0.12, -0.13, -1.3); tube(g, 0.025, 0.025, 0.004, M.linen, 0.12, -0.133, -1.3, 16); } });
   hb(G.eU, 0.3, 0.3, 0.035, W1, 0.52, 5.02, zi + 0.02);
   // air conditioner: front seam, outlet slot and flap
-  hb(G.nU, 0.004, 0.004, 0.78, M.steelA, -1.549, 4.47, -0.75); hb(G.nU, 0.004, 0.016, 0.72, M.tv, -1.549, 4.412, -0.75); hb(G.nU, 0.12, 0.012, 0.74, M.steelA, -1.62, 4.394, -0.75);
+  hb(G.nU, 0.004, 0.004, 0.78, M.steelA, -1.549, 4.58, -0.75); hb(G.nU, 0.004, 0.016, 0.72, M.tv, -1.549, 4.522, -0.75); hb(G.nU, 0.12, 0.012, 0.74, M.steelA, -1.62, 4.504, -0.75);
   // bolts and steel plates on the three trusses
   const B0 = new THREE.CylinderGeometry(1, 1, 1, 8); B0.rotateX(Math.PI / 2); const list = {eU: [], loft: [], wU: []}, bolt = (k, x, y, z) => list[k].push([x, y, z, 0.017, 0.017, 0.022]);
   const four = (k, x, y, a, b, z) => [-1, 1].forEach(i => [-1, 1].forEach(j => bolt(k, x + i * a, y + j * b, z))), slope = (k, s, x, a, b, z) => [-1, 1].forEach(i => [-1, 1].forEach(j => bolt(k, s * (x + i * a * c + j * b * Math.sin(PITCH)), 6.07 - x * TAN - i * a * Math.sin(PITCH) + j * b * c, z)));
@@ -16,8 +16,8 @@
   const y = U + 1.0; hb(Lf, 1.63, 1.0, 0.15, M.oak, -0.955, U, zi + 0.077); hb(Lf, 1.65, 0.022, 0.17, M.floorT[0], -0.955, y - 0.012, zi + 0.086); pots(Lf, -0.24, y + 0.01, zi + 0.085, 0.042, 0.13, M.pot);
   leaves(Lf, [[V3(-1.63, y + 0.235, zi + 0.08), 0.024, 0.115, 0, 0.2, -0.12, 0x1C1A19], [V3(-1.655, y + 0.19, zi + 0.085), 0.017, 0.075, 0, 0.1, 0.42, 0x8A7A68], [V3(-1.605, y + 0.19, zi + 0.09), 0.018, 0.08, 0, 0.1, -0.4, 0xA3968A]]);
   // snaky cactus beside the salt lamp
-  tube(G.nU, 0.044, 0.04, 0.085, M.linen, -1.61, U + 1.01, 0.32, 18); tube(G.nU, 0.0445, 0.043, 0.02, M.rust, -1.61, U + 1.045, 0.32, 18);
-  [[[0, 0.08, 0], [0.01, 0.17, 0.05], [0, 0.26, -0.02], [0.01, 0.36, -0.07], [0, 0.44, -0.06]], [[0, 0.08, 0], [0.02, 0.13, 0.05], [0.03, 0.04, 0.085], [0.05, -0.06, 0.1]]].forEach(q => put(G.nU, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q.map(p => V3(-1.61 + p[0], U + 1.01 + p[1], 0.32 + p[2]))), 24, 0.0085, 6), M.leaf[1], 0, 0, 0));
+  tube(G.nU, 0.044, 0.04, 0.085, M.linen, -1.61, CUP.y + 1.01, CUP.z + 0.22, 18); tube(G.nU, 0.0445, 0.043, 0.02, M.rust, -1.61, CUP.y + 1.045, CUP.z + 0.22, 18);
+  [[[0, 0.08, 0], [0.01, 0.17, 0.05], [0, 0.26, -0.02], [0.01, 0.36, -0.07], [0, 0.44, -0.06]], [[0, 0.08, 0], [0.02, 0.13, 0.05], [0.03, 0.04, 0.085], [0.05, -0.06, 0.1]]].forEach(q => put(G.nU, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q.map(p => V3(-1.61 + p[0], CUP.y + 1.01 + p[1], CUP.z + 0.22 + p[2]))), 24, 0.0085, 6), M.leaf[1], 0, 0, 0));
   // under the loft: timber lining boards, three downlights, and the weathered beam along the front with its string of lights
   many(Lf, M.any, Array.from({length: 38}, (_, i) => { const x = -1.728 + i * 0.0934, a = x < 0.265 ? zi : -1.405; return [x, U - 0.196, (a + 0.585) / 2, 0.0905, 0.012, 0.585 - a, [0xC98A48, 0xB97A3C, 0xD29A58, 0xC08244, 0xB06F35][(i * 7 + (i >> 2)) % 5]]; })); hb(Lf, 3.55, 0.012, 1.99, M.beam, 0, U - 0.192, -0.41, {noCast: true});
   [-1.15, 0, 1.15].forEach(x => lightAt(Lf, x, U - 0.21, -0.3));
@@ -27,7 +27,7 @@
   const pool = (g, x, y, z, w, ry, tint, k) => { const m = M.glow.clone(); m.color.set(tint); m.opacity = k; m.depthWrite = false; put(g, new THREE.PlaneGeometry(w, w), m, x, y, z, {ry, noCast: true}); return [m, k]; };
   const halo = (g, x, y, z, w, tint, k) => { const m = new THREE.SpriteMaterial({map: M.halo.map, color: tint, transparent: true, opacity: k, depthWrite: false, blending: THREE.AdditiveBlending, fog: false}), q = new THREE.Sprite(m); q.position.set(x, y, z); q.scale.setScalar(w); q.raycast = () => {}; g.add(q); return [m, k]; };
   const bulbLit = new THREE.MeshBasicMaterial({color: 0xFFE3A6}); put(Lf, new THREE.SphereGeometry(0.021, 14, 10), bulbLit, -1.5, y + 0.163, zi + 0.09, {noCast: true});
-  const lampGlow = [pool(G.nU, -1.768, U + 1.16, 0.12, 1.25, Math.PI / 2, 0xFF6A38, 0.34), halo(G.nU, -1.6, U + 1.14, 0.12, 0.6, 0xFF5A28, 0.22), pool(G.eU, -1.5, y + 0.16, zi + 0.008, 1.0, 0, 0xFFB070, 0.34), halo(Lf, -1.5, y + 0.16, zi + 0.13, 0.34, 0xFFB060, 0.26)];
+  const lampGlow = [pool(G.nU, -1.768, CUP.y + 1.16, CUP.z + 0.02, 1.25, Math.PI / 2, 0xFF6A38, 0.34), halo(G.nU, -1.6, CUP.y + 1.14, CUP.z + 0.02, 0.6, 0xFF5A28, 0.22), pool(G.eU, -1.5, y + 0.16, zi + 0.008, 1.0, 0, 0xFFB070, 0.34), halo(Lf, -1.5, y + 0.16, zi + 0.13, 0.34, 0xFFB060, 0.26)];
   extras.lamps = () => { const k = mode === 'day' ? 0.45 : 1; { const d = M.quilt.userData.day; M.quilt.emissive.setRGB(0.16 + 0.01 * d, 0.13 + 0.07 * d, 0.1 + 0.18 * d); } lampGlow.forEach(q => { q[0].opacity = q[1] * k; }); };
   // the table: chunky recycled posts gone grey, rails between them and a low shelf with the bin on it
   { const t = skin(128, 256, (c, w, h) => { c.fillStyle = '#a2978a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const a = (i * 37) % w; c.strokeStyle = ['#7d7267', '#bdb2a4', '#8d7a66', '#6b6057'][i % 4]; c.globalAlpha = 0.35; c.lineWidth = 1 + i % 3; c.beginPath(); c.moveTo(a, 0); c.bezierCurveTo(a + 6 * Math.sin(i), h * 0.3, a - 6 * Math.cos(i), h * 0.7, a + 3 * Math.sin(i * 2), h); c.stroke(); } c.globalAlpha = 0.8; c.fillStyle = '#453c35'; [[30, 60], [92, 170], [60, 225]].forEach(q => { c.beginPath(); c.ellipse(q[0], q[1], 4, 7, 0, 0, 7); c.fill(); }); c.globalAlpha = 1; });

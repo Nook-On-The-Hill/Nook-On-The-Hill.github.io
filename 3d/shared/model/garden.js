@@ -77,9 +77,9 @@ const SOUTH = V3(0.88, 0, -0.475).normalize(), RIGHT = V3(0.475, 0, 0.88).normal
 const night = new THREE.Group(); night.visible = false; scene.add(night);
 // A version can leave the southern lights out of its sky, in its settings
 const AURORA = NOOK.southernLights === false ? 0 : 1;
-const skyM = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {uT: {value: 0}, uS: {value: SOUTH}, uR: {value: RIGHT}, uN: {value: BAND}, uL: {value: skyDir(0.1, 0.66)}, uM: {value: skyDir(0.3, 0.46)}, uAu: {value: AURORA}, uV: {value: 1}, uB: {value: 1}, uLo: {value: V3(0, 0, 0)}, uMi: {value: V3(0, 0, 0)}, uHi: {value: V3(0, 0, 0)}},
+const skyM = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {uT: {value: 0}, uS: {value: SOUTH}, uR: {value: RIGHT}, uN: {value: BAND}, uG: {value: SOUTH.clone()}, uL: {value: skyDir(0.1, 0.66)}, uM: {value: skyDir(0.3, 0.46)}, uAu: {value: AURORA}, uV: {value: 1}, uB: {value: 1}, uLo: {value: V3(0, 0, 0)}, uMi: {value: V3(0, 0, 0)}, uHi: {value: V3(0, 0, 0)}},
   vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = vec4(p.xy, p.w * .999999, p.w); }',
-  fragmentShader: `varying vec3 vD; uniform float uT; uniform vec3 uS, uR, uN, uL, uM; uniform float uAu, uV, uB; uniform vec3 uLo, uMi, uHi;
+  fragmentShader: `varying vec3 vD; uniform float uT; uniform vec3 uS, uR, uN, uG, uL, uM; uniform float uAu, uV, uB; uniform vec3 uLo, uMi, uHi;
 float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); }
 float n1(float x){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
 float h3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
@@ -87,11 +87,11 @@ float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); re
 float fb(vec3 p){ return .5 * n3(p) + .28 * n3(p * 2.1 + 7.) + .15 * n3(p * 4.3 + 3.) + .07 * n3(p * 9. + 1.); }
 void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.), a = atan(dot(d, uR), dot(d, uS));
   vec3 c = mix(vec3(.11, .46, .54), vec3(.02, .2, .31), smoothstep(0., .45, h)); c = mix(c, vec3(.008, .045, .11), smoothstep(.32, .95, h)); c *= .8 + .4 * fb(vec3(d.x * 1.6, d.y * 5., d.z * 1.6) + 3.);
-  // Milky Way, brighter near the middle with dark dust through it
-  float b = dot(d, uN), cl = fb(d * 5.), w = uV * exp(-b * b / .03), dust = smoothstep(.47, .64, fb(d * 7. + 20.)) * exp(-pow((b + .02) / .085, 2.));
-  c += w * (.25 + 1.3 * cl * cl) * vec3(.13, .4, .5) * (1. - .8 * dust) * smoothstep(-.02, .25, h); c += uV * exp(-b * b / .004) * pow(cl, 3.) * vec3(.7, .85, .85) * (1. - dust);
+  // Milky Way, wider and brighter towards its heart in Sagittarius, with dark dust through it. g is the direction in the galaxy's own terms, so the clouds turn with the stars
+  vec3 g3 = vec3(dot(d, uG), dot(d, cross(uN, uG)), dot(d, uN)); float b = g3.z, mid = smoothstep(-.7, 1., g3.x), cl = fb(g3 * 5.), w = uV * exp(-b * b / mix(.024, .04, mid)) * mix(.55, 1.05, mid), dust = smoothstep(.47, .64, fb(g3 * 7. + 20.)) * exp(-pow((b + .02) / .085, 2.));
+  c += w * (.25 + 1.3 * cl * cl) * vec3(.15, .36, .5) * (1. - .8 * dust) * smoothstep(-.02, .25, h); c += uV * exp(-b * b / .004) * pow(cl, 3.) * vec3(.7, .85, .85) * (1. - dust) * mix(.75, 1.5, mid);
   // the Magellanic Clouds
-  c += vec3(.2, .27, .34) * (exp(-dot(d - uL, d - uL) / .0021) * (.55 + .7 * cl) + .55 * exp(-dot(d - uM, d - uM) / .0008));
+  c += uV * vec3(.2, .27, .34) * (exp(-dot(d - uL, d - uL) / .0032) * (.55 + .7 * cl) + .6 * exp(-dot(d - uM, d - uM) / .0012));
   // southern lights: green along the horizon, then pink, violet and blue, drawn up in slow rays
   float E = uAu * exp(-pow((a - .12) / .8, 2.)), t = uT, x = a + .035 * sin(a * 5. + t * .12) + .02 * h;
   float ray = .56 * n1(x * 6. + t * .05 + 40.) + .28 * n1(x * 22. - t * .09 + 90.) + .16 * n1(x * 55. + t * .13 + 200.), top = .2 + .26 * n1(x * 4.2 + t * .04 + 10.) + .1 * n1(x * 17. - t * .06);
@@ -103,15 +103,8 @@ void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.), a = atan(dot(d, uR)
   if (uB < 1.) c = mix(mix(mix(uLo, uMi, smoothstep(0., .17, h)), uHi, smoothstep(.1, .65, h)), c, uB);
   gl_FragColor = vec4(c + (h3(vec3(gl_FragCoord.xy, 1.)) - .5) / 200., 1.); }`});
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(300, 40, 24), skyM); skyDome.renderOrder = 5; skyDome.frustumCulled = false; skyDome.raycast = () => {}; night.add(skyDome);
-{ let q = 91; const rr = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }, ps = [], si = [], co = [], put1 = (d, s, c) => { ps.push(d.x * 290, d.y * 290, d.z * 290); si.push(s); co.push(c[0], c[1], c[2]); }, tint = [[1, 1, 1], [0.74, 0.92, 1], [0.62, 0.86, 1], [1, 0.88, 0.74], [0.86, 0.98, 1]];
-  for (let n = 0; n < 19000;) { const y = rr() * 1.02 - 0.02, a = rr() * 6.2832, k = Math.sqrt(1 - y * y), d = V3(Math.cos(a) * k, y, Math.sin(a) * k), b = d.dot(BAND); if (rr() > 0.42 + 0.58 * Math.exp(-b * b / 0.035)) continue; const m = rr(); put1(d, 0.8 + 0.8 * m + (m > 0.95 ? 1 : 0) + (m > 0.994 ? 1.6 : 0), tint[Math.floor(rr() * 5)]); n++; }
-  // the Southern Cross with its two pointers, lying in the Milky Way
-  const c = skyDir(-0.13, 0.62), e = V3(0, 1, 0).cross(c).normalize(), f = c.clone().cross(e).normalize(); [[0.0, -0.058, 4.6, 1], [0.046, 0.004, 4.3, 1], [0.008, 0.052, 3.9, 3], [-0.032, 0.014, 3.3, 1], [-0.018, -0.018, 2.3, 3], [0.15, -0.035, 4.3, 1], [0.215, -0.06, 5, 4]].forEach(p => put1(c.clone().addScaledVector(e, p[0]).addScaledVector(f, p[1]).normalize(), p[2], tint[p[3]]));
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(si, 1)); g.setAttribute('aC', new THREE.Float32BufferAttribute(co, 3));
-  night.stars = new THREE.Points(g, new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {uT: skyM.uniforms.uT, uP: {value: 1}, uV: skyM.uniforms.uV}, vertexShader: 'attribute float aS; attribute vec3 aC; uniform float uT, uP, uV; varying vec4 vC; void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = vec4(p.xy, p.w * .99999, p.w); float k = .82 + .18 * sin(uT * (1. + fract(position.x) * 2.) + position.z); gl_PointSize = aS * uP * 1.25; vC = vec4(aC, uV * min(1., .42 + aS * .34) * k * smoothstep(-.01, .16, position.y / 290.)); }', fragmentShader: 'varying vec4 vC; void main(){ float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vC.rgb, vC.a * smoothstep(1., .15, r)); }'})); night.stars.renderOrder = -5; night.stars.frustumCulled = false; night.add(night.stars); }
-// With no southern lights, their dot sits on the Milky Way instead, as seen from the usual outside view
-{ const s = !AURORA && spots.find(s => s.id === 'Southern lights'); if (s) { const alt = 0.32; let best = 9, at = 0; for (let a = -1.2; a < 1; a += 0.005) { const v = Math.abs(skyDir(a, alt).dot(BAND)); if (v < best) { best = v; at = a; } } s.v.set(-22, 5, 20).addScaledVector(skyDir(at + 0.05, alt), 130); } }
-function nightSky(ms) { if (!night.visible) return; night.position.copy(camera.position); skyM.uniforms.uT.value = still ? 0 : ms / 1000; night.stars.material.uniforms.uP.value = renderer.getPixelRatio(); }
+// The stars themselves are in real-sky.js, where they really are for the date and time. Until it loads there are none
+function nightSky(ms) { if (!night.visible) return; night.position.copy(camera.position); skyM.uniforms.uT.value = still ? 0 : ms / 1000; if (night.stars) night.stars.material.uniforms.uP.value = renderer.getPixelRatio(); }
 
 // Day, dusk and night
 const LIGHT = {

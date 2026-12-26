@@ -42,7 +42,7 @@ function dayPaint() { const d = dayRun, min = d.plan.at(d.s), t = clock(min), he
   // every new shadow is a full redraw, so phones get fewer of them
   const wait = finger ? 85 : 30, now = performance.now(), hold = now - d.lit < wait, was = litTurn; paintSky(d.plan.start + min * 6e4, daySwap); if (hold && mode === d.mode) litTurn = was; else d.lit = now; d.mode = mode;
   daySl.value = d.s; daySl.style.setProperty('--v', d.s / DAY_LEN * 100 + '%'); if (d.txt !== t) { d.txt = t; el('dayT').textContent = t; daySl.setAttribute('aria-valuetext', t); }
-  const say = d.s > 17.5 && d.s < 27 ? 'Check fire bans first' : min < d.plan.up - 12 ? 'First light' : here.length ? here.join(' and ') : min > d.plan.dn + 45 ? 'The birds are asleep' : min > d.plan.dn - 25 ? 'The birds go to roost' : ''; if (d.say !== say) { d.say = say; el('dayW').textContent = say; } }
+  const say = min < d.plan.up - 12 ? 'First light' : here.length ? here.join(' and ') : min > d.plan.dn + 45 ? 'The birds are asleep' : min > d.plan.dn - 25 ? 'The birds go to roost' : ''; if (d.say !== say) { d.say = say; el('dayW').textContent = say; } }
 function dayStep(ms) { const d = dayRun; if (!d) return; const dt = lim((ms - d.last) / 1000, 0, 0.1); d.last = ms; if (d.on) { d.s = Math.min(d.s + dt, DAY_LEN); d.hold = d.s >= DAY_LEN ? (d.hold || 0) + dt : 0; if (d.hold > 2) dayEnd(); }
   if (d.on && !d.held) { const k = Math.exp(-dt * 1.4); d.yaw *= k; d.tip *= k; } fly = null; fireK = step01(16, 18.5, d.s); dayPaint(); }
 // the ride has the last word on the camera. Dragging turns your head, and it drifts back while the day plays
@@ -58,5 +58,5 @@ function dayStep(ms) { const d = dayRun; if (!d) return; const dt = lim((ms - d.
 { const was = tapScene; tapScene = (x, y) => { if (dayRun) dayPlay(!dayRun.on); else was(x, y); }; }
 { const c = renderer.domElement; let who = null, X = 0, Y = 0; c.addEventListener('pointerdown', e => { if (dayRun && who === null) { who = e.pointerId; X = e.clientX; Y = e.clientY; dayRun.held = true; } });
   addEventListener('pointermove', e => { if (e.pointerId !== who || !dayRun) return; dayRun.yaw = lim(dayRun.yaw + (e.clientX - X) * 0.0042, -2.6, 2.6); dayRun.tip = lim(dayRun.tip + (e.clientY - Y) * 0.0034, -0.7, 0.9); X = e.clientX; Y = e.clientY; }); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, e => { if (e.pointerId === who) { who = null; if (dayRun) dayRun.held = false; } })); }
-el('dayB').onclick = dayStart; dayGo.onclick = () => dayPlay(!dayRun.on); el('dayX').onclick = dayEnd; daySl.max = DAY_LEN; daySl.oninput = () => { if (!dayRun || dayRun.ending) return; dayRun.s = +daySl.value; dayPlay(false); };
+dayGo.onclick = () => dayPlay(!dayRun.on); el('dayX').onclick = dayEnd; daySl.max = DAY_LEN; daySl.oninput = () => { if (!dayRun || dayRun.ending) return; dayRun.s = +daySl.value; dayPlay(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && dayRun) dayEnd(); });

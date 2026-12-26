@@ -8,16 +8,22 @@ const NOOK = {
   share: {link: 'https://nook-on-the-hill.github.io/3d/guest.html', title: 'Nook On The Hill in 3D', words: 'Have a look around Nook On The Hill in 3D'},
   // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
   guide: {keep: ['safe'], steps: [
+    {hello: 'Welcome to the Nook', lit: [], w: 'Take the tour, or have a look around yourself.'},
     // Only shown if this visitor hasn't turned the sound off before. "old" is for iPhones and iPads too old to play sound while on silent
     {sound: true, lit: [], w: 'This is what slowing down sounds like. Turn your sound up to hear the creek, the breeze and real birds recorded right here at the Nook.',
       old: 'This is what slowing down sounds like. Turn your sound up and take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
     {w: 'Drag to look around, pinch or scroll to zoom and tap any dot to see more.'},
-    {lit: [['viewB']], w: 'Go outside, upstairs or downstairs, or walk around yourself.'},
-    {lit: [['dayB', 'sndB', 'shareB']], w: 'Watch a whole day go by, turn the sound on or off, or send the Nook to someone.'},
+    {lit: [['viewB']], w: 'Go outside, upstairs or downstairs. You can walk around yourself too.'},
+    {lit: [['momB', 'sndB', 'tourB']], w: 'Open the notebook to pick a Nook moment, take the tour or turn off the sound.'},
     {lit: [['findB', 'micB']], w: 'Can\u2019t find something? Ask here.'},
-    {lit: [['birdB', 'skyB']], w: 'Meet the local birds, see the live weather and change day to night.'},
+    {lit: [['birdB', 'wxB', 'skyB']], w: 'Meet the local birds, see the live weather and change day to night.'},
     {lit: [['safe']], w: 'In an emergency, tap the red button for help.'},
   ]},
+  // This version's own words for a tour stop, by its heading. Anything not here is the same as the website version
+  tourWords: {
+    'Kitchen and hamper': 'Your hamper of local food and wine is waiting on the bench. There is an oven, a cooktop, coffee and tea too. For anything else, tap \u201cWhere is the\u2026?\u201d once the tour is over.',
+    'Campfire at sunset': 'Sit on the old timber bench while the sun drops behind the ranges. Firewood is included.',
+  },
   // Dots to leave out, by name. For example ['Solar roof'].
   leaveOutDots: [],
   // This version's own words for a dot, by name. Anything not here is the same as the website version
@@ -27,11 +33,15 @@ const NOOK = {
     'The old gum': {d: 'When the biggest tree on the block died, we kept it standing. An arborist carved three hollows into it for wildlife, and a pair of cockatoos came to inspect them within a day. The binoculars are under the TV if you\u2019d like a closer look.'},
     'Reading sofa': {d: 'A velvet sofa under the skylight, with books at your elbow and more overhead. Pour a wine, put your feet up and lose an afternoon. Please shut the skylight before you head out.'},
     'Spiral stair': {d: 'Handmade, with oak steps from an old Melbourne warehouse and an ironbark rail all the way up. It\u2019s the only way to the loft and the bathroom is downstairs, so please check you\u2019re comfortable on stairs. Leave the step lights on overnight. The switch is by the side door.'},
-    'Lounge': {d: 'Sink into the sofa with the garden right outside the glass. The bricks came from an old bakery in Murtoa and are around 130 years old. There\u2019s Starlink Wi-Fi, Netflix and a Sonos for your own music. Board games are underneath the sofa.'},
+    'Lounge': {d: 'Sink into the sofa with the garden right outside the glass. The bricks came from an old bakery in Murtoa. There\u2019s Starlink Wi-Fi, Netflix and a Sonos for your own music. Board games are underneath the sofa.'},
     'Kitchen': {d: 'Everything you need for a proper dinner, with a dishwasher for afterwards. The timber walls and drawers were once a school basketball court.'},
     'Table': {t: 'Table', d: 'Pull up a stool for breakfast with the ranges in front of you. It\u2019s just as good at sunset.'},
     'Stairs up': {d: 'Follow the ironbark rail up to your bed and the Book Nook, past a little shelf of Harry Potter books. Leave the step lights on overnight. The switch is by the side door.'},
   },
+  // One more line at the end of "Feet in the pond"
+  pondNote: 'Please keep little ones close by the water.',
+  // One more line at the end of "Picnic on the rug"
+  picnicNote: 'The rug hangs by the side door and the picnic basket is on top of the fridge.',
   // This version's own words for the two artworks
   itemWords: {
     paintingA: {say: 'Stacey Rees is a talented local abstract artist, inspired by the beauty and energy of Gariwerd. Her bold brushstrokes capture the colours, textures and moods of the landscape around you.</p><p>If you\u2019re lucky, you can visit her Stakka Studio, a short stroll from the Nook on Birdswing Road.</p><p><small>This is a sketch of it. The real one is on the wall.</small>'},
@@ -46,6 +56,7 @@ const NOOK = {
     'pond-edge',    // Mulch, sand and new planting by the pond and fire pit
     'garden-edges',  // Edges, stones and shrubs by the entry bridge
     'garden',       // Planting, bush, night sky, light and the overhead camera
+    'ranges',       // The skyline, traced from the owner's photos
     'neighbours',   // Trees on the fence line, and a soft hint of the house next door
     'real-plants',  // Plants matched to the photos, by name
     'lower-lawn',   // The lawn below the pond, its bushes, scrub and tall gums, from the drone video
@@ -71,13 +82,62 @@ const NOOK = {
     'trophies',     // The three awards on the pergola table, and the close-up where they spin
     'blossom',      // Flowers on the shrubs
     'nook-now',     // Live Weather: the real light and weather
+    'dusk-sky',     // Dusk, gold most visits and pink now and then
+    'real-sky',     // The real stars for the date and time
     'ambience',     // The candle, bath steam, fairy lights and campfire
-    'watch-a-day',  // The play button: dawn to stars in 40 seconds
+    'watch-a-day',  // Watch a day: dawn to stars in 40 seconds
     'top-line',     // The list of views, and the day, dusk and night button beside the weather
+    'tour',         // The nine-stop tour, with this version's own words below
     'share',        // The share button
     'in-view',      // Skips plants and ground that are out of sight, so walking stays smooth
     'far-away',     // Draws distant plants more simply while you walk
+    'guest-moments', // the tour's ending for guests, and the safety button during the tour and the little moments
+    'nest-data',    // The Nest in felt and wool, its shape and light
+    'down-data',    // the same for downstairs
+    'nest-pick',    // finds the old pieces
+    'nest-show',    // swaps the soft ones in
+    'jar-candles',  // four candles in glass jars inside
+    'west-paddock', // kangaroos and an emu, far off on the bush side of the track
+    'garden-felt',  // the garden in felt
+    'garden-fuzz',  // real fuzz on the plants right beside you
+    'garden-moods', // first light, after rain and golden hour
+    'run-bath',     // run the bath, the taps and the second candle
+    'paper-plants', // the plants and animals, in pen and watercolour
+    'bird-plates',  // The eight birds in pen and watercolour, drawn when first seen
+    'paper-cards',  // torn paper cards with a native plant or animal
+    'film-look',    // the handmade film set look
+    'true-details', // colours and small things matched to the 2025 videos
+    'thryptomene',  // Grampians thryptomene in the kitchen vase, the jugs and the bud vase
+    'wake-up',      // wake up here, in The Nest
+    'light-fire',   // light the fire at the bench across the creek
+    'marshmallow',  // toast a marshmallow over that fire
+    'binoculars',   // the binoculars on the silver log, three lizards and a notebook of finds
+    'spot-sketch',  // an ink sketch of each hiding spot, for the binoculars' notebook
+    'star-box',     // The stargazing box on the cushion by the TV
+    'stargazing',   // Take a head torch out to the lawn and find what is up tonight
+    'review-stars', // Every Google review as a star, and six Nook shapes threaded between them
+    'skylight',     // Stars through the skylight, from the Book Nook sofa
+    'tea-hands',    // the two hands that hold the mug
+    'tea-walk',     // a cuppa in the garden, from the kettle to the bench
+    'light-load',   // simpler rooms from across the garden
+    'feet-in-pond', // feet in the pond, from the end of the deck
+    'picnic',       // A picnic on the rug, out on the open grass
+    'sunshower',    // Rain with the sun out, over the pond and garden
+    'moments-menu', // The Nook moments button, and the page that lists every moment
+    'lamp-wake',    // at dusk the lamps come on one at a time
+    'sunbeam',      // the sun through the glass, on the floor and bricks
+    'butterflies',  // butterflies over the garden flowers, by day and in season
+    'hikes-book',   // The hikes and attractions book on the Book Nook seat, and its pages
+    'built-stages', // See it built, the thirteen stages the model goes through
+    'see-it-built', // See it built, the ink dial that turns them. Take out this line and the one above to switch it off
+    'night-life',   // After dark: a sugar glider in the old gum
+    'frogmouth',    // After dark: a tawny frogmouth, still as the limb it sits on
+    'pond-frogs',   // After dark: frogs calling at the pond, by season
     'start',        // Opens the view and starts everything
     'guide',        // The button guide
+    'paper-menus',  // every menu on torn paper, edge to edge on phones
+    'paper-buttons', // torn scraps for floating buttons, ink for the ones on a page
+    'paper-ink',    // the handwriting, and the balance of each card
+    'bird-cards',   // Each bird's card as a page from a field guide
   ]
 };
