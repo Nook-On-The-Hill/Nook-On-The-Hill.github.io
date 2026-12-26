@@ -13,6 +13,9 @@ async function visit(browser, tz, { url = 'http://nook.test/', storage, html, af
   if (cookies) await page.addInitScript(c => { c.forEach(x => { document.cookie = x + '; path=/'; }); }, cookies);
   await page.route('**/*', r => {
     const u = r.request().url(); hits.push(u);
+    // Stand-in for the 3D Nook and two frames that must be ignored. /book answers "nothing to show" (204) so the page stays put and its events can be read.
+    if (/^https:\/\/(nook-on-the-hill\.github\.io|other\.test)\//.test(u)) return r.fulfill({ contentType: 'text/html', body: '<script>window.got = []; addEventListener("message", e => got.push(e.origin + " " + e.data.ok)); window.say = (kind, detail) => parent.postMessage({ nook3d: 1, kind, detail }, "*");</script>' });
+    if (/^https:\/\/nookonthehill\.com\.au\/book/.test(u)) return r.fulfill({ status: 204 });
     if (/script\.google\.com.*\?reviews=1$/.test(u)) return r.fulfill(feed === undefined ? { status: 500, body: '' } : { headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: feed });
     if (/script\.google\.com/.test(u)) { beacons.push(r.request().postData() || ''); return r.fulfill({ contentType: 'text/plain', body: 'ok' }); }
     if (u.startsWith('http://nook.test/')) return r.fulfill({ contentType: 'text/html', body: PAGE(html) });
@@ -670,6 +673,29 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
     dirs[w] = await s.page.evaluate(() => getComputedStyle(document.querySelector('#lodgify-search-bar section')).flexDirection); await s.ctx.close();
   }
   test('Search bar: one row on tablets and small windows, stacked on phones, full-size screens unchanged', JSON.stringify(dirs) === JSON.stringify({ 390: 'column', 768: 'column', 769: 'row', 820: 'row', 1024: 'row', 1180: 'row', 1239: 'row', 1240: 'row', 1440: 'row' }), JSON.stringify(dirs));
+  // 9z. The 3D tour (src/tour.js)
+  const HOME3D = 'https://nook-on-the-hill.github.io/';
+  const T3D = '<iframe id="t" src="' + HOME3D + '3d/website.html"></iframe><iframe id="o" src="' + HOME3D + 'other.html"></iframe><iframe id="x" src="https://other.test/3d/website.html"></iframe>';
+  const fr = (p, id) => p.$('#' + id).then(h => h.contentFrame()), say = async (p, id, list) => { const f = await fr(p, id); await f.evaluate(l => l.forEach(m => window.say(m[0], m[1])), list); await p.waitForTimeout(120); };
+  s = await visit(browser, 'Australia/Melbourne', { html: T3D });
+  await say(s.page, 't', [['hello', 'page'], ['3d_open', 'loaded'], ['3d_tour', 'started'], ['3d_tour', 'stop_9'], ['3d_tour', 'stop_9'], ['3d_spot', 'loft_bed'], ['3d_bird', 'galah'], ['3d_view', 'moments'], ['3d_moment', 'stargazing'], ['3d_reviews', 'read_5']]);
+  let T = await evs(s.page);
+  test('3D tour: listed words count once each as nook_engage, in order', T.map(e => e.e + ' ' + e.nook_what + ' ' + e.nook_section).join() === 'nook_engage 3d_open loaded,nook_engage 3d_tour started,nook_engage 3d_tour stop_9,nook_engage 3d_spot loft_bed,nook_engage 3d_bird galah,nook_engage 3d_view moments,nook_engage 3d_moment stargazing,nook_engage 3d_reviews read_5' && T.every(e => e.transport_type === 'beacon'), JSON.stringify(T));
+  test('3D tour: says it is listening when the 3D says hello', (await (await fr(s.page, 't')).evaluate(() => got.join())) === 'http://nook.test ready');
+  await say(s.page, 't', [['3d_tour', 'stop_10'], ['3d_tour', 'jo@example.com'], ['3d_other', 'started'], ['3d_moment', 'galah'], ['3d_reviews', 'Amy'], ['constructor', 'name'], ['3d_tour', ['started']], ['3d_tour', ''], [null, null], ['3d_tour', 'started finished'], ['book', 'stop_10'], ['book', 'https://other.test']]);
+  await say(s.page, 'o', [['hello', 'page'], ['3d_day', 'started'], ['book', 'page']]); await say(s.page, 'x', [['hello', 'page'], ['3d_day', 'started'], ['book', 'page']]);
+  await s.page.evaluate(() => window.postMessage({ nook3d: 1, kind: '3d_day', detail: 'started' }, '*')); await s.page.waitForTimeout(100);
+  test('3D tour: anything not on the list, or from another frame, site or this page, is ignored', (await evs(s.page)).length === T.length && !s.hits.some(u => /\/book/.test(u)) && (await (await fr(s.page, 'x')).evaluate(() => got.length)) === 0 && (await (await fr(s.page, 'o')).evaluate(() => got.length)) === 0, JSON.stringify(await evs(s.page)));
+  await say(s.page, 't', [['book', 'stop_3'], ['book', 'stop_3']]); await s.page.waitForTimeout(200); T = (await evs(s.page)).filter(e => e.e === 'nook_book_click');
+  test('3D tour: Book counts one nook_book_click with the stop, and opens a plain /book', T.length === 1 && T[0].nook_stage === 'book_page' && T[0].nook_button === '3D: Book, stop 3' && s.hits.filter(u => /\/book/.test(u)).join() === 'https://nookonthehill.com.au/book', JSON.stringify(T) + s.hits.filter(u => /\/book/.test(u)));
+  test('3D tour: Book tells the 3D it has been dealt with', /nook\.test book/.test(await (await fr(s.page, 't')).evaluate(() => got.join())));
+  await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { html: T3D }); await say(s.page, 't', [['book', 'page']]);
+  test('3D tour: Book outside the tour is "3D: Book"', (await evs(s.page)).map(e => e.nook_button).join() === '3D: Book', JSON.stringify(await evs(s.page))); await s.ctx.close();
+  for (const [name, tz, storage] of [['Europe before a choice', 'Europe/London', undefined], ['Australia with tracking turned off', 'Australia/Melbourne', { nook_consent: '{"analytics":false,"marketing":false}', nook_consent_date: new Date().toISOString() }]]) {
+    s = await visit(browser, tz, { html: T3D, storage }); await say(s.page, 't', [['hello', 'page'], ['3d_open', 'loaded'], ['book', 'page']]); await s.page.waitForTimeout(150);
+    test('3D tour: ' + name + ', nothing is counted and Book still opens /book', (await evs(s.page)).length === 0 && s.hits.some(u => /\/book$/.test(u)), JSON.stringify(await evs(s.page))); await s.ctx.close();
+  }
   // 10. Phone width: banner fits
   const ctx = await browser.newContext({ timezoneId: 'Australia/Melbourne', viewport: { width: 375, height: 700 } }); const pg = await ctx.newPage();
   await pg.route('**/*', r => { const u = r.request().url(); r.fulfill(u.startsWith('http://nook.test/') ? { contentType: 'text/html', body: PAGE() } : /jsdelivr/.test(u) ? { contentType: 'application/javascript', body: bundle } : { contentType: 'application/javascript', body: '' }); });
