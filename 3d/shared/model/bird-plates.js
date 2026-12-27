@@ -140,5 +140,8 @@ const birdPlates = (() => {
   const FLIP = ['sulphur', 'rosella', 'kookaburra', 'fairywren'];
   const made = {}, WET = '<filter id="mist" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter><filter id="wet" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>';
   // measured once, so each plate fills its space, then kept as a picture
-  function url(k) { if (made[k] || !D[k]) return made[k]; const g = FLIP.includes(k) ? `<g transform="scale(-1 1)">${D[k]()}</g>` : D[k](), s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.style.cssText = 'position:fixed;left:-999px;top:0;width:10px;height:10px'; s.innerHTML = '<g>' + g + '</g>'; document.body.appendChild(s); const b = s.firstChild.getBBox(); s.remove(); const w = Math.ceil(b.width + 8), h = Math.ceil(b.height + 8); return made[k] = {w, h, src: URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="${f(b.x - 4)} ${f(b.y - 4)} ${w} ${h}">${WET}${g}</svg>`], {type: 'image/svg+xml'}))}; }
-  return {url, has: k => !!D[k], keys: Object.keys(D)}; })();
+  const shoot = g => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.style.cssText = 'position:fixed;left:-999px;top:0;width:10px;height:10px'; s.innerHTML = '<g>' + g + '</g>'; document.body.appendChild(s); const b = s.firstChild.getBBox(); s.remove(); const w = Math.ceil(b.width + 8), h = Math.ceil(b.height + 8); return {w, h, src: URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="${f(b.x - 4)} ${f(b.y - 4)} ${w} ${h}">${WET}${g}</svg>`], {type: 'image/svg+xml'}))}; };
+  function url(k) { if (made[k] || !D[k]) return made[k]; return made[k] = shoot(FLIP.includes(k) ? `<g transform="scale(-1 1)">${D[k]()}</g>` : D[k]()); }
+  // the nature guide's plates borrow the same brushes
+  const kit = {ring, soft, line, fe, wing, tail, body, scales, limb, grip, bough, eye, horn, twig, shoot};
+  return {kit, url, has: k => !!D[k], keys: Object.keys(D)}; })();
