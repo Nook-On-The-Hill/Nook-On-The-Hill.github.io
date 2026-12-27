@@ -21,7 +21,7 @@ const NOOK = {
     {sound: true, lit: [], w: 'This is what slowing down sounds like. Turn your sound up to hear the creek, the breeze and real birds recorded right here at the Nook.',
       old: 'This is what slowing down sounds like. Turn your sound up and take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
     {w: 'Drag to look around, pinch or scroll to zoom and tap any dot to see more.'},
-    {lit: [['viewB'], ['momB', 'tourB']], w: 'Go inside or walk around, open the notebook to pick a Nook moment or take the guided tour.'},
+    {lit: [['viewB'], ['menuB']], w: 'Go inside or walk around. Open the menu to pick a Nook moment, take the tour or turn off the sound.'},
     {lit: [['tools']], w: 'Meet the local birds, see the live weather, change the light or share the Nook.'},
   ]},
   // How the hamper is described to someone who hasn't booked yet
@@ -33,6 +33,7 @@ const NOOK = {
   // The parts to load. Keep them in this order, because later parts build on earlier ones.
   parts: [
     'track',        // Passes a few fixed words to the website around it
+    'soft-test',    // TEST ONLY: switches for the softer look (?soft)
     'house',        // The hill, garden beds, creek, house, rooms and furniture
     'shaders-first', // Gets the shaders ready early, all together, while the rest is built. Must follow the house
     'photo-previews',  // Tiny blurred previews, shown while a photo loads
@@ -105,6 +106,10 @@ const NOOK = {
     'spot-sketch',  // an ink sketch of each hiding spot, for the binoculars' notebook
     'star-box',     // The stargazing box on the cushion by the TV
     'stargazing',   // Take a head torch out to the lawn and find what is up tonight
+    'little-moments', // What the little moments on the dots' cards share
+    'little-garden', // The bridge, the bench and the hollows
+    'little-house',  // Open the doors, up the stair and the rain shower
+    'little-table',  // Cheese board, sun lounges, word game, slow breakfast, the first evening and the review stars button
     'slide-across', // Two fingers slide the view over the block, said once
     'review-stars', // Every Google review as a star, and six Nook shapes threaded between them
     'loft-seats',   // The blanket and book, and the covers and tea, for the moment below
@@ -144,9 +149,15 @@ const NOOK = {
     'fewer-things', // on phones, still pieces are drawn together
     'rests',        // on phones, short rests behind open cards, and a steady pace
     'open-times',   // How long opening took, only when asked: openTimes()
+    'soft-air',   // TEST ONLY: shadows, haze, cloud shadows and glow
+    'soft-life',   // TEST ONLY: signs of life and slower movement
+    'built-tv',   // See it built starts and ends on the lounge TV
+    'soft-season',   // TEST ONLY: door sounds
+    'soft-links',   // TEST ONLY: joins tilt-shift and felt edges to the test panel
     'poster',       // The picture shown while opening fades into the live view
     'start',        // Opens the view and starts everything
     'track-taps',   // What gets passed on, and the names used
+    'top-menu',     // One menu on the top row: moments, tour, sound, sharing and the way out
     'guide',        // The button guide
     'paper-menus',  // every menu on torn paper, edge to edge on phones
     'paper-buttons', // torn scraps for floating buttons, ink for the ones on a page

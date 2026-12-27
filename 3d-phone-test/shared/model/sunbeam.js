@@ -1,4 +1,4 @@
-// ---------- TEST: a sunbeam indoors ----------
+// ---------- a sunbeam indoors ----------
 // By day the sun comes in through the real openings downstairs and lies softly on whatever it lands on, with a few specks of dust drifting in it.
 // The house is looked at once from where the sun is, and that small picture says what the light can reach. So the shape is always the shape of the window it came through, and the table and sofa leave their own shade. It is only looked at again when the sun has moved
 const sunbeam = !nestSoft ? null : (() => { const T = THREE, U = {bT: {value: null}, bM: {value: new T.Matrix4()}, bS: {value: V3(0, 1, 0)}, bC: {value: V3(0, 0, 0)}, bR: {value: .0075}}, SIZE = 768, HALF = 4.3, FAR = 24, mid = V3(0, 1.3, 0), eye = new T.OrthographicCamera(-HALF, HALF, HALF, -HALF, 0, FAR), dir = V3(0, 0, 0), want = V3(0, 1, 0), clear = new T.Color(), warm = new T.Color(); // When the sun is round the back of the house, as it is in the morning, no sun comes in at the glass end. What comes in then is the light of the bright northern sky, wider and much softer

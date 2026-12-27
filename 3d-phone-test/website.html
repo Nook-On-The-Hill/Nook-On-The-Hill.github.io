@@ -75,27 +75,5 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="website-settings.js"></script>
 <script src="shared/load.js"></script>
-<div id="tryBox" style="position:fixed;left:8px;top:92px;z-index:99999;pointer-events:none;background:#F6EAD0;color:#1d1a16;font:12px/1.35 -apple-system,Roboto,sans-serif;padding:6px 8px;border-radius:6px;opacity:.92">Opening</div>
-<script>
-// Phone test only. Shows how long it took to open and how smoothly it draws. Sends nothing anywhere
-(function () {
-  var KEY = 'nookPhoneTest3', box = document.getElementById('tryBox'), real = /[?&]real=1/.test(location.search), look = real ? 'New look' : "Today's look", been = {}, opened = 0, n = 0, from = 0, low = 999, more = '';
-  try { been = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { been = {}; }
-  // "First": this phone has opened neither look of this version. "New to this look": it has opened the other one, so part of the work was already done
-  var me = real ? 'n' : 't', visit = been[me] ? 'Been here before' : (been.n || been.t) ? 'New to this look' : 'First visit';
-  function s(ms) { return (ms / 1000).toFixed(1); }
-  function seen() { try { var e = performance.getEntriesByName('first-contentful-paint')[0]; return e ? '<br>Opening picture at ' + s(e.startTime) + ' s' : ''; } catch (e) { return ''; } }
-  // openTimes() is part of the guide itself. "Opened" is when the live picture was really drawn, after any wait for shaders
-  function split() { try { var o = window.openTimes && window.openTimes(); if (!o || !o.firstPicture) return ''; opened = o.firstPicture; return seen() + '<br>Download ' + s(o.download) + ', building ' + s(o.building) + '<br>Joining ' + s(o.joiningAndCutting) + ', textures ' + s(o.textures) + '<br>Shaders ' + s(o.shaders) + ', drawing ' + s(o.drawing) + '<br>Shaders in background: ' + (o.more.together ? 'yes' : 'no'); } catch (e) { return ''; } }
-  function go(t) {
-    if (!opened && window.openTimes && window.openTimes().firstPicture && document.querySelector('canvas')) { opened = performance.now(); from = t; n = 0; been[me] = 1; try { localStorage.setItem(KEY, JSON.stringify(been)); } catch (e) {} }
-    n++;
-    if (opened && t - from > 2000) { var f = Math.round(n * 1000 / (t - from)); if (performance.now() - opened > 6000 && !document.hidden) low = Math.min(low, f); if (!more) more = split(); box.innerHTML = look + '<br>' + visit + '<br>Opened in ' + s(opened) + ' s' + more + '<br>' + f + ' a second' + (low < 999 ? ', lowest ' + low : ''); from = t; n = 0; }
-    requestAnimationFrame(go);
-  }
-  document.addEventListener('visibilitychange', function () { from = performance.now(); n = 0; });
-  requestAnimationFrame(go);
-})();
-</script>
 </body>
 </html>

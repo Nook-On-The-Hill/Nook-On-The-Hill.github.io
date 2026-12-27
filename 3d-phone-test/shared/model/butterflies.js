@@ -1,4 +1,4 @@
-// ---------- TEST: butterflies over the garden flowers ----------
+// ---------- butterflies over the garden flowers ----------
 // Two natives, both recorded around the Grampians in the Atlas of Living Australia: the Australian painted lady (Vanessa kershawi, August to May, most from September to December) and the common brown (Heteronympha merope, most from November to January, the females lasting into autumn).
 // Only the ones flying this month appear, never more than two, by day, when it is dry and the wind is light. They stay away while the binoculars or a Nook moment is on
 const butterflies = (() => { const T = THREE;
