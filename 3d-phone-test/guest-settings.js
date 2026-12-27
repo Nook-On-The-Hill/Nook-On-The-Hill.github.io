@@ -159,6 +159,8 @@ const NOOK = {
     'nature-plates',  // The nature guide's own drawings
     'nature-guide',  // The nature guide itself, and tapping a plant in the garden
     'unseen',       // Leaves out what is hidden behind the walls, just while each picture is drawn
+    'fewer-things', // on phones, still pieces are drawn together
+    'rests',        // on phones, short rests behind open cards, and a steady pace
     'open-times',   // How long opening took, only when asked: openTimes()
     'poster',       // The picture shown while opening fades into the live view
     'start',        // Opens the view and starts everything
