@@ -65,7 +65,7 @@ const nightLife = (() => { const T = THREE; let q0 = 6173; const rr = () => { q0
     if (q.fly || done || (odd = !odd)) shape(); if (done) { a.from = b.s; a.t = 0; if (++a.i >= a.l.length) stop(55 + rr() * 60); } }
   // ---- when it is about
   const shown = o => { if (!o) return false; for (; o; o = o.parent) if (!o.visible) return false; return true; };
-  const MOMENTS_ON = ['bathing', 'waking', 'byFire', 'toasting', 'cupping', 'glassing', 'stargazing', 'paddling', 'picnicking', 'birding'], busy = () => !!(dayRun || tourRun || zoomed) || MOMENTS_ON.some(c => document.body.classList.contains(c)), p1 = V3(0, 0, 0);
+  const MOMENTS_ON = ['bathing', 'waking', 'byFire', 'toasting', 'cupping', 'glassing', 'stargazing', 'paddling', 'trying', 'picnicking', 'birding'], busy = () => !!(dayRun || tourRun || zoomed) || MOMENTS_ON.some(c => document.body.classList.contains(c)), p1 = V3(0, 0, 0);
   // near enough to notice, not close enough to startle, and somewhere on the screen
   const watched = () => { const d = camera.position.distanceTo(HOLE); if (d < 2.6 || d > 27) return false; camera.updateMatrixWorld(); p1.copy(HOLE).project(camera); return p1.z < 1 && Math.abs(p1.x) < .86 && Math.abs(p1.y) < .82; };
   function tick(ms) { const dt = lim((ms - last) / 1000, 0, .05); last = ms; if (mode !== 'night') { if (act) stop(8); return; } if (!dt || ms < 5000) return; const b = busy(); if (b) { if (act) stop(20); busyWas = true; return; } if (busyWas) { busyWas = false; wait = Math.max(wait, 12); }

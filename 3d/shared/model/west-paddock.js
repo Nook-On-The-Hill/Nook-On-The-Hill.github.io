@@ -46,4 +46,5 @@ const westPaddock = (() => { const T = THREE; let q = 977; const f = () => { q =
   const top = i => { const p = places[i]; return () => V3(p.x, p.y + (p.k === 'emu' ? 1.1 : .8) * p.s, p.z); };
   const tell = () => { if (typeof binos === 'undefined' || !binos || !binos.add) return; binos.add({id: 'roo', where: 'Far off, across the track', name: 'Eastern grey kangaroo', sci: 'Macropus giganteus', note: 'Mobs gather at dusk to feed where the grass is best.', at: top(0), r: 1.4}); binos.add({id: 'emu', where: 'Far off, near the kangaroos', name: 'Emu', sci: 'Dromaius novaehollandiae', note: 'Dad does the sitting. He keeps the eggs warm for about eight weeks and hardly eats.', at: top(5), r: 1.7}); }
   if (document.readyState === 'complete') tell(); else addEventListener('load', tell);
-  return {places, LINE, out, body, heads, m}; })();
+  const shape = () => { const g = new T.Group(), b = new T.Mesh(geo(bodies.roo0), m), h = new T.Mesh(hg, m); h.position.set(0, .38, .49); h.rotation.x = .2; b.raycast = h.raycast = () => {}; g.add(b, h); return g; };   // one more kangaroo, for the sun lounges moment
+  return {places, LINE, out, body, heads, m, shape, trackZ}; })();
