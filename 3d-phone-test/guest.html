@@ -3,11 +3,11 @@
 <head>
 <script>
 // Phone test only, with ?check=1: adds up the guide's own work in each frame
-if(/[?&]check=1/.test(location.search)){window.__w={t:0,all:0,last:-1e9};window.__g={};(function(){var r=window.__raw=window.requestAnimationFrame;
-// while __hold is a list, nothing is drawn. __lock30 lets every second picture through. all counts pictures drawn
-window.requestAnimationFrame=function(f){if(window.__hold){window.__hold.push(f);return 0}return r.call(window,function go(t){if(window.__hold){window.__hold.push(f);return}var w=window.__w;if(t!==w.last){if(window.__lock30&&t-w.last<25){r.call(window,go);return}w.last=t;w.all++}var a=performance.now();try{f(t)}finally{w.t+=performance.now()-a}})};
+if(/[?&]check=1/.test(location.search)){window.__w={t:0,all:0,last:-1e9};window.__g={};(function(){var r=window.__raw=window.requestAnimationFrame;var ice=0,cold=0,real=performance.now.bind(performance);performance.now=function(){return cold?ice:real()};
+// while __hold is a list, nothing is drawn. __lock holds it to that many a second. __frozen stops the clock and the refills. all counts pictures drawn
+window.requestAnimationFrame=function(f){if(window.__hold){window.__hold.push(f);return 0}return r.call(window,function go(t){if(window.__hold){window.__hold.push(f);return}var w=window.__w;if(t!==w.last){if(window.__lock&&t-w.last<1000/window.__lock-6){r.call(window,go);return}w.last=t;w.all++}var a=performance.now();if(window.__frozen)ice=ice||a;try{if(window.__frozen){cold=1;f(ice)}else{ice=0;f(t)}}finally{cold=0;w.t+=performance.now()-a}})};
 // what the page asks the graphics side to make, refill or wait for
-var P=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype;if(P){['createTexture','createFramebuffer','createRenderbuffer','createBuffer','createVertexArray','createProgram','deleteTexture','deleteFramebuffer','deleteRenderbuffer','deleteBuffer','bufferData','bufferSubData','texImage2D','texSubImage2D','generateMipmap','readPixels','getError','checkFramebufferStatus','finish','getBufferSubData','clientWaitSync'].forEach(function(k){var o=P[k];P[k]=function(){window.__g[k]=(window.__g[k]||0)+1;return o.apply(this,arguments)}});var m=P.renderbufferStorageMultisample;P.renderbufferStorageMultisample=function(t){m.apply(this,arguments);window.__ms=this.getRenderbufferParameter(t,0x8CAB)}}
+var P=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype;if(P){['createTexture','createFramebuffer','createRenderbuffer','createBuffer','createVertexArray','createProgram','deleteTexture','deleteFramebuffer','deleteRenderbuffer','deleteBuffer','bufferData','bufferSubData','texImage2D','texSubImage2D','generateMipmap','readPixels','getError','checkFramebufferStatus','finish','getBufferSubData','clientWaitSync'].forEach(function(k){var o=P[k];P[k]=function(){if(cold&&k==='bufferSubData')return;window.__g[k]=(window.__g[k]||0)+1;return o.apply(this,arguments)}});var m=P.renderbufferStorageMultisample;P.renderbufferStorageMultisample=function(t){m.apply(this,arguments);window.__ms=this.getRenderbufferParameter(t,0x8CAB)}}
 // a stray touch would start the sound, so it is counted and goes no further
 ['pointerdown','mousedown','touchstart','pointerup','touchend','click'].forEach(function(k){addEventListener(k,function(e){if(window.__letTouch||window.__done||!e.isTrusted)return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(k==='pointerdown')dispatchEvent(new Event('touched'))},{capture:true,passive:false})})})()}
 </script>
@@ -109,26 +109,25 @@ var P=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype;if(P){['cr
 })();
 </script>
 <script>
-// Phone test only, with ?check=1: tells edge smoothing, time and number of pictures apart. No touch and no sound. Saves each line on this phone only and sends nothing anywhere
+// Phone test only, with ?check=1: finds which kind of work starts the slow-down, how light the model must be, and how short a rest helps. No touch and no sound. Saves each line on this phone only and sends nothing anywhere
 if (/[?&]check=1/.test(location.search)) (function () {
-  var KEY = 'nookSmoothCheck', G = function (c) { return new Function(c)(); }, raw = window.__raw, Q = window.__quick || 1, st, box, note, D = document;
+  var KEY = 'nookSpeedCheck5', G = function (c) { return new Function(c)(); }, raw = window.__raw, Q = window.__quick || 1, st, box, note, D = document;
   function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   if (/[?&]new=1/.test(location.search)) { localStorage.removeItem(KEY); history.replaceState(null, '', location.pathname + location.search.replace(/[?&]new=1/, '')); }
   st = load() || {stage: 0, out: [], going: '', trips: 0, touched: 0, began: Date.now()};
   // a line was under way when this page last went: the tab restarted by itself
   if (st.going) { st.trips++; st.out.push('!! The page restarted by itself during: ' + st.going + (st.part ? '. Seconds so far: ' + st.part : '')); st.going = ''; st.part = ''; st.stage++; if (st.trips > 3) st.stage = 9; save(); }
-  // the page each part needs: new look, new look without the film step, today's look
-  var PAGES = ['real=1&', 'real=1&nofilm=1&', ''], END = PAGES.length, here = function () { return (/[?&]real=1/.test(location.search) ? 'real=1&' : '') + (/[?&]nofilm=1/.test(location.search) ? 'nofilm=1&' : ''); }, open = function () { window.__leaving = 1; location.replace('guest.html?' + (PAGES[st.stage] || '') + 'check=1'); };
+  // three parts, each on a freshly opened page in the new look
+  var PAGES = ['real=1&part=1&', 'real=1&part=2&', 'real=1&part=3&'], END = PAGES.length, here = function () { var m = location.search.match(/[?&]part=(\d)/); return m ? 'real=1&part=' + m[1] + '&' : ''; }, open = function () { window.__leaving = 1; location.replace('guest.html?' + (PAGES[st.stage] || PAGES[END - 1]) + 'check=1'); };
   if (st.stage < END && here() !== PAGES[st.stage]) { open(); return; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms / Q); }); }
   box = D.createElement('div'); box.id = 'chkBox'; box.style.cssText = 'position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));z-index:999999;background:#1d1a16;color:#F6EAD0;font:600 19px/1.35 -apple-system,Roboto,sans-serif;padding:14px 16px;border-radius:12px;text-align:center'; D.body.append(box); D.getElementById('tryBox').style.display = 'none';
   function say(big, small) { box.innerHTML = big + '<div style="font-weight:400;font-size:15px;margin-top:4px">' + small + '</div>'; }
-  var LEFT = [9, 4, 3]; function leave(words) { say('LEAVE THE PHONE ALONE', words + '<br>Part ' + (st.stage + 1) + ' of 3. About ' + LEFT[Math.min(st.stage, 2)] + ' minutes left or less.'); }
+  var LEFT = [10, 6, 3]; function leave(words) { say('LEAVE THE PHONE ALONE', words + '<br>Part ' + (st.stage + 1) + ' of 3. About ' + LEFT[Math.min(st.stage, 2)] + ' minutes left or less.'); }
   function browser() { var u = navigator.userAgent, m = u.match(/CriOS\/(\d+)/); if (m) return 'Chrome ' + m[1] + ' on iPhone'; m = u.match(/Version\/([\d.]+)/); if (/iPhone|iPad/.test(u)) return 'Safari ' + (m ? m[1] : ''); m = u.match(/Chrome\/(\d+)/); return 'Chrome ' + (m ? m[1] : '') + (/Android/.test(u) ? ' on Android' : ''); }
   // how long the graphics chip takes to finish everything asked of it so far. Asked once a second, nothing extra is drawn
   function chip() { try { var g = G('return renderer.getContext()'), s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); g.flush(); return new Promise(function (r) { (function look() { var v = g.getSyncParameter(s, g.SYNC_STATUS); if (v === g.SIGNALED || performance.now() - t > 900) { g.deleteSync(s); r(Math.round(performance.now() - t)); } else setTimeout(look, 2); })(); }); } catch (e) { return Promise.resolve('?'); } }
-  var KIND = '';
   async function run(name, most, after, limit) {
     st.going = name; save(); limit = limit || 45; var S = [], T = [], W = [], C = [], low = 0, drop = 0, g0 = Object.assign({}, window.__g), all0 = window.__w.all;
     for (var i = 0; i < most; i++) {
@@ -137,18 +136,43 @@ if (/[?&]check=1/.test(location.search)) (function () {
       var v = Math.round(window.__fakeRate ? window.__fakeRate(name, i, st.stage) : f[0]); S.push(v); W.push(window.__w.t / Math.max(f[1], 1)); if (i % 8 === 7) { st.part = S.join(' '); save(); }
       low = v < limit ? low + 1 : 0; if (!drop && low === 3) drop = i - 1; if (after && drop && i >= drop + after) break;
     }
-    var mid = function (l) { l = l.filter(function (q) { return typeof q === 'number'; }).sort(function (a, b) { return a - b; }); return l.length ? l[l.length >> 1] : '?'; }, fast = !drop || drop > 2, h = drop ? drop - 1 : S.length, own = function (a, b) { var l = W.slice(a, b); return l.length ? mid(l).toFixed(1) : '-'; }, gp = function (a, b) { var l = C.slice(a, b); return l.length ? mid(l) : '-'; }, drawn = Math.max(window.__w.all - all0, 1);
+    var mid = function (l) { l = l.filter(function (q) { return typeof q === 'number'; }).sort(function (a, b) { return a - b; }); return l.length ? l[l.length >> 1] : '?'; }, fast = !drop || drop > 2, LAST = {name: name, S: S, lasted: drop ? drop - 1 : S.length}, h = drop ? drop - 1 : S.length, own = function (a, b) { var l = W.slice(a, b); return l.length ? mid(l).toFixed(1) : '-'; }, gp = function (a, b) { var l = C.slice(a, b); return l.length ? mid(l) : '-'; }, drawn = Math.max(window.__w.all - all0, 1);
     var asked = Object.keys(window.__g).map(function (k) { return [k, (window.__g[k] - (g0[k] || 0)) / drawn]; }).filter(function (q) { return q[1] > .005; }).map(function (q) { return q[0] + ' ' + q[1].toFixed(2); }).join(', ');
-    st.out.push(name + ' [smoothing ' + samples() + ']: ' + (!drop ? 'held for ' + S.length + ' s' : fast ? 'dropped after ' + (drop - 1) + ' s, ' + T[drop - 1] + ' pictures since the rest' : 'slow from the start') + '\n   ' + S.join(' ') + '\n   own work ' + own(0, h || 1) + (drop && fast ? ' then ' + own(h) : '') + ' ms, chip ' + gp(0, h || 1) + (drop && fast ? ' then ' + gp(h) : '') + ' ms, each picture: ' + (asked || 'nothing made')); st.going = ''; st.part = ''; save(); return {drop: !!drop, fast: fast};
+    st.out.push(name + ' [smoothing ' + samples() + ']: ' + (!drop ? 'held for ' + S.length + ' s' : fast ? 'dropped after ' + (drop - 1) + ' s, ' + T[drop - 1] + ' pictures since the rest' : 'slow from the start') + '\n   ' + S.join(' ') + '\n   own work ' + (drop ? own(0, h || 1) + (fast ? ' then ' + own(h) : '') : own(0, 5) + ' at first, ' + own(-5) + ' at the end') + ' ms, chip ' + (drop ? gp(0, h || 1) + (fast ? ' then ' + gp(h) : '') : gp(0, 5) + ' at first, ' + gp(-5) + ' at the end') + ' ms, each picture: ' + (asked || 'nothing made')); st.going = ''; st.part = ''; save(); return {drop: !!drop, fast: fast, lasted: LAST.lasted, mean: S.reduce(function (a, b) { return a + b; }, 0) / S.length};
   }
-  function samples() { if (G('return !film')) return G('var g=renderer.getContext(),b=g.getParameter(g.FRAMEBUFFER_BINDING);g.bindFramebuffer(g.FRAMEBUFFER,null);var n=g.getParameter(g.SAMPLES);g.bindFramebuffer(g.FRAMEBUFFER,b);return n') + 'x, browser'; return KIND === 'none' ? 'none' : (window.__ms || '?') + 'x'; }
+  function samples() { if (G('return !film')) return G('var g=renderer.getContext(),b=g.getParameter(g.FRAMEBUFFER_BINDING);g.bindFramebuffer(g.FRAMEBUFFER,null);var n=g.getParameter(g.SAMPLES);g.bindFramebuffer(g.FRAMEBUFFER,b);return n') + 'x, browser'; return (window.__ms || '?') + 'x'; }
   var calm = D.createElement('style');
   async function rest(s) { leave('Resting for ' + s + ' seconds. The picture freezes or goes black, that\u2019s meant to happen.'); await wait(300); st.going = 'resting ' + s + ' s'; save(); calm.textContent = '*,*::before,*::after{animation-play-state:paused!important;transition:none!important}'; D.head.append(calm); window.__hold = []; await wait(s * 1000); var q = window.__hold; window.__hold = null; window.__w.all = 0; calm.remove(); q.forEach(function (f) { window.requestAnimationFrame(f); }); st.going = ''; save(); leave('Drawing.'); await wait(300); }
-  // makes the film step's surfaces again, with the smoothing asked for. Two sizes, so they really are remade
-  async function again() { window.__ms = 0; G('sharpness(1.4)'); await wait(400); G('sharpness(Math.min(devicePixelRatio,1.5))'); await wait(400); }
-  var Multi, Plain, most;
-  async function smooth(n) { if (!Multi) { Multi = G('return THREE.WebGLMultisampleRenderTarget'); Plain = G('return THREE.WebGLRenderTarget'); most = G('return renderer.capabilities.maxSamples'); } KIND = n ? '' : 'none'; G('return THREE').WebGLMultisampleRenderTarget = n ? Multi : Plain; G('return renderer.capabilities').maxSamples = n || most; await again(); }
   function model(on) { G('scene.visible=' + !!on); }
+  // leaves out some of the model's things before three.js draws them. The film step and shadows are left alone
+  var keep = null, nth = 0, seen = -1;
+  function thin() { var R = G('return renderer'), S = G('return scene'), o = R.renderBufferDirect; R.renderBufferDirect = function (c, sc, g, m) { if (sc === S) { if (seen !== window.__w.all) { seen = window.__w.all; nth = 0; } if (keep && !keep(nth++, m)) return; } return o.apply(this, arguments); }; }
+  var HALF = function (i) { return i % 2 === 0; }, QUARTER = function (i) { return i % 4 === 0; }, leafM, NOLEAVES = function (i, m) { return m !== leafM && !(m.alphaTest > 0); };
+  // made-up loads, drawn off screen into a picture the size of the real one, while the model is hidden
+  var T, R, rt, cam, loads = {}, going = [], mark = 0;
+  function make() {
+    T = G('return THREE'); R = G('return renderer'); leafM = G('return typeof leafM!=="undefined"?leafM:null'); rt = new T.WebGLRenderTarget(Math.round(innerWidth * 1.5), Math.round(innerHeight * 1.5)); cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 10); cam.position.z = 5;
+    var plain = function () { return new T.MeshBasicMaterial({color: 0x886644}); }, add = function (n, l) { var sc = new T.Scene(); l.forEach(function (q) { q.frustumCulled = false; sc.add(q); }); loads[n] = sc; };
+    // pixels: one full-screen pattern, its length set below
+    var m = new T.ShaderMaterial({uniforms: {n: {value: 20}}, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'precision highp float; varying vec2 u; uniform float n; void main(){ vec3 c = vec3(u, .5); for (int i = 0; i < 4000; i++) { if (float(i) >= n) break; c = fract(sin(c.yzx * 3.7 + float(i) * .01) * 1.9 + c); } gl_FragColor = vec4(c, 1.); }', depthTest: false});
+    add('pixels', [new T.Mesh(new T.PlaneGeometry(2, 2), m)]); loads.pixels.n = m.uniforms.n;
+    // draws: 600 separate specks, each with its own shape, as the model has
+    var l = [], ms = []; for (var i = 0; i < 8; i++) ms.push(plain()); for (i = 0; i < 600; i++) { var q = new T.Mesh(new T.BoxGeometry(.004, .004, .004), ms[i % 8]); q.position.set((i % 30) / 15 - .97, Math.floor(i / 30) / 10 - .95, 0); l.push(q); } add('draws', l);
+    // triangles: 1.1 million, as many as the model at this spot, in one draw
+    var g = new T.SphereGeometry(.02, 40, 28), each = g.index.count / 3, many = Math.round(1100000 / each), im = new T.InstancedMesh(g, plain(), many), M = new T.Matrix4(); for (i = 0; i < many; i++) im.setMatrixAt(i, M.makeTranslation((i % 25) / 12.5 - .96, Math.floor(i / 25) / 10 - .95, 0)); add('triangles', [im]);
+  }
+  function drawLoad(n) { var sh = R.shadowMap, was = sh.needsUpdate, t = R.getRenderTarget(); sh.needsUpdate = false; R.setRenderTarget(rt); R.render(loads[n], cam); R.setRenderTarget(t); sh.needsUpdate = was; }
+  var sums = 100000, sink = 0; function busy(n) { var a = 1.1; for (var i = 0; i < n; i++) a = a * 1.0000001 + (i & 7) * .001; sink = a; }
+  // sets how long the pattern and the sums are, from a phone that has just drawn normally: about 10 ms on the chip and 4 ms of sums
+  async function tune() {
+    var t = performance.now(); busy(2e6); t = performance.now(); busy(2e6); sums = Math.round(2e6 * 4 / Math.max(performance.now() - t, .2));
+    var gl = R.getContext(), px = new Uint8Array(4), time = function (n) { loads.pixels.n.value = n; var a = performance.now(); for (var i = 0; i < 4; i++) drawLoad('pixels'); R.readRenderTargetPixels(rt, 0, 0, 1, 1, px); return (performance.now() - a) / 4; }; time(20); var n = 20, ms = time(n);
+    while (ms < 6 && n < 3000) { n *= 2; ms = time(n); await wait(30); } n = Math.max(5, Math.round(n * 10 / ms)); loads.pixels.n.value = Math.min(n, 4000); st.out.push('   Made-up loads: pattern length ' + loads.pixels.n.value + ' for about 10 ms, ' + sums + ' sums for about 4 ms');
+  }
+  function startLoad(l) { var my = ++mark; if (!l.length) return; (function each() { if (my !== mark) return; l.forEach(function (k) { if (k === 'code') busy(sums); else drawLoad(k); }); window.requestAnimationFrame(each); })(); }
+  // one made-up load for longer than the model ever lasted, then the real model straight after. The model at 60 means the phone hadn't slowed, 15 means it had, whatever the load's own rate said
+  async function after(name) { mark++; keep = null; window.__lock = 0; model(true); var a = await run('   then the whole model, no rest', 5); return a.mean < 45; }
+  async function made(name, l) { model(false); startLoad(l); await rest(10); await run(name, 32); return after(name); }
   async function ready() {
     say('LEAVE THE PHONE ALONE', 'Opening'); while (!(window.openTimes && window.openTimes().firstPicture) || D.getElementById('poster')) await wait(100);
     G('soundOn=false'); ['gdLook', 'gdSkip'].forEach(function (i) { var e = D.getElementById(i); if (e) e.click(); });
@@ -158,7 +182,7 @@ if (/[?&]check=1/.test(location.search)) (function () {
   }
   function next() { st.stage++; save(); open(); }
   function finish() {
-    window.__hold = window.__hold || []; var head = 'NOOK SPEED CHECK 4, ' + new Date(st.began).toLocaleString('en-AU') + '\n' + browser() + ', ' + innerWidth + ' x ' + innerHeight + ', screen ' + devicePixelRatio + ', iOS as the browser tells it ' + ((navigator.userAgent.match(/OS (\d+[_\d]*)/) || [])[1] || '-').replace(/_/g, '.') + '\nPergola, facing the climbers, standing still, sharpness 1.5, self-adjusting off, no touch, no sound. Ten seconds with nothing drawn before each line. One number a second.\nTouches during the check: ' + st.touched + ', times the page restarted by itself: ' + st.trips + (st.away ? ', times you left the page: ' + st.away : '') + '\n\n', text = head + st.out.join('\n');
+    window.__hold = window.__hold || []; var head = 'NOOK SPEED CHECK 5, ' + new Date(st.began).toLocaleString('en-AU') + '\n' + browser() + ', ' + innerWidth + ' x ' + innerHeight + ', screen ' + devicePixelRatio + ', iOS as the browser tells it ' + ((navigator.userAgent.match(/OS (\d+[_\d]*)/) || [])[1] || '-').replace(/_/g, '.') + '\nNew look, pergola, facing the climbers, standing still, sharpness 1.5, self-adjusting off, no touch, no sound. Ten seconds with nothing drawn before each line. One number a second.\nTouches during the check: ' + st.touched + ', times the page restarted by itself: ' + st.trips + (st.away ? ', times you left the page: ' + st.away : '') + '\n\n', text = head + st.out.join('\n');
     box.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#F6EAD0;color:#1d1a16;font:16px/1.4 -apple-system,Roboto,sans-serif;padding:max(18px,env(safe-area-inset-top)) 16px 18px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box'; box.innerHTML = '<div style="font-weight:700;font-size:26px">FINISHED</div><div id="chkSay">Tap Copy results, then paste them into the chat.</div><button type="button" id="chkCopy" style="padding:20px;border:0;border-radius:14px;background:#1d1a16;color:#F6EAD0;font:700 20px -apple-system,Roboto,sans-serif">Copy results</button><textarea id="chkText" readonly style="flex:1;min-height:0;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #1d1a16;border-radius:10px;background:#fff;color:#1d1a16"></textarea>';
     var t = D.getElementById('chkText'), said = D.getElementById('chkSay'); t.value = text; D.getElementById('chkCopy').onclick = async function () { try { await navigator.clipboard.writeText(text); } catch (e) { t.focus(); t.select(); t.setSelectionRange(0, text.length); if (!D.execCommand('copy')) { said.textContent = 'Couldn\u2019t copy by itself. The text is selected, so choose Copy.'; return; } } said.textContent = 'Copied. Paste it into the chat.'; }; window.__done = 1;
   }
@@ -166,17 +190,28 @@ if (/[?&]check=1/.test(location.search)) (function () {
   addEventListener('touched', function () { st.touched++; save(); });
   try { if (st.stage < END && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
   (async function () {
-    if (st.stage >= END) return finish(); st.out.push(['PART 1, new look', 'PART 2, new look, no film step, straight to the screen', 'PART 3, today\u2019s look'][st.stage]); await ready(); if (st.stage === 0) st.out.push('   Smoothing this phone offers: ' + G('var g=renderer.getContext();return Array.from(g.getInternalformatParameter(g.RENDERBUFFER,g.RGBA8,g.SAMPLES)).join(", ")') + '. Graphics: ' + G('var g=renderer.getContext(),e=g.getExtension("WEBGL_debug_renderer_info");return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)'));
+    if (st.stage >= END) return finish(); st.out.push(['PART 1, what kind of work starts it (model hidden)', 'PART 2, how light the model must be', 'PART 3, how short a rest helps, and what keeps up once slowed'][st.stage]); await ready(); if (st.stage === 0) st.out.push('   Smoothing this phone offers: ' + G('var g=renderer.getContext();return Array.from(g.getInternalformatParameter(g.RENDERBUFFER,g.RGBA8,g.SAMPLES)).join(", ")') + '. Graphics: ' + G('var g=renderer.getContext(),e=g.getExtension("WEBGL_debug_renderer_info");return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)'));
+    thin();
     if (st.stage === 0) {
-      await smooth(0); await rest(10); await run('No smoothing', 45, 5);
-      await smooth(2); await rest(10); await run('2x asked for', 45, 5);
-      await smooth(4); window.__lock30 = true; await rest(10); await run('4x, held to 30 a second', 60, 5, 24); window.__lock30 = false;
-      model(false); await rest(10); await run('4x, model hidden', 30); model(true); var a = await run('Model shown, no rest', 25, 5);
-      if (a.drop) { await again(); await run('Surfaces made again, still 4x, no rest', 6); model(false); await wait(10000); model(true); a = await run('After 10 s of drawing with the model hidden', 25, 5);
-        if (a.drop) { window.__ms = 0; G('return renderer.capabilities').maxSamples = 1; G('sharpness(1.49)'); await wait(500); await run('Repeat of last time\u2019s rescue: asked for 1x at 1.49, no rest', 30, 5); } }
+      make(); await tune(); var hit = 0;
+      hit += await made('Made-up: heavy pixels only', ['pixels']); hit += await made('Made-up: 600 tiny draws only', ['draws']); hit += await made('Made-up: 1.1 million triangles in one draw', ['triangles']); hit += await made('Made-up: busy code only', ['code']);
+      if (!hit) await made('Made-up: all four together', ['pixels', 'draws', 'triangles', 'code']);
     }
-    if (st.stage === 1) { await rest(10); await run('Browser smoothing', 45, 5); }
-    if (st.stage === 2) { await smooth(0); await rest(10); await run('No smoothing', 45, 5); await smooth(2); await rest(10); await run('2x asked for', 45, 5); }
+    if (st.stage === 1) {
+      window.__frozen = true; await rest(10); await run('Whole model, time frozen, no fairy light refills', 32, 3); window.__frozen = false;
+      window.__lock = 10; await rest(10); await run('Whole model at 10 a second', 32, 0, 1); var slow = await after();
+      if (!slow) { window.__lock = 20; await rest(10); await run('Whole model at 20 a second', 32, 0, 1); await after(); }
+      keep = HALF; await rest(10); var h = await run('Half the draws', 32, 3); slow = h.drop; if (!slow) slow = await after(); keep = null;
+      if (slow) { keep = QUARTER; await rest(10); h = await run('A quarter of the draws', 32, 3); if (!h.drop) await after(); keep = null; }
+    }
+    if (st.stage === 2) {
+      await rest(10); var z = await run('Whole model, to slow it', 32, 3), R4 = [1, 2, 3, 5];
+      if (z.drop) for (var i = 0; i < 4; i++) { model(false); await wait(R4[i] * 1000); model(true); z = await run('After ' + R4[i] + ' s with the model hidden', 25, 3); if (z.fast && (!z.drop || z.lasted >= 15)) break; }
+      if (!z.drop) z = await run('Whole model, to slow it again', 25, 3);
+      // slowed: what still keeps up. The whole model comes back for 3 s in between, to show the phone is still slow
+      if (z.drop) { var L = [['half the draws', HALF, 1.5], ['a quarter of the draws', QUARTER, 1.5], ['no leaves', NOLEAVES, 1.5], ['half the draws, sharpness 1', HALF, 1], ['a quarter of the draws, sharpness 1', QUARTER, 1]];
+        for (i = 0; i < L.length; i++) { keep = L[i][1]; if (L[i][2] !== 1.5) { G('sharpness(' + L[i][2] + ')'); } await wait(300); await run('Slowed: ' + L[i][0], 6); keep = null; if (L[i][2] !== 1.5) { G('sharpness(Math.min(devicePixelRatio,1.5))'); } await wait(300); await run('   whole model again', 3); } }
+    }
     next();
   })().catch(function (e) { st.out.push('!! Stopped: ' + e.message); st.going = ''; st.stage++; save(); if (st.stage < END) open(); else finish(); });
 })();
