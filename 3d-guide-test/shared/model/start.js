@@ -1,0 +1,3 @@
+setMode('day'); { const [p, t] = opening(); camera.position.copy(p); controls.target.copy(t); poster.settle(); }   // the opening view itself is in watch-a-day.js
+startWeather();
+window.__frame = frame; shadersFirst.wait(() => { document.getElementById('load').remove(); openTimes.drawing(); frame(); openTimes.first(); poster.off(); });   // the page stays awake until the shaders for this view are ready, then the first picture
