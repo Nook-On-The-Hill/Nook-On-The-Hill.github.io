@@ -45,4 +45,4 @@ const ranges = (() => { const T = THREE, D = Math.PI / 180;
     M.pane.opacity = Math.abs(p[12]) < W / 2 && Math.abs(p[14]) < L / 2 ? (mode === 'day' ? .13 : .05) : .34; U.rEv.value = typeof duskSky !== 'undefined' ? duskSky.glow : 0;   // from inside, the glass lets the view through
     U.rS.value.copy(sun.position).normalize(); const early = step01(.40, .22, U.rS.value.y), i = sun.intensity * api.glow * (1 + 1.9 * early);   // early sun turns them gold
     U.rC.value.set(sun.color.r * i * (1 + .15 * early), sun.color.g * i * (1 - .2 * early), sun.color.b * i * (1 - .6 * early)); }
-  const api = {hills, U, edge: U.rEdge, side: .7, glow: .62, crest: d => Math.max(along(NEAR, d), along(FAR, d), 0)}; hills.forEach(o => { o.onBeforeRender = follow; }); return api; })();
+  const api = {hills, U, edge: U.rEdge, side: .7, glow: .62, crest: d => Math.max(along(NEAR, d), along(FAR, d), 0), near: d => along(NEAR, d), far: d => along(FAR, d)}; hills.forEach(o => { o.onBeforeRender = follow; }); return api; })();
