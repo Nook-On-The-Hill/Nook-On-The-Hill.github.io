@@ -142,6 +142,7 @@ const NOOK = {
     'nature-guide',  // The nature guide itself, and tapping a plant in the garden
     'unseen',       // Leaves out what is hidden behind the walls, just while each picture is drawn
     'open-times',   // How long opening took, only when asked: openTimes()
+    'poster',       // The picture shown while opening fades into the live view
     'start',        // Opens the view and starts everything
     'track-taps',   // What gets passed on, and the names used
     'guide',        // The button guide
