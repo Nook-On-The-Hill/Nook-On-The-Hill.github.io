@@ -1,4 +1,4 @@
-// ===== TEST: the tour and the little moments in the staying guests' version =====
+// ===== the tour and the little moments in the staying guests' version =====
 // The same tour as the website, with a few words of its own and "Done" at the end instead of the Book button. Loads after the tour and before the moments.
 STOPS.forEach(s => { const w = (NOOK.tourWords || {})[s.t]; if (w) s.w = w; }); el('tourBook').onclick = () => tourEnd(); el('shareL').onclick = () => el('shareB').click(); if (el('shareB').hidden) el('shareL').hidden = true;
 // The red safety button stays within reach the whole time: tapping it ends the tour or moment that is playing and opens the safety steps.

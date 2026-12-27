@@ -1,4 +1,4 @@
-// ===== TEST: handmade buttons =====
+// ===== handmade buttons =====
 // A button floating over the view is a little scrap of torn paper. A button that sits on a page is drawn there in ink, and the main one is solid ink with a sprig of wattle.
 // Every shape is drawn here once as a stretchy picture frame, so any button of any width can wear it. The emergency button and Call 000 stay solid red.
 { const {GRAIN} = paper; let sd = 7; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, uri = (w, h, b) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${b}</svg>`)}")`;
@@ -19,7 +19,7 @@
   const G = '#1c1a18', CH = '#fbeed6', OCH = '#1c1a18', P = 'body.paper ', all = (list, end = '') => list.split(',').map(s => P + s.trim() + end).join(',');
   const tint = (w, h, c, r) => `background:${pencil(w, h, '', c, r)} center/100% 100% no-repeat border-box!important`;   // shading is one whole picture, since Safari shows the joins in a frame
   const frame = (img, s, out) => `border-image:${img} ${s} fill/${s}px/${out}px stretch!important`;
-  const SMALL = '.snd,.play,.safe,.tools .round,.tourX', LONG = '.exit,.viewB,.above,.back,.askPill,.book:not(#tourBook),#wakeX,#bathX,#fireX,#cupX,#pondX,#picX,#shwX,#cupP button,#cupG,#fireS,.hint,.nowB,.shareMsg,.bnBtn', DRAW = '.gdGo button:not(#gdSkip),.tourGo button,.sheet .act,.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,.visit,.hkGo button', MAIN = '.gdGo #gdTour:not(#gdSkip),.gdGo #gdNext:not(#gdSkip),#tourNext,#tourBook,.sheet .act:not(.alt),.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,.visit,.hkGo .nx', BOX = '.sheet .birdList button,.sheet .ask';
+  const SMALL = '.snd,.play,.safe,.tools .round,.tourX', LONG = '.exit,#tryX,.viewB,.above,.back,.askPill,.book:not(#tourBook),#wakeX,#tryX,#bathX,#fireX,#cupX,#pondX,#picX,#shwX,#cupP button,#cupG,#fireS,.hint,.nowB,.shareMsg,.bnBtn', DRAW = '.gdGo button:not(#gdSkip),.tourGo button,.sheet .act,.card #hear,#runB,#tryB,#wakeB,#fireB,#cupB,#binoB,.visit,.hkGo button', MAIN = '.gdGo #gdTour:not(#gdSkip),.gdGo #gdNext:not(#gdSkip),#tourNext,#tourBook,.sheet .act:not(.alt),.card #hear,#runB,#tryB,#wakeB,#fireB,#cupB,#binoB,.visit,.hkGo .nx', BOX = '.sheet .birdList button,.sheet .ask';
   const S = {cream: '#FBF3E1', red: '#B3261E'}, sm = c => scrap(48, 48, c, 15), lg = c => scrap(168, 50, c, 15);
   // solid ink, with a sprig of wattle tucked over the corner. Two plain bars behind the frame hide the joins Safari would show
   const blot = c => { const p = ring(180, 48, 1.4, 9, 3.6, 16); return uri(180, 48, `<path d="${hand(p)}Z" fill="${c}"/><path d="${hand(ring(180, 48, 2, 15, 3.4, 16))}" fill="none" stroke="${c}" stroke-width="1"/>`); };
@@ -44,8 +44,8 @@ ${P}.safe{${frame(sm(S.red), 16, 4)};color:#fff!important}${P}.tools .round[aria
 ${P}.book:not(#tourBook){${frame(sm('#A04E24'), 16, 4)};color:#fff!important}
 ${P}.askPill{overflow:visible}${P}.askPill button{background:none!important;color:inherit!important}${P}.askPill #findB[aria-expanded=true]{text-decoration:underline;text-decoration-thickness:1.500px;text-underline-offset:5px}
 ${P}.rated{background:${lg(S.cream)} center/100% 100% no-repeat;border-radius:0}
-${all('.exit,.viewB,.above,.back,.book,.tools .round b,#wakeX,#bathX,#fireX,#cupX,#pondX,#picX,#shwX,#cupP button,#cupG,#fireS,.gdGo button,.tourGo button,.sheet .act,.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,.visit,.bnBtn')}{font-family:var(--tilt);letter-spacing:0}
-${P}.exit{font-size:16px;text-transform:lowercase}${all('.viewB,.above,.back,.book')}{font-size:16px}${all('.gdGo button,.tourGo button,.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,#wakeX,#bathX,#fireX,#cupX,#pondX,#picX,#shwX,#cupP button,#cupG')}{font-size:18px}${all('.sheet .act,.visit,#fireS')}{font-size:16px}${P}.tools .round b{font-size:18px;padding-left:3px}
+${all('.exit,.viewB,.above,.back,.book,.tools .round b,#wakeX,#bathX,#fireX,#cupX,#pondX,#picX,#shwX,#cupP button,#cupG,#fireS,.gdGo button,.tourGo button,.sheet .act,.card #hear,#runB,#tryB,#wakeB,#fireB,#cupB,#binoB,.visit,.bnBtn')}{font-family:var(--tilt);letter-spacing:0}
+${P}.exit{font-size:16px;text-transform:lowercase}${all('.viewB,.above,.back,.book')}{font-size:16px}${all('.gdGo button,.tourGo button,.card #hear,#runB,#tryB,#wakeB,#fireB,#cupB,#binoB,#wakeX,#bathX,#fireX,#cupX,#pondX,#picX,#shwX,#cupP button,#cupG')}{font-size:18px}${all('.sheet .act,.visit,#fireS')}{font-size:16px}${P}.tools .round b{font-size:18px;padding-left:3px}
 @media (max-width:420px){${all('.viewB,.above')}{font-size:15px}${P}.exit{font-size:15px}}@media (max-width:389px){${all('.viewB,.above,.book')}{font-size:14px}${P}.exit{font-size:14px}}
 /* drawn on the page in ink */
 ${all(DRAW)}{background:none!important;border:1px solid transparent!important;border-radius:12px;box-shadow:none!important;color:var(--ink,#1c1a18)!important;${frame(pencil(180, 48, G, null, 15), 20, 1)}}

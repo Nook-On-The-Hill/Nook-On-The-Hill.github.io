@@ -1,4 +1,4 @@
-// ===== TEST: feet in the pond =====
+// ===== feet in the pond =====
 // Tap the end of the pond deck, or the water beside it: you sit down on the last sleeper, two rings of ripples cross to the rocks, a fairywren drops in for a drink and the reflection settles.
 // About 14 seconds, in whatever light it is, then stay and look for as long as you like. Nothing here is made until the first time it is used.
 const pondFeet = (() => { const T = THREE, KEEP = 14, DROP = 3.2, RING = [2.5, 3.6], WREN = {in: 4.4, sip: [7.1, 8.3], off: 9.7}, LINE = 11.4;

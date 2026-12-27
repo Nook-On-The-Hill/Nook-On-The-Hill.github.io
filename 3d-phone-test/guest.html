@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nook 3D guide</title>
@@ -76,33 +75,11 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="guest-settings.js"></script>
 <script src="shared/load.js"></script>
-<div id="tryBox" style="position:fixed;left:8px;top:92px;z-index:99999;pointer-events:none;background:#F6EAD0;color:#1d1a16;font:12px/1.35 -apple-system,Roboto,sans-serif;padding:6px 8px;border-radius:6px;opacity:.92">Opening</div>
 <script>
-// Phone test only. Shows how long it took to open and how smoothly it draws. Sends nothing anywhere
-(function () {
-  var KEY = 'nookPhoneTest3', box = document.getElementById('tryBox'), real = /[?&]real=1/.test(location.search), look = real ? 'New look' : "Today's look", been = {}, opened = 0, n = 0, from = 0, low = 999, more = '';
-  try { been = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { been = {}; }
-  // "First": this phone has opened neither look of this version. "New to this look": it has opened the other one, so part of the work was already done
-  var me = real ? 'n' : 't', visit = been[me] ? 'Been here before' : (been.n || been.t) ? 'New to this look' : 'First visit';
-  function s(ms) { return (ms / 1000).toFixed(1); }
-  function seen() { try { var e = performance.getEntriesByName('first-contentful-paint')[0]; return e ? '<br>Opening picture at ' + s(e.startTime) + ' s' : ''; } catch (e) { return ''; } }
-  // openTimes() is part of the guide itself. "Opened" is when the live picture was really drawn, after any wait for shaders
-  function split() { try { var o = window.openTimes && window.openTimes(); if (!o || !o.firstPicture) return ''; opened = o.firstPicture; return seen() + '<br>Download ' + s(o.download) + ', building ' + s(o.building) + '<br>Joining ' + s(o.joiningAndCutting) + ', textures ' + s(o.textures) + '<br>Shaders ' + s(o.shaders) + ', drawing ' + s(o.drawing) + '<br>Shaders in background: ' + (o.more.together ? 'yes' : 'no'); } catch (e) { return ''; } }
-  function go(t) {
-    if (!opened && window.openTimes && window.openTimes().firstPicture && document.querySelector('canvas')) { opened = performance.now(); from = t; n = 0; been[me] = 1; try { localStorage.setItem(KEY, JSON.stringify(been)); } catch (e) {} }
-    n++;
-    if (opened && t - from > 2000) { var f = Math.round(n * 1000 / (t - from)); if (performance.now() - opened > 6000 && !document.hidden) low = Math.min(low, f); if (!more) more = split(); box.innerHTML = look + '<br>' + visit + '<br>Opened in ' + s(opened) + ' s' + more + '<br>' + f + ' a second' + (low < 999 ? ', lowest ' + low : ''); from = t; n = 0; }
-    requestAnimationFrame(go);
-  }
-  document.addEventListener('visibilitychange', function () { from = performance.now(); n = 0; });
-  requestAnimationFrame(go);
-})();
-</script>
-<script>
-// Phone test only, with ?check=NAME: tries the fix. Three rest lengths standing still, then two walks. Saves the results on this phone only and sends nothing anywhere
+// Phone test only, with ?check=NAME: tries the fix. One walk of two minutes, with the places it slowed. Saves the results on this phone only and sends nothing anywhere
 (function () {
   var T = (location.search.match(/[?&]check=(\w+)/) || [])[1]; if (!T) return;
-  var KEY = 'nookSmoothTest1', D = document, G = function (c) { return new Function(c)(); }, Q = window.__quick || 1, all = {}, W = {rest1: ['1 second rests', 1000, 300], rest05: ['Half second rests', 500, 300], rest2: ['2 second rests', 2000, 300], walka: ['WALK A', 'a', 120], walkb: ['WALK B', 'b', 120]}[T], walk = /^walk/.test(T);
+  var KEY = 'nookSmoothTest2', D = document, G = function (c) { return new Function(c)(); }, Q = window.__quick || 1, all = {}, W = {walk: ['WALK', 'c', 120]}[T], walk = /^walk/.test(T);
   if (!W) return; try { all = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
   function keep(text) { all[T] = text; try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) {} }
   var guard = !walk; ['pointerdown', 'mousedown', 'touchstart', 'pointerup', 'touchend', 'click'].forEach(function (k) { addEventListener(k, function (e) { if (!guard || !e.isTrusted) return; e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); if (k === 'pointerdown') touches++; }, {capture: true, passive: false}); }); var touches = 0;
@@ -127,14 +104,14 @@
     if (walk) { R.pace = W[1]; R.kind = 1; say(W[0], 'Walk around with the joysticks for 2 minutes. Open a card or two if you like. The time starts when you touch the screen'); await new Promise(function (r) { addEventListener('pointerdown', r, {once: true, capture: true}); }); }
     else { G('ease=function(){};sharpness(Math.min(devicePixelRatio,1.5));if(film)film.level=2'); R.pace = '0'; R.hold = W[1]; R.every = 13000 / Q; R.kind = 2; }
     // pictures a second, over the time it was drawing. A bar marks each rest
-    var S = [], text = [], n = 0, dt = 0, last = 0, d0 = R.drawn, t0 = 0, held = false, heldFor = 0, rested = 0, gap = 0, things = [], slowAt = 0, low = 0, most = W[2] / Q, away = 0; D.addEventListener('visibilitychange', function () { if (D.hidden) away++; last = 0; });
+    var DIP = [], S = [], text = [], n = 0, dt = 0, last = 0, d0 = R.drawn, t0 = 0, held = false, heldFor = 0, rested = 0, gap = 0, things = [], slowAt = 0, low = 0, most = W[2] / Q, away = 0; D.addEventListener('visibilitychange', function () { if (D.hidden) away++; last = 0; });
     await new Promise(function (done) { (function look(t) {
-      if (t) { if (!t0) t0 = t; if (last) { var d = t - last; if (R.still) { heldFor += d; if (!held) { held = true; rested++; } d0 = R.drawn; } else { if (held) { held = false; text.push('|'); } dt += d; n += R.drawn - d0; d0 = R.drawn; if (d > gap) gap = d; if (dt >= 1000) { var r = Math.round(n * 1000 / dt); S.push(r); text.push(r); things.push(R.calls); low = r < 45 ? low + 1 : 0; if (r < 45 && !slowAt && S.length > 3) slowAt = Math.round((t - t0) / 1000); n = dt = 0; say(walk ? W[0] + ', ' + clock(most - (t - t0) / 1000) + ' left' : 'LEAVE THE PHONE ALONE', walk ? '' : W[0] + '. ' + clock(most - (t - t0) / 1000) + ' left. It goes still now and then, that\u2019s the test'); } } } last = t;
+      if (t) { if (!t0) t0 = t; if (last) { var d = t - last; if (R.still) { heldFor += d; if (!held) { held = true; rested++; } d0 = R.drawn; } else { if (held) { held = false; text.push('|'); } dt += d; n += R.drawn - d0; d0 = R.drawn; if (d > gap) gap = d; if (dt >= 1000) { var r = Math.round(n * 1000 / dt); S.push(r); text.push(r); things.push(R.calls); if (r < 27) { var c = G('return [camera.position.x,camera.position.z,Math.atan2(controls.target.x-camera.position.x,controls.target.z-camera.position.z),ratio]'); DIP.push(Math.round((t - t0) / 1000) + 's: ' + r + ' a second at ' + c[0].toFixed(1) + ',' + c[1].toFixed(1) + ' facing ' + Math.round(c[2] * 57.3) + ', ' + R.calls + ' things, sharpness ' + c[3].toFixed(2)); } low = r < 45 ? low + 1 : 0; if (r < 45 && !slowAt && S.length > 3) slowAt = Math.round((t - t0) / 1000); n = dt = 0; say(walk ? W[0] + ', ' + clock(most - (t - t0) / 1000) + ' left' : 'LEAVE THE PHONE ALONE', walk ? '' : W[0] + '. ' + clock(most - (t - t0) / 1000) + ' left. It goes still now and then, that\u2019s the test'); } } } last = t;
         if ((t - t0) / 1000 >= most || (!walk && low >= 40)) return done(); } requestAnimationFrame(look); })(); });
-    var secs = Math.round((performance.now() && last - t0) / 1000), out = [W[0].toUpperCase() + (walk ? (T === 'walka' ? ' (60, then a steady 30 once slowed)' : ' (a steady 30 while walking)') : ' after 15 s of drawing') + ', ' + new Date().toLocaleString('en-AU'),
+    var secs = Math.round((performance.now() && last - t0) / 1000), out = [W[0].toUpperCase() + (walk ? ' (a steady 30 all the time)' : ' after 15 s of drawing') + ', ' + new Date().toLocaleString('en-AU'),
       'Average ' + Math.round(mean(S)) + ' a second, slowest tenth ' + tenth(S) + ', over ' + clock(secs) + (walk ? '' : slowAt ? '. First under 45 at ' + slowAt + ' s' : '. Never under 45') + (!walk && low >= 40 ? '. Stopped early, it stayed slow' : ''),
-      'Rests: ' + rested + (walk ? ' behind cards, ' + R.cards + ' long enough to reset the clock' : '') + ', longest pause between pictures ' + Math.round(gap) + ' ms, things drawn ' + Math.min.apply(null, things) + ' to ' + Math.max.apply(null, things) + ' (' + Math.round(mean(things)) + ' on average)' + (walk ? ', steady 30 ' + (T === 'walkb' ? 'throughout' : R.slowed ? 'on at the end' : 'off at the end') + ', sharpness ' + G('return ratio').toFixed(2) : ''),
-      browser() + ', ' + innerWidth + ' x ' + innerHeight + ', new look' + (touches ? ', touched ' + touches + ' times' : '') + (away ? ', left the page ' + away + ' times' : ''), 'Second by second (| is a rest): ' + text.join(' ')].join('\n');
+      'Rests: ' + rested + (walk ? ' behind cards, ' + R.cards + ' long enough to reset the clock' : '') + ', longest pause between pictures ' + Math.round(gap) + ' ms, things drawn ' + Math.min.apply(null, things) + ' to ' + Math.max.apply(null, things) + ' (' + Math.round(mean(things)) + ' on average)' + (walk ? ', far things left out ' + (F.far || 0) + ', sharpness at the end ' + G('return ratio').toFixed(2) : ''),
+      browser() + ', ' + innerWidth + ' x ' + innerHeight + ', new look' + (touches ? ', touched ' + touches + ' times' : '') + (away ? ', left the page ' + away + ' times' : ''), 'Second by second (| is a rest): ' + text.join(' '), 'Under 27 a second: ' + (DIP.length ? DIP.join('; ') : 'never')].join('\n');
     keep(out); finish();
   })().catch(function (e) { keep(W[0] + ' stopped: ' + e.message); finish(); });
 })();

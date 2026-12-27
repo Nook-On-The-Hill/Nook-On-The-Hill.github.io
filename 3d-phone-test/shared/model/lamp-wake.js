@@ -1,4 +1,4 @@
-// ---------- TEST: the lamps coming on, one at a time ----------
+// ---------- the lamps coming on, one at a time ----------
 // When day turns to dusk the house wakes up over about six seconds, as if someone is walking through it: kitchen, lounge, the wall lights, upstairs, the string lights, the candles, then the path lights.
 // Nothing here is ever switched off. For those six seconds each light is only turned down while the picture is drawn, then given back, so however quickly someone taps through the lights none can be left dark. Night, and anyone who prefers less movement, get every lamp at once
 const lampWake = (() => { const T = THREE, LONG = 6.4, zone = new T.Vector3(1, 1, 1), kept = [], lampDay = new T.Color(PURE.day.lamp), saltDay = new T.Color(PURE.day.salt), black = new T.Color(0); let from = -1, was = mode, hold = null;

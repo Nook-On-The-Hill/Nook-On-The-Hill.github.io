@@ -1,4 +1,4 @@
-// ===== TEST: four candles in glass jars: kitchen, lounge, bathroom and The Nest =====
+// ===== four candles in glass jars: kitchen, lounge, bathroom and The Nest =====
 // They burn from dusk to first light, like the one by the bath, and warm whatever is around them
 const jars = !nestSoft ? null : (() => { const T = THREE, F0 = extras.flame, g = new T.Group();
   // where each stands (its foot) and how far its light reaches
