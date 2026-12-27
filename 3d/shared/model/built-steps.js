@@ -5,8 +5,8 @@ const builtSteps = (() => {
   // name, year on the dial (first step of that year only), heading, words, view, sound
   const L = [
     ['hill', '1960s', '1960s', 'A bare hill, just grass and a fence.\nTurn the dial through the years.', 'home0', 0],
-    ['peg', '2018', 'Early 2018', 'The survey pegs go in, facing the Nook north-west.', 'site', 1],
-    ['cut', '', 'Mid 2018', 'We cut the site into the hill and dig the trenches.', 'site', 2],
+    ['peg', '2017', 'Summer 2017', 'The survey pegs go in, facing the Nook north-west.', 'site', 1],
+    ['cut', '2018', 'Mid 2018', 'We cut the site into the hill and dig the trenches.', 'site', 2],
     ['mesh', '', 'Mid 2018', 'The pipes go in, then the steel mesh.', 'site', 1],
     ['slab', '', 'Mid 2018', 'Then the concrete. The slab is down.', 'site', 2],
     ['bricks', '', 'Winter 2018', 'Old bricks from a Murtoa bakery, in four different sizes.', 'yard', 3],
@@ -44,7 +44,7 @@ const builtSteps = (() => {
     ['solar', '', '2021', 'Solar panels go up on the roof.', 'roof', 5],
     ['sleep', '2022', '2022', 'Old railway sleepers edge the garden.', 'home1', 1],
     ['shelf', '', '2022', 'Shelves, stools, mirrors, a wine rack and a sofa.', 'room2', 4],
-    ['hang', '', '2022', 'Curtains to hang.', 'loft', 6],
+    ['hang', '', '2022', 'Curtains upstairs, blinds on the front windows.', 'loft', 6],
     ['awning', '', '2022', 'The last of the ironbark shades the kitchen window.', 'window', 4],
     ['foot', '', '2022', 'Three big concrete footings, ready for the bath.', 'tub', 2],
     ['bath', '', '2022', 'The bath goes in and the gravel path goes down.', 'tub', 8],

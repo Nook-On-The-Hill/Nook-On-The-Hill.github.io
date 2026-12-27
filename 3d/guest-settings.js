@@ -89,6 +89,7 @@ const NOOK = {
     'top-line',     // The list of views, and the day, dusk and night button beside the weather
     'tour',         // The nine-stop tour, with this version's own words below
     'share',        // The share button
+    'full-screen',  // Full screen, at the end of the list of views
     'in-view',      // Skips plants and ground that are out of sight, so walking stays smooth
     'far-away',     // Draws distant plants more simply while you walk
     'guest-moments', // the tour's ending for guests, and the safety button during the tour and the little moments
@@ -107,7 +108,12 @@ const NOOK = {
     'paper-cards',  // torn paper cards with a native plant or animal
     'film-look',    // the handmade film set look
     'true-details', // colours and small things matched to the 2025 videos
+    'front-blinds', // The rolled-up blinds on the front windows and the doors
     'thryptomene',  // Grampians thryptomene in the kitchen vase, the jugs and the bud vase
+    'morning-mist', // Mist over the pond and paddock at first light
+    'pond-glitter', // Low sun on the pond at golden hour
+    'rocks',        // Weathered honey sandstone on the big rocks
+    'fire-wood',    // An armful of split wood and kindling beside the fire bowl
     'wake-up',      // wake up here, in The Nest
     'light-fire',   // light the fire at the bench across the creek
     'marshmallow',  // toast a marshmallow over that fire
@@ -116,17 +122,20 @@ const NOOK = {
     'star-box',     // The stargazing box on the cushion by the TV
     'stargazing',   // Take a head torch out to the lawn and find what is up tonight
     'review-stars', // Every Google review as a star, and six Nook shapes threaded between them
-    'skylight',     // Stars through the skylight, from the Book Nook sofa
+    'loft-seats',   // The blanket and book, and the covers and tea, for the moment below
+    'skylight',     // Sunset to stars, from the Book Nook or The Nest
     'tea-hands',    // the two hands that hold the mug
     'tea-walk',     // a cuppa in the garden, from the kettle to the bench
     'light-load',   // simpler rooms from across the garden
     'feet-in-pond', // feet in the pond, from the end of the deck
     'picnic',       // A picnic on the rug, out on the open grass
     'sunshower',    // Rain with the sun out, over the pond and garden
+    'rainy-day',    // A rainy afternoon in, by the upstairs window
     'moments-menu', // The Nook moments button, and the page that lists every moment
     'step-back',    // The phone's own Back button closes what is open before it leaves the page
     'lamp-wake',    // at dusk the lamps come on one at a time
     'sunbeam',      // the sun through the glass, on the floor and bricks
+    'book-nook',    // The reading sofa's red velvet, and its ceiling light turned down low after dark
     'butterflies',  // butterflies over the garden flowers, by day and in season
     'hikes-book',   // The hikes and attractions book on the Book Nook seat, and its pages
     'story-book',   // The Nook Story on the Book Nook throw. Opens the online book at /story
@@ -137,14 +146,19 @@ const NOOK = {
     'night-life',   // After dark: a sugar glider in the old gum
     'frogmouth',    // After dark: a tawny frogmouth, still as the limb it sits on
     'pond-frogs',   // After dark: frogs calling at the pond, by season
+    'boobook',      // A boobook calling from the trees after dark
     'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
     'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
     'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
+    'nature-list',  // The nature guide: every animal and plant, one line each. Add more here
+    'nature-plates',  // The nature guide's own drawings
+    'nature-guide',  // The nature guide itself, and tapping a plant in the garden
     'start',        // Opens the view and starts everything
     'guide',        // The button guide
     'paper-menus',  // every menu on torn paper, edge to edge on phones
     'paper-buttons', // torn scraps for floating buttons, ink for the ones on a page
     'paper-ink',    // the handwriting, and the balance of each card
+    'moment-page',  // A torn notebook page slides over while a Nook moment gets ready
     'bird-cards',   // Each bird's card as a page from a field guide
   ]
 };
