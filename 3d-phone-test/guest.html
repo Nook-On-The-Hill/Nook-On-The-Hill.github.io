@@ -103,40 +103,53 @@ if(/[?&]check=1/.test(location.search)){window.__w={t:0,n:0};(function(){var r=w
 })();
 </script>
 <script>
-// Phone test only, with ?check=1: stands by the creek, switches one thing off at a time and lists how smooth each is. Sends nothing anywhere
+// Phone test only, with ?check=1: walks back and forth by the pergola, where it was seen to be slow, in each look, switching one thing at a time, then asks for a real walk with the joysticks. Sends nothing anywhere
 if (/[?&]check=1/.test(location.search)) (function () {
-  var box = document.createElement('div'), css = document.createElement('style'), lines = [], G = function (c) { return new Function(c)(); };
-  box.id = 'chkBox'; box.style.cssText = 'position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));z-index:999999;background:#F6EAD0;color:#1d1a16;font:14px/1.42 -apple-system,Roboto,sans-serif;padding:10px 12px;border-radius:10px;pointer-events:none;box-shadow:0 2px 14px rgba(0,0,0,.35)'; document.documentElement.append(css); document.body.append(box); document.getElementById('tryBox').style.display = 'none';
-  var NOGLASS = '.stick::before,.stick i{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.stick{filter:none!important}', NOTHING = 'body>*:not(#stage):not(#chkBox),#stage>*:not(canvas){display:none!important}';
+  var REAL = /[?&]real=1/.test(location.search), KEY = 'nookWalkCheck', box = document.createElement('div'), css = document.createElement('style'), rows = [], G = function (c) { return new Function(c)(); }, raw = window.requestAnimationFrame, N = 16, shadows = 0;
+  box.id = 'chkBox'; box.style.cssText = 'position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));z-index:999999;background:#F6EAD0;color:#1d1a16;font:13px/1.36 -apple-system,Roboto,sans-serif;padding:9px 12px;border-radius:10px;pointer-events:none;box-shadow:0 2px 14px rgba(0,0,0,.35)'; document.documentElement.append(css); document.body.append(box); document.getElementById('tryBox').style.display = 'none';
+  var NOGLASS = '.stick::before,.stick i{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.stick{filter:none!important}';
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function show(t) { box.innerHTML = t; }
-  function rate(ms) { return new Promise(function (r) { var n = 0, a = 0, raw = window.requestAnimationFrame; (function f(t) { if (t) { if (!a) { a = t; window.__w.t = 0; } else n++; if (t - a > ms) return r([n * 1000 / (t - a), window.__w.t / n]); } raw(f); })(); }); }
-  async function one(name, on, off, style) { css.textContent = style || ''; if (on) G(on); await wait(600); var q = await rate(1500); css.textContent = ''; if (off) G(off); lines.push('<div style="display:flex;gap:10px"><span style="flex:1">' + name + '</span><b>' + Math.round(q[0]) + '</b><span style="width:52px;text-align:right">' + q[1].toFixed(0) + ' ms</span></div>'); show('<b>Speed check</b>, about 40 seconds. Please don\u2019t touch the screen<br>' + lines.length + ' of 13'); }
+  // pictures a second, and how long the slowest tenth of them took
+  function rate(ms) { return new Promise(function (r) { var n = 0, a = 0, l = 0, L = []; (function f(t) { if (t) { if (!a) a = t; else { n++; L.push(t - l); } l = t; if (t - a > ms) { L.sort(function (x, y) { return x - y; }); return r([Math.round(n * 1000 / (t - a)), Math.round(L[Math.floor(L.length * .9)])]); } } raw.call(window, f); })(); }); }
+  function state() { return G('return film?"step "+film.tier+(film.locked?" (gave up)":"")+", sharpness "+ratio.toFixed(2):"no lens, sharpness "+ratio.toFixed(2)'); }
+  function said() { show('<b>Walking speed check</b>, ' + (REAL ? 'new look, 1 of 2' : 'today\u2019s look, 2 of 2') + '<br>Please don\u2019t touch the screen yet. ' + rows.length + ' of ' + N); }
+  async function one(name, on, off, style, ms) { css.textContent = style || ''; G('__home()'); if (on) G(on); await wait(1200); var q = await rate(ms || 2200); css.textContent = ''; if (off) G(off); rows.push([name].concat(q)); said(); }
+  function tap(words) { return new Promise(function (r) { var b = document.createElement('button'); b.type = 'button'; b.id = 'chkGo'; b.textContent = words; b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:999999;padding:20px 30px;border:0;border-radius:14px;background:#1d1a16;color:#F6EAD0;font:600 18px -apple-system,Roboto,sans-serif'; b.onclick = function () { b.remove(); r(); }; document.body.append(b); }); }
+  function browser() { var u = navigator.userAgent, m = u.match(/CriOS\/(\d+)/); if (m) return 'Chrome ' + m[1] + ' on iPhone'; if (/iPhone|iPad/.test(u)) { m = u.match(/Version\/([\d.]+)/); return 'Safari ' + (m ? m[1] : ''); } m = u.match(/SamsungBrowser\/(\d+)/); if (m) return 'Samsung ' + m[1]; m = u.match(/Chrome\/(\d+)/); return 'Chrome ' + (m ? m[1] : '') + (/Android/.test(u) ? ' on Android' : ''); }
   (async function () {
-    show('<b>Speed check</b><br>Opening');
+    show('<b>Walking speed check</b><br>Opening');
     while (!(window.openTimes && window.openTimes().firstPicture) || document.getElementById('poster')) await wait(200);
-    await wait(900); ['gdLook', 'gdSkip'].forEach(function (i) { var e = document.getElementById(i); if (e) e.click(); }); await wait(2600);
-    var was = G('return (film?"step "+film.tier+(film.locked?" locked":""):"no lens")+", sharpness "+ratio.toFixed(2)'), S = G('return Math.min(ratio,1.5)');
-    // the guide's own smoothing is held still, so every line is drawn the same way
-    G('ease=function(){};sharpness(' + S + ');if(film)film.level=2;controls.autoRotate=false');
-    await one('Opening view');
-    G("walk={p:camera.position.clone(),t:controls.target.clone()};sticks=wantSticks=true;var x=-15.6,z=-.25,y=floorAt(x,z,hill(x,z)+.2)+EYE,a=V3(x,y,z);start(a,a.clone().addScaledVector(V3(1,-.12,.12).normalize(),ARM),0)"); await wait(1900);
-    await one('By the creek, all on');
+    await wait(600); ['gdLook', 'gdSkip'].forEach(function (i) { var e = document.getElementById(i); if (e) e.click(); });
+    show('<b>Walking speed check</b>, ' + (REAL ? 'new look, 1 of 2' : 'today\u2019s look, 2 of 2') + '<br>Sound will play. It takes about a minute and a half.'); await tap(REAL ? 'Tap to start' : 'Tap for part 2');
+    G('if(!soundOn)setSound(true);wakeSound();controls.autoRotate=false;var R=renderer.shadowMap,w=R.render;R.render=function(a,b,c){if(R.enabled&&(R.autoUpdate||R.needsUpdate)&&a.length)window.__sh=(window.__sh||0)+1;return w.call(R,a,b,c)};walk={p:camera.position.clone(),t:controls.target.clone()};var at=function(x,z,dx,dy,dz){sticks=wantSticks=true;push2.mx=push2.my=push2.lx=push2.ly=0;var y=floorAt(x,z,hill(x,z)+.2)+EYE,a=V3(x,y,z);start(a,a.clone().addScaledVector(V3(dx,dy,dz).normalize(),ARM),0);window.__go=1};window.__flat=function(on){var F=window.__fl;if(!F){F=window.__fl=[0,1,2].map(function(){return new THREE.MeshBasicMaterial({color:0x5c7a34,side:THREE.DoubleSide,fog:false})})}scene.traverse(function(o){if(on&&o.isMesh&&o.material===leafM){o.userData.lm=1;o.material=F[o.isInstancedMesh?o.instanceColor?2:1:0]}else if(!on&&o.userData.lm){o.material=leafM;delete o.userData.lm}})};window.__home=function(){at(-11.4,-1.7,5.9,0,2.2)};window.__sky=function(){at(-11.4,-1.7,5.9,5.6,2.2)};window.__creek=function(){at(-15.6,-.25,1,-.12,.12)};var d=1;setInterval(function(){if(window.__go){d=-d;push2.my=.4*d;push2.lx=.12*d}},800)');
+    window.__sh = 0; said(); await wait(700); window.__sh = 0; var t0 = performance.now(); await one('As visitors get it', '', '', '', 5000); shadows = window.__sh * 1000 / (performance.now() - t0); var after = state();
+    // from here the guide's own smoothing is held still, so every line is drawn the same way
+    G('ease=function(){};if(film)film.level=2;sharpness(Math.min(devicePixelRatio,1.5))');
+    var S = 'sharpness(Math.min(devicePixelRatio,1.5))';
+    await one('Standing still', 'window.__go=0;push2.my=push2.lx=0');
+    await one('Looking at the sky', '__sky()');
+    await one('Walking, sound off', 'if(hum)hum.ctx.suspend()', 'if(hum)hum.ctx.resume()');
+    await one('With the numbers box', 'document.getElementById("tryBox").style.display=""', 'document.getElementById("tryBox").style.display="none"');
     await one('No joystick glass', '', '', NOGLASS);
-    await one('No buttons at all', '', '', NOTHING);
-    await one('No lens', 'film&&film.show(false)', 'film&&film.show(true)');
-    await one('Less sharp', 'sharpness(1)', 'sharpness(' + S + ')');
-    await one('Much less sharp', 'sharpness(.5)', 'sharpness(' + S + ')');
-    await one('Only things nearby', 'camera.far=14;camera.updateProjectionMatrix()', 'camera.far=window.__far;camera.updateProjectionMatrix()');
-    await one('Model hidden', 'scene.visible=false', 'scene.visible=true');
-    await one('Sound off', 'if(hum&&hum.ctx.state==="running"){hum.ctx.suspend();window.__snd=1}', 'if(window.__snd)hum.ctx.resume()');
-    await one('No lens, less sharp', 'film&&film.show(false);sharpness(1)', 'film&&film.show(true);sharpness(' + S + ')');
-    await one('By the creek again');
-    G('var o=opening();walk=null;sticks=wantSticks=false;fly=null;document.body.classList.remove("sticks","walking");camera.near=.5;camera.fov=lens();camera.updateProjectionMatrix();rules();controls.enabled=true;camera.position.copy(o[0]);controls.target.copy(o[1]);poster.settle();setHint()'); await wait(600);
-    await one('Opening view again');
-    show('<b>Speed check done. Please take a screenshot</b><div style="display:flex;gap:10px;opacity:.75;font-size:12px"><span style="flex:1"></span><span>a second</span><span>own work</span></div>' + lines.join('') + '<div style="font-size:12px;margin-top:4px">' + innerWidth + ' x ' + innerHeight + ', ' + was + ', screen ' + devicePixelRatio + '<br>Opened in ' + (window.openTimes().firstPicture / 1000).toFixed(1) + ' s</div>'); window.__done = 1;
+    await one('No focus blur', 'if(film)film.level=1', 'if(film)film.level=2');
+    await one('No lens at all', 'if(film)film.show(false)', 'if(film)film.show(true)');
+    await one('Sharpness 1', 'sharpness(1)', S);
+    await one('Sharpness 0.75', 'sharpness(.75)', S);
+    await one('Leaves in flat colour', '__flat(1)', '__flat(0)');
+    await one('No leaves', 'leafM.visible=false', 'leafM.visible=true');
+    await one('All of those together', 'if(film)film.show(false);sharpness(.75);leafM.visible=false', 'if(film)film.show(true);leafM.visible=true;' + S, NOGLASS);
+    await one('Walking again');
+    await one('Walking by the creek', '__creek()');
+    // a real thumb on a real joystick, which nothing else here can stand in for
+    G('__home();window.__go=0;push2.my=push2.lx=0'); await wait(900); show('<b>Your turn.</b> Walk and look around with both joysticks for 8 seconds, starting now.');
+    var from = performance.now(); while (!G('return push2.mx||push2.my||push2.lx||push2.ly') && performance.now() - from < 20000) await wait(60);
+    if (performance.now() - from < 20000) rows.push(['You walking, thumbs on'].concat(await rate(7000))); else rows.push(['You walking, thumbs on', '-', '-']);
+    var me = {rows: rows, after: after, sh: shadows.toFixed(1), open: (window.openTimes().firstPicture / 1000).toFixed(1)};
+    if (REAL) { sessionStorage.setItem(KEY, JSON.stringify(me)); show('<b>Halfway.</b> Loading today\u2019s look'); await wait(500); location.replace('guest.html?check=1'); return; }
+    var a = JSON.parse(sessionStorage.getItem(KEY) || 'null'), cell = function (q) { return '<b style="width:34px;text-align:right">' + (q ? q[1] : '-') + '</b><span style="width:42px;text-align:right;opacity:.75">' + (q ? q[2] : '-') + '</span>'; };
+    show('<b>Done. Please take a screenshot</b><div style="display:flex;gap:4px;font-size:11px;opacity:.8"><span style="flex:1">a second, then slowest ms</span><span style="width:80px;text-align:right">New look</span><span style="width:80px;text-align:right">Today\u2019s</span></div>' + me.rows.map(function (q, i) { return '<div style="display:flex;gap:4px"><span style="flex:1">' + q[0] + '</span>' + cell(a && a.rows[i]) + cell(q) + '</div>'; }).join('') + '<div style="font-size:11px;margin-top:4px">' + [['New look', a], ['Today\u2019s', me]].map(function (q) { return q[1] ? q[0] + ': ' + q[1].after + ', shadows ' + q[1].sh + ' a second, opened ' + q[1].open + ' s' : ''; }).join('<br>') + '<br>' + browser() + ', ' + innerWidth + ' x ' + innerHeight + ', screen ' + devicePixelRatio + '</div>'); window.__done = 1;
   })().catch(function (e) { show('<b>Speed check stopped</b><br>' + e.message); window.__done = 2; });
-  var t = setInterval(function () { try { window.__far = G('return camera.far'); clearInterval(t); } catch (e) {} }, 300);
 })();
 </script>
 </body>
