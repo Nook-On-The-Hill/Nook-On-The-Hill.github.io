@@ -3,7 +3,11 @@
 <head>
 <script>
 // Phone test only, with ?check=1: adds up the guide's own work in each frame
-if(/[?&]check=1/.test(location.search)){window.__w={t:0,n:0};(function(){var r=window.requestAnimationFrame;window.requestAnimationFrame=function(f){return r.call(window,function(t){var a=performance.now();try{f(t)}finally{window.__w.t+=performance.now()-a}})}})()}
+if(/[?&]check=1/.test(location.search)){window.__w={t:0,n:0};(function(){var r=window.__raw=window.requestAnimationFrame;
+// while __hold is a list, nothing is drawn: every waiting picture is kept until the rest is over
+window.requestAnimationFrame=function(f){if(window.__hold){window.__hold.push(f);return 0}return r.call(window,function(t){if(window.__hold){window.__hold.push(f);return}var a=performance.now();try{f(t)}finally{window.__w.t+=performance.now()-a}})};
+// a stray touch would start the sound, so it is counted and goes no further
+['pointerdown','mousedown','touchstart','pointerup','touchend','click'].forEach(function(k){addEventListener(k,function(e){if(window.__letTouch||window.__done||!e.isTrusted)return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(k==='pointerdown')dispatchEvent(new Event('touched'))},{capture:true,passive:false})})})()}
 </script>
 
 <meta charset="utf-8">
@@ -103,55 +107,68 @@ if(/[?&]check=1/.test(location.search)){window.__w={t:0,n:0};(function(){var r=w
 })();
 </script>
 <script>
-// Phone test only, with ?check=1: walks back and forth by the pergola, where it was seen to be slow, in each look, switching one thing at a time, then asks for a real walk with the joysticks. Sends nothing anywhere
+// Phone test only, with ?check=1: finds out whether the phone or the page causes the slowdown. No touch and no sound unless it asks. Saves each line on this phone only and sends nothing anywhere
 if (/[?&]check=1/.test(location.search)) (function () {
-  var REAL = /[?&]real=1/.test(location.search), KEY = 'nookWalkCheck', box = document.createElement('div'), css = document.createElement('style'), rows = [], G = function (c) { return new Function(c)(); }, raw = window.requestAnimationFrame, N = 19, shadows = 0;
-  box.id = 'chkBox'; box.style.cssText = 'position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));z-index:999999;background:#F6EAD0;color:#1d1a16;font:13px/1.36 -apple-system,Roboto,sans-serif;padding:9px 12px;border-radius:10px;pointer-events:none;box-shadow:0 2px 14px rgba(0,0,0,.35)'; document.documentElement.append(css); document.body.append(box);
-  var NODOTS = '#dots,.birdtag{display:none!important}', NOBOX = '#tryBox{display:none!important}', NOGLASS = '.stick::before,.stick i{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.stick{filter:none!important}';
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function show(t) { box.innerHTML = t; }
-  // pictures a second, and how long the slowest tenth of them took
-  function rate(ms) { return new Promise(function (r) { var n = 0, a = 0, l = 0, L = []; (function f(t) { if (t) { if (!a) a = t; else { n++; L.push(t - l); } l = t; if (t - a > ms) { L.sort(function (x, y) { return x - y; }); return r([Math.round(n * 1000 / (t - a)), Math.round(L[Math.floor(L.length * .9)])]); } } raw.call(window, f); })(); }); }
-  function state() { return G('return film?"step "+film.tier+(film.locked?" (gave up)":"")+", sharpness "+ratio.toFixed(2):"no lens, sharpness "+ratio.toFixed(2)'); }
-  function said() { show('<b>Walking speed check</b>, ' + (REAL ? 'new look, 1 of 2' : 'today\u2019s look, 2 of 2') + '<br>Please don\u2019t touch the screen yet. ' + rows.length + ' of ' + N); }
-  async function one(name, on, off, style, ms) { css.textContent = style || ''; G('__home()'); if (on) G(on); await wait(1200); var q = await rate(ms || 2200); css.textContent = ''; if (off) G(off); rows.push([name].concat(q)); said(); }
-  function tap(words) { return new Promise(function (r) { var b = document.createElement('button'); b.type = 'button'; b.id = 'chkGo'; b.textContent = words; b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:999999;padding:20px 30px;border:0;border-radius:14px;background:#1d1a16;color:#F6EAD0;font:600 18px -apple-system,Roboto,sans-serif'; b.onclick = function () { b.remove(); r(); }; document.body.append(b); }); }
-  function browser() { var u = navigator.userAgent, m = u.match(/CriOS\/(\d+)/); if (m) return 'Chrome ' + m[1] + ' on iPhone'; if (/iPhone|iPad/.test(u)) { m = u.match(/Version\/([\d.]+)/); return 'Safari ' + (m ? m[1] : ''); } m = u.match(/SamsungBrowser\/(\d+)/); if (m) return 'Samsung ' + m[1]; m = u.match(/Chrome\/(\d+)/); return 'Chrome ' + (m ? m[1] : '') + (/Android/.test(u) ? ' on Android' : ''); }
+  var KEY = 'nookRestCheck', G = function (c) { return new Function(c)(); }, raw = window.__raw, Q = window.__quick || 1, st, box, note, D = document;
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  if (/[?&]new=1/.test(location.search)) { localStorage.removeItem(KEY); history.replaceState(null, '', location.pathname + location.search.replace(/[?&]new=1/, '')); }
+  st = load() || {stage: 0, out: [], going: '', trips: 0, touched: 0, began: Date.now()};
+  // a line was under way when this page last went: the tab restarted by itself
+  if (st.going) { st.trips++; st.out.push('!! The page restarted by itself during: ' + st.going + (st.part ? '. Seconds so far: ' + st.part : '')); st.going = ''; st.part = ''; st.stage++; if (st.trips > 3) st.stage = 9; save(); }
+  var REAL = /[?&]real=1/.test(location.search), wantReal = st.stage !== 3;
+  if (st.stage < 4 && REAL !== wantReal) { location.replace('guest.html?' + (wantReal ? 'real=1&' : '') + 'check=1'); return; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms / Q); }); }
+  box = D.createElement('div'); box.id = 'chkBox'; box.style.cssText = 'position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));z-index:999999;background:#1d1a16;color:#F6EAD0;font:600 19px/1.35 -apple-system,Roboto,sans-serif;padding:14px 16px;border-radius:12px;text-align:center'; D.body.append(box); D.getElementById('tryBox').style.display = 'none';
+  function say(big, small) { box.innerHTML = big + '<div style="font-weight:400;font-size:15px;margin-top:4px">' + small + '</div>'; }
+  var LEFT = [10, 7, 6, 3]; function leave(words) { say('LEAVE THE PHONE ALONE', words + '<br>Part ' + (st.stage + 1) + ' of 4. About ' + LEFT[Math.min(st.stage, 3)] + ' minutes left or less.'); }
+  function browser() { var u = navigator.userAgent, m = u.match(/CriOS\/(\d+)/); if (m) return 'Chrome ' + m[1] + ' on iPhone'; m = u.match(/Version\/([\d.]+)/); if (/iPhone|iPad/.test(u)) return 'Safari ' + (m ? m[1] : ''); m = u.match(/Chrome\/(\d+)/); return 'Chrome ' + (m ? m[1] : '') + (/Android/.test(u) ? ' on Android' : ''); }
+  // how long the graphics chip takes to finish everything asked of it so far. Asked once a second, nothing extra is drawn
+  function chip() { try { var g = G('return renderer.getContext()'), s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); g.flush(); return new Promise(function (r) { (function look() { var v = g.getSyncParameter(s, g.SYNC_STATUS); if (v === g.SIGNALED || performance.now() - t > 900) { g.deleteSync(s); r(Math.round(performance.now() - t)); } else setTimeout(look, 2); })(); }); } catch (e) { return Promise.resolve('?'); } }
+  var clock = 0;
+  // draws and writes down pictures a second. Stops a few seconds after a drop, or at the longest time
+  async function run(name, most, after) {
+    st.going = name; save(); var S = [], W = [], C = [], low = 0, drop = 0, t0 = performance.now();
+    for (var i = 0; i < most; i++) {
+      window.__w.t = 0; chip().then(function (v) { C.push(v); });
+      var f = await new Promise(function (r) { var n = 0, a = 0; (function c(t) { if (t) { if (!a) a = t; else n++; if (t - a >= 1000 / Q) return r([n * 1000 / (t - a), n]); } raw.call(window, c); })(); });
+      var v = Math.round(window.__fakeRate ? window.__fakeRate(name, i, st.stage, REAL) : f[0]); S.push(v); W.push(window.__w.t / Math.max(f[1], 1)); if (i % 8 === 7) { st.part = S.join(' '); save(); }
+      low = v < 45 ? low + 1 : 0; if (!drop && low === 3) { drop = i - 1; } if (after && drop && i >= drop + after) break;
+    }
+    var three = S.slice(0, 3).reduce(function (a, b) { return a + b; }, 0) / Math.min(3, S.length), mid = function (l) { l = l.filter(function (q) { return typeof q === 'number'; }).sort(function (a, b) { return a - b; }); return l.length ? l[l.length >> 1] : '?'; }, h = drop ? drop - 1 : S.length, fast = three >= 45, own = function (a, b) { var l = W.slice(a, b); return l.length ? mid(l).toFixed(1) : '-'; }, gp = function (a, b) { var l = C.slice(a, b); return l.length ? mid(l) : '-'; };
+    st.out.push(name + ': ' + (!drop ? 'held for ' + S.length + ' s' : fast ? 'dropped after ' + (drop - 1) + ' s' : 'slow from the start') + '\n   ' + S.join(' ') + '\n   own work ' + own(0, h || 1) + (drop && fast ? ' then ' + own(h) : '') + ' ms, chip ' + gp(0, h || 1) + (drop && fast ? ' then ' + gp(h) : '') + ' ms'); st.going = ''; st.part = ''; save(); return {drop: !!drop, fast: fast};
+  }
+  var calm = D.createElement('style');
+  async function rest(s) { leave('Resting for ' + s + ' seconds. The picture freezes, that\u2019s meant to happen.'); await wait(300); st.going = 'resting ' + s + ' s'; save(); calm.textContent = '*,*::before,*::after{animation-play-state:paused!important;transition:none!important}'; D.head.append(calm); window.__hold = []; await wait(s * 1000); var q = window.__hold; window.__hold = null; calm.remove(); q.forEach(function (f) { window.requestAnimationFrame(f); }); st.going = ''; save(); leave('Drawing.'); await wait(300); }
+  function set(q) { G('sharpness(' + q + ')'); }
+  function smooth(n) { G('renderer.capabilities.maxSamples=' + n + ';sharpness(1.49);'); }
+  async function ready() {
+    say('LEAVE THE PHONE ALONE', 'Opening'); while (!(window.openTimes && window.openTimes().firstPicture) || D.getElementById('poster')) await wait(100);
+    G('soundOn=false'); ['gdLook', 'gdSkip'].forEach(function (i) { var e = D.getElementById(i); if (e) e.click(); });
+    // the pergola, facing the climbers. Every setting is made before the clock starts
+    G('controls.autoRotate=false;ease=function(){};if(film)film.level=2;sharpness(Math.min(devicePixelRatio,1.5));walk={p:camera.position.clone(),t:controls.target.clone()};sticks=wantSticks=true;var x=-11.4,z=-1.7,y=floorAt(x,z,hill(x,z)+.2)+EYE,a=V3(x,y,z);start(a,a.clone().addScaledVector(V3(5.9,0,2.2).normalize(),ARM),0)');
+    leave('Drawing.'); await wait(1200); st.out.push('   [page opened in ' + (window.openTimes().firstPicture / 1000).toFixed(1) + ' s, this part began ' + (performance.now() / 1000).toFixed(1) + ' s after loading, ' + Math.round((Date.now() - st.began) / 1000) + ' s into the check, sound engine ' + (G('return hum?hum.ctx.state:"never made"')) + ']'); save();
+  }
+  function tapped(words) { say('TAP THE BUTTON', 'Then leave the phone alone again.'); return new Promise(function (r) { var b = D.createElement('button'); b.type = 'button'; b.id = 'chkGo'; b.textContent = words; b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:999999;width:80%;padding:28px 20px;border:4px solid #F6EAD0;border-radius:16px;background:#B3261E;color:#fff;font:700 24px -apple-system,Roboto,sans-serif'; b.onclick = function () { b.remove(); r(); }; D.body.append(b); }); }
+  async function rests(tag) { var a = [], q; for (var s of [10, 30]) { await rest(s); q = await run(tag + 'after a ' + s + ' s rest, no reload', 45, 5); a.push(q.fast); } if (!a[0] && !a[1]) { await rest(60); await run(tag + 'after a 60 s rest, no reload', 45, 5); } }
+  function next() { window.__leaving = 1; st.stage++; save(); location.replace('guest.html?' + (st.stage !== 3 ? 'real=1&' : '') + 'check=1'); }
+  function finish() {
+    window.__hold = window.__hold || []; var head = 'NOOK SPEED CHECK 3, ' + new Date(st.began).toLocaleString('en-AU') + '\n' + browser() + ', ' + innerWidth + ' x ' + innerHeight + ', screen ' + devicePixelRatio + '\nPergola, facing the climbers, standing still, self-adjusting off. One number a second.\nTouches during the check: ' + st.touched + ', times the page restarted by itself: ' + st.trips + (st.away ? ', times you left the page: ' + st.away : '') + '\n\n', text = head + st.out.join('\n');
+    box.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#F6EAD0;color:#1d1a16;font:16px/1.4 -apple-system,Roboto,sans-serif;padding:max(18px,env(safe-area-inset-top)) 16px 18px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box'; box.innerHTML = '<div style="font-weight:700;font-size:26px">FINISHED</div><div id="chkSay">Tap Copy results, then paste them into the chat.</div><button type="button" id="chkCopy" style="padding:20px;border:0;border-radius:14px;background:#1d1a16;color:#F6EAD0;font:700 20px -apple-system,Roboto,sans-serif">Copy results</button><textarea id="chkText" readonly style="flex:1;min-height:0;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #1d1a16;border-radius:10px;background:#fff;color:#1d1a16"></textarea>';
+    var t = D.getElementById('chkText'), said = D.getElementById('chkSay'); t.value = text; D.getElementById('chkCopy').onclick = async function () { try { await navigator.clipboard.writeText(text); } catch (e) { t.focus(); t.select(); t.setSelectionRange(0, text.length); if (!D.execCommand('copy')) { said.textContent = 'Couldn\u2019t copy by itself. The text is selected, so choose Copy.'; return; } } said.textContent = 'Copied. Paste it into the chat.'; }; window.__done = 1;
+  }
+  D.addEventListener('visibilitychange', function () { if (D.hidden && st.stage < 4 && !window.__leaving) { st.away = (st.away || 0) + 1; st.out.push('!! You left the page here'); save(); } });
+  addEventListener('touched', function () { st.touched++; save(); });
+  try { if (st.stage < 4 && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
   (async function () {
-    show('<b>Walking speed check</b><br>Opening');
-    while (!(window.openTimes && window.openTimes().firstPicture) || document.getElementById('poster')) await wait(200);
-    await wait(600); ['gdLook', 'gdSkip'].forEach(function (i) { var e = document.getElementById(i); if (e) e.click(); });
-    show('<b>Walking speed check</b>, ' + (REAL ? 'new look, 1 of 2' : 'today\u2019s look, 2 of 2') + '<br>Sound will play. It takes about a minute and a half.'); await tap(REAL ? 'Tap to start' : 'Tap for part 2');
-    G('if(!soundOn)setSound(true);wakeSound();controls.autoRotate=false;var R=renderer.shadowMap,w=R.render;R.render=function(a,b,c){if(R.enabled&&(R.autoUpdate||R.needsUpdate)&&a.length)window.__sh=(window.__sh||0)+1;return w.call(R,a,b,c)};walk={p:camera.position.clone(),t:controls.target.clone()};var at=function(x,z,dx,dy,dz){sticks=wantSticks=true;push2.mx=push2.my=push2.lx=push2.ly=0;var y=floorAt(x,z,hill(x,z)+.2)+EYE,a=V3(x,y,z);start(a,a.clone().addScaledVector(V3(dx,dy,dz).normalize(),ARM),0);window.__go=1};window.__flat=function(on){var F=window.__fl;if(!F){F=window.__fl=[0,1,2].map(function(){return new THREE.MeshBasicMaterial({color:0x5c7a34,side:THREE.DoubleSide,fog:false})})}scene.traverse(function(o){if(on&&o.isMesh&&o.material===leafM){o.userData.lm=1;o.material=F[o.isInstancedMesh?o.instanceColor?2:1:0]}else if(!on&&o.userData.lm){o.material=leafM;delete o.userData.lm}})};window.__home=function(){at(-11.4,-1.7,5.9,0,2.2)};window.__sky=function(){at(-11.4,-1.7,5.9,5.6,2.2)};window.__creek=function(){at(-15.6,-.25,1,-.12,.12)};var d=1;setInterval(function(){if(window.__go){d=-d;push2.my=.4*d;push2.lx=.12*d}},800)');
-    window.__sh = 0; said(); await wait(700); window.__sh = 0; var t0 = performance.now(); G('__home()'); await wait(1300); G('window.__go=0;push2.my=push2.lx=0'); box.style.display='none'; window.__w.t=window.__w.n=0; await wait(300); var w0=window.__w.t, f0=0; (function c(){f0++; if(box.style.display) raw.call(window,c);})(); var plain = await rate(10000), own = (window.__w.t-w0)/Math.max(f0,1); rows.push(['The plain guide, held still'].concat(plain)); box.style.display=''; said(); await one('The plain guide, walking', '', '', '', 5000); shadows = window.__sh * 1000 / (performance.now() - t0); var after = state();
-    // from here the guide's own smoothing is held still, so every line is drawn the same way
-    G('ease=function(){};if(film)film.level=2;sharpness(Math.min(devicePixelRatio,1.5))');
-    var S = 'sharpness(Math.min(devicePixelRatio,1.5))';
-    await one('Standing still', 'window.__go=0;push2.my=push2.lx=0');
-    await one('Looking at the sky', '__sky()');
-    await one('Walking, everything on');
-    await one('Walking, sound off', 'if(hum)hum.ctx.suspend()', 'if(hum)hum.ctx.resume()');
-    await one('Numbers box hidden', '', '', NOBOX);
-    await one('Dots and bird labels hidden', '', '', NODOTS);
-    await one('No joystick glass', '', '', NOGLASS);
-    await one('No focus blur', 'if(film)film.level=1', 'if(film)film.level=2');
-    await one('No lens at all', 'if(film)film.show(false)', 'if(film)film.show(true)');
-    await one('Sharpness 1', 'sharpness(1)', S);
-    await one('Sharpness 0.75', 'sharpness(.75)', S);
-    await one('Leaves in flat colour', '__flat(1)', '__flat(0)');
-    await one('No leaves', 'leafM.visible=false', 'leafM.visible=true');
-    await one('All of those together', 'if(film)film.show(false);sharpness(.75);leafM.visible=false', 'if(film)film.show(true);leafM.visible=true;' + S, NOGLASS + NODOTS + NOBOX);
-    await one('Walking again');
-    await one('Walking by the creek', '__creek()');
-    // a real thumb on a real joystick, which nothing else here can stand in for
-    G('__home();window.__go=0;push2.my=push2.lx=0'); await wait(900); show('<b>Your turn.</b> Walk and look around with both joysticks for 8 seconds, starting now.');
-    var from = performance.now(); while (!G('return push2.mx||push2.my||push2.lx||push2.ly') && performance.now() - from < 20000) await wait(60);
-    if (performance.now() - from < 20000) rows.push(['You walking, thumbs on'].concat(await rate(7000))); else rows.push(['You walking, thumbs on', '-', '-']);
-    var me = {rows: rows, after: after, sh: shadows.toFixed(1), own: own.toFixed(1), open: (window.openTimes().firstPicture / 1000).toFixed(1)};
-    if (REAL) { sessionStorage.setItem(KEY, JSON.stringify(me)); show('<b>Halfway.</b> Loading today\u2019s look'); await wait(500); location.replace('guest.html?check=1'); return; }
-    var a = JSON.parse(sessionStorage.getItem(KEY) || 'null'), cell = function (q) { return '<b style="width:34px;text-align:right">' + (q ? q[1] : '-') + '</b><span style="width:42px;text-align:right;opacity:.75">' + (q ? q[2] : '-') + '</span>'; };
-    css.textContent = NOBOX; show('<b>Done. Please take a screenshot</b><div style="display:flex;gap:4px;font-size:11px;opacity:.8"><span style="flex:1">a second, then slowest ms</span><span style="width:80px;text-align:right">New look</span><span style="width:80px;text-align:right">Today\u2019s</span></div>' + me.rows.map(function (q, i) { return '<div style="display:flex;gap:4px"><span style="flex:1">' + q[0] + '</span>' + cell(a && a.rows[i]) + cell(q) + '</div>'; }).join('') + '<div style="font-size:11px;margin-top:4px">' + [['New look', a], ['Today\u2019s', me]].map(function (q) { return q[1] ? q[0] + ': ' + q[1].after + ', shadows ' + q[1].sh + ' a second, own work ' + q[1].own + ' ms, opened ' + q[1].open + ' s' : ''; }).join('<br>') + '<br>' + browser() + ', ' + innerWidth + ' x ' + innerHeight + ', screen ' + devicePixelRatio + '</div>'); window.__done = 1;
-  })().catch(function (e) { show('<b>Speed check stopped</b><br>' + e.message); window.__done = 2; });
+    if (st.stage >= 4) return finish(); st.out.push(['PART 1, new look, no touch, no sound, sharpness 1.5', 'PART 2, new look, straight after a reload', 'PART 3, new look, reload then a 60 s rest', 'PART 4, today\u2019s look, reload then a 60 s rest'][st.stage]); await ready();
+    if (st.stage === 0) { var a = await run('Fresh page', 75, 8); if (a.drop) await rests('Then ');
+      else { window.__letTouch = true; await tapped('TAP HERE'); G('setSound(true)'); window.__letTouch = false; leave('Drawing, with sound.'); a = await run('After a tap, sound on', 60, 8); if (a.drop) await rests('Then '); } }
+    if (st.stage === 1) { await run('Sharpness 1.5', 45, 5); set(1); await wait(500); await run('Straight on at sharpness 1', 20); set(1.5); await wait(500); await run('Back at 1.5', 6); smooth(1); await wait(500); await run('Edge smoothing off, 1.49', 10); }
+    if (st.stage === 2) { set(1); await wait(500); await rest(60); await run('Sharpness 1, long hold', 60); }
+    if (st.stage === 3) { await rest(60); await run('Sharpness 1.5', 45, 5); set(1); await wait(500); await run('Straight on at sharpness 1', 20); }
+    next();
+  })().catch(function (e) { st.out.push('!! Stopped: ' + e.message); st.going = ''; st.stage++; save(); window.__leaving = 1; if (st.stage < 4) location.replace('guest.html?' + (st.stage !== 3 ? 'real=1&' : '') + 'check=1'); else finish(); });
 })();
 </script>
 </body>
