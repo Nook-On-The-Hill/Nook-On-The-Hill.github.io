@@ -1,4 +1,4 @@
-// ===== TEST: a cuppa in the garden =====
+// ===== a cuppa in the garden =====
 // "Make a cuppa" on the kitchen's card: tap the kettle, pick tea or coffee, then the garden wakes up with you. Everyone is still asleep.
 // Six stops: doorstep, path, creek bridge, pond, log and bench. Tap the next spot to stroll there, tap the mug to sip. There is no timer and no score.
 // Each sip wakes one more part of the garden and adds one more layer of sound. If you walk on without a sip, that part wakes by itself, so nobody is ever stuck. It ends with two mugs side by side on the bench.

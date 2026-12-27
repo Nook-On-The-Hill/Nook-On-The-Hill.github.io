@@ -1,4 +1,4 @@
-// ===== TEST: field notebook cards =====
+// ===== field notebook cards =====
 // Torn paper cards with a native plant or animal from the area on each tour stop. All drawn here, so there is nothing extra to load.
 const paper = (() => {
   // tour stop: drawing, common name, scientific name

@@ -1,4 +1,4 @@
-// ===== TEST: the two hands that hold the mug on the tea walk. Shaped on the device, a little at a time, while the kettle boils =====
+// ===== the two hands that hold the mug on the tea walk. Shaped on the device, a little at a time, while the kettle boils =====
 // two separate hands on a mug standing at 0,0,0 (holder sits at +z, looking down). Joints use real bone lengths, in metres
 const teaHands = (() => { const T = THREE, kept = {}, rad = Math.PI / 180, L = (d, r, y) => [-Math.cos(d * rad) * r, y, Math.sin(d * rad) * r], R = (d, r, y) => [Math.cos(d * rad) * r, y, Math.sin(d * rad) * r];
   const P = {

@@ -1,4 +1,4 @@
-// ===== TEST: one hand for every word =====
+// ===== one hand for every word =====
 // All the writing is in Waiting for the Sunrise by Kimberly Geswein , with the number 1 redrawn (SIL Open Font License, see shared/fonts).
 // The font is small for its size, so it is scaled up here once. Its numbers and capital K are smaller again, so they get a little more, to keep an address or Call 000 easy to read.
 { const P = 'body.paper', src = `src:url("shared/fonts/NookHand.ttf") format("truetype");font-weight:100 900;font-display:block`;

@@ -1,4 +1,4 @@
-// ===== TEST: run the bath =====
+// ===== run the bath =====
 // "Run the bath" on the outdoor bath's card: the taps run, the tub fills, the light goes, the candles catch, and you sink in under the stars.
 // The rest of the time the bath stays full, as before. This also gives the bath its real taps and a second candle on the tap post.
 let bathRun = null;
