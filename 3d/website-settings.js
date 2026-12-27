@@ -107,10 +107,10 @@ const NOOK = {
     'sunshower',    // Rain with the sun out, over the pond and garden
     'moments-menu', // The Nook moments button, and the page that lists every moment
     'step-back',    // The phone's own Back button closes what is open before it leaves the page
-    'built-steps',  // See it built, every step, its words and where you stand
-    'built-rooms',  // See it built, the rooms, board by board
+    'built-steps', // See it built, every step, its words and where you stand
+    'built-rooms', // See it built, the rooms, board by board
     'built-stages', // See it built, the pieces and when each one arrives
-    'see-it-built', // See it built, the ink dial that turns them
+    'see-it-built', // See it built, the ink dial that turns them. Take out this line and the three above to switch it off
     'lamp-wake',    // at dusk the lamps come on one at a time
     'sunbeam',      // the sun through the glass, on the floor and bricks
     'butterflies',  // butterflies over the garden flowers, by day and in season
@@ -120,6 +120,7 @@ const NOOK = {
     'frogmouth',    // After dark: a tawny frogmouth, still as the limb it sits on
     'pond-frogs',   // After dark: frogs calling at the pond, by season
     'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
+    'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
     'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
     'start',        // Opens the view and starts everything
     'track-taps',   // What gets passed on, and the names used
