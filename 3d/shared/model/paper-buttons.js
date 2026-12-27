@@ -19,7 +19,7 @@
   const G = '#1c1a18', CH = '#fbeed6', OCH = '#1c1a18', P = 'body.paper ', all = (list, end = '') => list.split(',').map(s => P + s.trim() + end).join(',');
   const tint = (w, h, c, r) => `background:${pencil(w, h, '', c, r)} center/100% 100% no-repeat border-box!important`;   // shading is one whole picture, since Safari shows the joins in a frame
   const frame = (img, s, out) => `border-image:${img} ${s} fill/${s}px/${out}px stretch!important`;
-  const SMALL = '.snd,.play,.safe,.tools .round,.tourX,#bathX,#fireX', LONG = '.exit,.viewB,.above,.back,.askPill,.book:not(#tourBook),#wakeX,#cupX,#pondX,#picX,#shwX,#cupP button,#fireS,.hint,.nowB,.shareMsg,.bnBtn', DRAW = '.gdGo button:not(#gdSkip),.tourGo button,.sheet .act,.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,.visit,.hkGo button', MAIN = '.gdGo #gdTour:not(#gdSkip),.gdGo #gdNext:not(#gdSkip),#tourNext,#tourBook,.sheet .act:not(.alt),.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,.visit,.hkGo .nx', BOX = '.sheet .birdList button,.sheet .ask';
+  const SMALL = '.snd,.play,.safe,.tools .round,.tourX', LONG = '.exit,.viewB,.above,.back,.askPill,.book:not(#tourBook),#wakeX,#bathX,#fireX,#cupX,#pondX,#picX,#shwX,#cupP button,#fireS,.hint,.nowB,.shareMsg,.bnBtn', DRAW = '.gdGo button:not(#gdSkip),.tourGo button,.sheet .act,.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,.visit,.hkGo button', MAIN = '.gdGo #gdTour:not(#gdSkip),.gdGo #gdNext:not(#gdSkip),#tourNext,#tourBook,.sheet .act:not(.alt),.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,.visit,.hkGo .nx', BOX = '.sheet .birdList button,.sheet .ask';
   const S = {cream: '#FBF3E1', red: '#B3261E'}, sm = c => scrap(48, 48, c, 15), lg = c => scrap(168, 50, c, 15);
   // solid ink, with a sprig of wattle tucked over the corner. Two plain bars behind the frame hide the joins Safari would show
   const blot = c => { const p = ring(180, 48, 1.4, 9, 3.6, 16); return uri(180, 48, `<path d="${hand(p)}Z" fill="${c}"/><path d="${hand(ring(180, 48, 2, 15, 3.4, 16))}" fill="none" stroke="${c}" stroke-width="1"/>`); };
@@ -44,8 +44,8 @@ ${P}.safe{${frame(sm(S.red), 16, 4)};color:#fff!important}${P}.tools .round[aria
 ${P}.book:not(#tourBook){${frame(sm('#A04E24'), 16, 4)};color:#fff!important}
 ${P}.askPill{overflow:visible}${P}.askPill button{background:none!important;color:inherit!important}${P}.askPill #findB[aria-expanded=true]{text-decoration:underline;text-decoration-thickness:1.500px;text-underline-offset:5px}
 ${P}.rated{background:${lg(S.cream)} center/100% 100% no-repeat;border-radius:0}
-${all('.exit,.viewB,.above,.back,.book,.tools .round b,#wakeX,#cupX,#pondX,#picX,#shwX,#cupP button,#fireS,.gdGo button,.tourGo button,.sheet .act,.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,.visit,.bnBtn')}{font-family:var(--tilt);letter-spacing:0}
-${P}.exit{font-size:16px;text-transform:lowercase}${all('.viewB,.above,.back,.book')}{font-size:16px}${all('.gdGo button,.tourGo button,.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,#wakeX,#cupX,#pondX,#picX,#shwX,#cupP button')}{font-size:18px}${all('.sheet .act,.visit,#fireS')}{font-size:16px}${P}.tools .round b{font-size:18px;padding-left:3px}
+${all('.exit,.viewB,.above,.back,.book,.tools .round b,#wakeX,#bathX,#fireX,#cupX,#pondX,#picX,#shwX,#cupP button,#fireS,.gdGo button,.tourGo button,.sheet .act,.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,.visit,.bnBtn')}{font-family:var(--tilt);letter-spacing:0}
+${P}.exit{font-size:16px;text-transform:lowercase}${all('.viewB,.above,.back,.book')}{font-size:16px}${all('.gdGo button,.tourGo button,.card #hear,#runB,#wakeB,#fireB,#cupB,#binoB,#wakeX,#bathX,#fireX,#cupX,#pondX,#picX,#shwX,#cupP button')}{font-size:18px}${all('.sheet .act,.visit,#fireS')}{font-size:16px}${P}.tools .round b{font-size:18px;padding-left:3px}
 @media (max-width:420px){${all('.viewB,.above')}{font-size:15px}${P}.exit{font-size:15px}}@media (max-width:389px){${all('.viewB,.above,.book')}{font-size:14px}${P}.exit{font-size:14px}}
 /* drawn on the page in ink */
 ${all(DRAW)}{background:none!important;border:1px solid transparent!important;border-radius:12px;box-shadow:none!important;color:var(--ink,#1c1a18)!important;${frame(pencil(180, 48, G, null, 15), 20, 1)}}
@@ -70,8 +70,9 @@ ${P}.sos{background:none;border:1px solid transparent;border-radius:0;padding:16
 ${P}a.call{border:1px solid transparent;border-radius:0;${solid(S.red)}}
 ${P}.tour.end .tourRated{white-space:nowrap}${P.trim()}.night .tourRated svg{fill:#F0B92F}
 /* crosses */
-${all('.tourX,#bathX,#fireX')}{font-size:0!important;border-image-source:${scrap(48, 48, S.cream, 15, X(G))}!important}
-${all('.card #close,#sheetX,.dayBar button:last-child')}{font-size:0!important;background:${cross(G)} center/22px 22px no-repeat!important}
+${all('.tourX')}{font-size:0!important;border-image-source:${scrap(48, 48, S.cream, 15, X(G))}!important}
+${P}.dayBar{grid-template-columns:46px minmax(0,1fr) auto}${P}.dayBar #dayX{width:auto;padding:0 10px;font-size:18px}
+${all('.card #close,#sheetX')}{font-size:0!important;background:${cross(G)} center/22px 22px no-repeat!important}
 /* the time bar, the sliders and the switch */
 ${P}.dayBar #dayGo{background:none;color:${G};border:1px solid transparent;border-radius:14px;rotate:-2deg;filter:drop-shadow(0 2px 3px rgba(60,38,20,.36));${frame(sm(S.cream), 16, 2)}}
 ${P}.dayBar input::-webkit-slider-runnable-track{height:8px;border-radius:0;background:${rule(OCH, 3)} 0 50%/var(--v,0%) 12px no-repeat,${rule(G)} 0 50%/100% 12px no-repeat}${P}.dayBar input::-moz-range-track{height:8px;border-radius:0;background:${rule(G)} 0 50%/100% 12px no-repeat}

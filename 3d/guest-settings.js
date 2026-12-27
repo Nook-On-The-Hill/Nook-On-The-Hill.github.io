@@ -5,7 +5,7 @@ const NOOK = {
   // The address of the weather link. Leave it empty and no weather is shown at all.
   weatherLink: 'https://script.google.com/macros/s/AKfycbxkq_K_KiO_PDkJ4ubPGd-LX83tL8wJhl_RXqoTppwnRFdvVIztAOtx8BPIGIO8A7xkbQ/exec',
   // What the share button sends: this page's public address. Leave the address empty and the button is not shown.
-  share: {link: 'https://nook-on-the-hill.github.io/3d/guest.html', title: 'Nook On The Hill in 3D', words: 'Have a look around Nook On The Hill in 3D'},
+  share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
   // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
   guide: {keep: ['safe'], steps: [
     {hello: 'Welcome to the Nook', lit: [], w: 'Take the tour, or have a look around yourself.'},
@@ -21,7 +21,7 @@ const NOOK = {
   ]},
   // This version's own words for a tour stop, by its heading. Anything not here is the same as the website version
   tourWords: {
-    'Kitchen and hamper': 'Your hamper of local food and wine is waiting on the bench. There is an oven, a cooktop, coffee and tea too. For anything else, tap \u201cWhere is the\u2026?\u201d once the tour is over.',
+    'Kitchen and hamper': 'Your hamper of local food is waiting on the bench, with one wine on the chopping board and one in the fridge. There is an oven, a cooktop, coffee and tea too. For anything else, tap \u201cWhere is the\u2026?\u201d once the tour is over.',
     'Campfire at sunset': 'Sit on the old timber bench while the sun drops behind the ranges. Firewood is included.',
   },
   // Dots to leave out, by name. For example ['Solar roof'].
@@ -130,14 +130,15 @@ const NOOK = {
     'butterflies',  // butterflies over the garden flowers, by day and in season
     'hikes-book',   // The hikes and attractions book on the Book Nook seat, and its pages
     'story-book',   // The Nook Story on the Book Nook throw. Opens the online book at /story
-    'built-steps',  // See it built, every step, its words and where you stand
-    'built-rooms',  // See it built, the rooms, board by board
+    'built-steps', // See it built, every step, its words and where you stand
+    'built-rooms', // See it built, the rooms, board by board
     'built-stages', // See it built, the pieces and when each one arrives
-    'see-it-built', // See it built, the ink dial that turns them
+    'see-it-built', // See it built, the ink dial that turns them. Take out this line and the three above to switch it off
     'night-life',   // After dark: a sugar glider in the old gum
     'frogmouth',    // After dark: a tawny frogmouth, still as the limb it sits on
     'pond-frogs',   // After dark: frogs calling at the pond, by season
     'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
+    'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
     'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
     'start',        // Opens the view and starts everything
     'guide',        // The button guide
