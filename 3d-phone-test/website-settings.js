@@ -34,6 +34,7 @@ const NOOK = {
   parts: [
     'track',        // Passes a few fixed words to the website around it
     'house',        // The hill, garden beds, creek, house, rooms and furniture
+    'shaders-first', // Gets the shaders ready early, all together, while the rest is built. Must follow the house
     'photo-previews',  // Tiny blurred previews, shown while a photo loads
     'dots',         // Every photo dot, and the card that opens
     'fence-line',   // Planting along the driveway, matched to the drone footage
@@ -55,6 +56,7 @@ const NOOK = {
     'sound',        // Wind, creek, bird calls, and the on and off button
     'close-look',   // Flying up to one thing
     'walk',         // Walking and the thumbsticks
+    'step-inside',  // Tap to walk, through the doors and around the house
     'view',         // Turning around a dot, and drawing each frame
     'soft-look',    // Rounder shapes, haze, pollen and lens flare
     'hamper',       // The hamper, the art and the garden lights
@@ -103,6 +105,7 @@ const NOOK = {
     'spot-sketch',  // an ink sketch of each hiding spot, for the binoculars' notebook
     'star-box',     // The stargazing box on the cushion by the TV
     'stargazing',   // Take a head torch out to the lawn and find what is up tonight
+    'slide-across', // Two fingers slide the view over the block, said once
     'review-stars', // Every Google review as a star, and six Nook shapes threaded between them
     'loft-seats',   // The blanket and book, and the covers and tea, for the moment below
     'skylight',     // Sunset to stars, from the Book Nook or The Nest
@@ -133,9 +136,12 @@ const NOOK = {
     'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
     'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
     'real-surfaces', // real surface detail, sky-coloured light and contact shadows. Does nothing unless the address has ?real=1
+    'real-leaves',  // airy gum crowns, streaked bark and finer garden leaves, only with ?real=1
     'nature-list',  // The nature guide: every animal and plant, one line each. Add more here
     'nature-plates',  // The nature guide's own drawings
     'nature-guide',  // The nature guide itself, and tapping a plant in the garden
+    'unseen',       // Leaves out what is hidden behind the walls, just while each picture is drawn
+    'open-times',   // How long opening took, only when asked: openTimes()
     'start',        // Opens the view and starts everything
     'track-taps',   // What gets passed on, and the names used
     'guide',        // The button guide
@@ -144,5 +150,6 @@ const NOOK = {
     'paper-ink',    // the handwriting, and the balance of each card
     'moment-page',  // A torn notebook page slides over while a Nook moment gets ready
     'bird-cards',   // Each bird's card as a page from a field guide
+    'torn-all-round', // Loose paper torn on all four sides, clear of the buttons
   ]
 };

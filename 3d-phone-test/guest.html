@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nook 3D guide</title>
 <meta name="description" content="A 3D guide for guests staying at Nook On The Hill.">
@@ -71,17 +71,23 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="guest-settings.js"></script>
 <script src="shared/load.js"></script>
-<div id="tryBox" style="position:fixed;left:8px;top:50%;z-index:99999;pointer-events:none;background:#F6EAD0;color:#1d1a16;font:13px/1.35 -apple-system,sans-serif;padding:6px 8px;border-radius:6px;opacity:.92">Opening</div>
+<div id="tryBox" style="position:fixed;left:8px;top:50%;z-index:99999;pointer-events:none;background:#F6EAD0;color:#1d1a16;font:13px/1.35 -apple-system,Roboto,sans-serif;padding:6px 8px;border-radius:6px;opacity:.92">Opening</div>
 <script>
 // Phone test only. Shows how long it took to open and how smoothly it draws. Sends nothing anywhere
 (function () {
-  var box = document.getElementById('tryBox'), look = /[?&]real=1/.test(location.search) ? 'New look' : "Today's look", opened = 0, n = 0, from = 0;
+  var KEY = 'nookPhoneTest2', box = document.getElementById('tryBox'), real = /[?&]real=1/.test(location.search), look = real ? 'New look' : "Today's look", been = {}, opened = 0, n = 0, from = 0, low = 999, more = '';
+  try { been = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { been = {}; }
+  // "First": this phone has opened neither look of this version. "New to this look": it has opened the other one, so part of the work was already done
+  var me = real ? 'n' : 't', visit = been[me] ? 'Been here before' : (been.n || been.t) ? 'New to this look' : 'First visit';
+  function s(ms) { return (ms / 1000).toFixed(1); }
+  function split() { try { var o = window.openTimes && window.openTimes(); if (!o || !o.firstPicture) return ''; return '<br>Download ' + s(o.download) + ', build ' + s(o.building + o.joiningAndCutting) + '<br>Shaders ' + s(o.shaders) + ', picture ' + s(o.textures + o.drawing); } catch (e) { return ''; } }
   function go(t) {
-    if (!opened && window.__frame && document.querySelector('canvas')) { opened = performance.now(); from = t; n = 0; }
+    if (!opened && window.__frame && document.querySelector('canvas')) { opened = performance.now(); from = t; n = 0; been[me] = 1; try { localStorage.setItem(KEY, JSON.stringify(been)); } catch (e) {} }
     n++;
-    if (opened && t - from > 2000) { box.innerHTML = look + '<br>Opened in ' + (opened / 1000).toFixed(1) + ' s<br>' + Math.round(n * 1000 / (t - from)) + ' a second'; from = t; n = 0; }
+    if (opened && t - from > 2000) { var f = Math.round(n * 1000 / (t - from)); if (performance.now() - opened > 6000 && !document.hidden) low = Math.min(low, f); if (!more) more = split(); box.innerHTML = look + '<br>' + visit + '<br>Opened in ' + s(opened) + ' s' + more + '<br>' + f + ' a second' + (low < 999 ? ', lowest ' + low : ''); from = t; n = 0; }
     requestAnimationFrame(go);
   }
+  document.addEventListener('visibilitychange', function () { from = performance.now(); n = 0; });
   requestAnimationFrame(go);
 })();
 </script>
