@@ -130,6 +130,7 @@ const NOOK = {
     'little-garden', // The bridge, the bench and the hollows
     'little-house',  // Open the doors, up the stair and the rain shower
     'little-table',  // Cheese board, sun lounges, word game, slow breakfast, the first evening and the review stars button
+    'little-art',    // The colours of the painting and the lines of the drawings, out on the ranges
     'slide-across', // Two fingers slide the view over the block, said once
     'review-stars', // Every Google review as a star, and six Nook shapes threaded between them
     'loft-seats',   // The blanket and book, and the covers and tea, for the moment below
