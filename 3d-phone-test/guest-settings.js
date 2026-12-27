@@ -1,0 +1,165 @@
+// The staying guests' version. This file says what it shows. The model itself is in the shared folder.
+// Anything here can be read by anyone who opens the page, so nothing private goes in it.
+const NOOK = {
+  version: 'guest',
+  // The address of the weather link. Leave it empty and no weather is shown at all.
+  weatherLink: 'https://script.google.com/macros/s/AKfycbxkq_K_KiO_PDkJ4ubPGd-LX83tL8wJhl_RXqoTppwnRFdvVIztAOtx8BPIGIO8A7xkbQ/exec',
+  // What the share button sends: this page's public address. Leave the address empty and the button is not shown.
+  share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
+  // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
+  guide: {keep: ['safe'], steps: [
+    {hello: 'Welcome to the Nook', lit: [], w: 'Take the tour, or have a look around yourself.'},
+    // Only shown if this visitor hasn't turned the sound off before. "old" is for iPhones and iPads too old to play sound while on silent
+    {sound: true, lit: [], w: 'This is what slowing down sounds like. Turn your sound up to hear the creek, the breeze and real birds recorded right here at the Nook.',
+      old: 'This is what slowing down sounds like. Turn your sound up and take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
+    {w: 'Drag to look around, pinch or scroll to zoom and tap any dot to see more.'},
+    {lit: [['viewB']], w: 'Go outside, upstairs or downstairs. You can walk around yourself too.'},
+    {lit: [['momB', 'sndB', 'tourB']], w: 'Open the notebook to pick a Nook moment, take the tour or turn off the sound.'},
+    {lit: [['findB', 'micB']], w: 'Can\u2019t find something? Ask here.'},
+    {lit: [['birdB', 'wxB', 'skyB']], w: 'Meet the local birds, see the live weather and change day to night.'},
+    {lit: [['safe']], w: 'In an emergency, tap the red button for help.'},
+  ]},
+  // This version's own words for a tour stop, by its heading. Anything not here is the same as the website version
+  tourWords: {
+    'Kitchen and hamper': 'Your hamper of local food is waiting on the bench, with one wine on the chopping board and one in the fridge. There is an oven, a cooktop, coffee and tea too. For anything else, tap \u201cWhere is the\u2026?\u201d once the tour is over.',
+    'Campfire at sunset': 'Sit on the old timber bench while the sun drops behind the ranges. Firewood is included.',
+  },
+  // Dots to leave out, by name. For example ['Solar roof'].
+  leaveOutDots: [],
+  // This version's own words for a dot, by name. Anything not here is the same as the website version
+  dotWords: {
+    'Southern lights': {t: 'Southern lights', img: 'southern-lights', by: 'Will Hudsen', alt: 'Purple and green southern lights over the Nook at night', at: '50% 60%', d: 'Every so often the southern lights appear here. They\u2019re rare, so we can\u2019t promise them, and a camera picks up far more colour than your eyes will. On a clear, moonless night the Milky Way puts on a show of its own.'},
+    'Pond': {d: 'Follow the creek down to the pond at the bottom of the garden. A deck of old timber sleepers sits right at the water\u2019s edge, a good spot for a quiet coffee. Please keep little ones close by the water.'},
+    'The old gum': {d: 'When the biggest tree on the block died, we kept it standing. An arborist carved three hollows into it for wildlife, and a pair of cockatoos came to inspect them within a day. The binoculars are under the TV if you\u2019d like a closer look.'},
+    'Reading sofa': {d: 'A velvet sofa under the skylight, with books at your elbow and more overhead. Pour a wine, put your feet up and lose an afternoon. Please shut the skylight before you head out.'},
+    'Spiral stair': {d: 'Handmade, with oak steps from an old Melbourne warehouse and an ironbark rail all the way up. It\u2019s the only way to the loft and the bathroom is downstairs, so please check you\u2019re comfortable on stairs. Leave the step lights on overnight. The switch is by the side door.'},
+    'Lounge': {d: 'Sink into the sofa with the garden right outside the glass. The bricks came from an old bakery in Murtoa. There\u2019s Starlink Wi-Fi, Netflix and a Sonos for your own music. Board games are underneath the sofa.'},
+    'Kitchen': {d: 'Everything you need for a proper dinner, with a dishwasher for afterwards. The timber walls and drawers were once a school basketball court.'},
+    'Table': {t: 'Table', d: 'Pull up a stool for breakfast with the ranges in front of you. It\u2019s just as good at sunset.'},
+    'Stairs up': {d: 'Follow the ironbark rail up to your bed and the Book Nook, past a little shelf of Harry Potter books. Leave the step lights on overnight. The switch is by the side door.'},
+  },
+  // One more line at the end of "Feet in the pond"
+  pondNote: 'Please keep little ones close by the water.',
+  // One more line at the end of "Picnic on the rug"
+  picnicNote: 'The rug hangs by the side door and the picnic basket is on top of the fridge.',
+  // This version's own words for the two artworks
+  itemWords: {
+    paintingA: {say: 'Stacey Rees is a talented local abstract artist, inspired by the beauty and energy of Gariwerd. Her bold brushstrokes capture the colours, textures and moods of the landscape around you.</p><p>If you\u2019re lucky, you can visit her Stakka Studio, a short stroll from the Nook on Birdswing Road.</p><p><small>This is a sketch of it. The real one is on the wall.</small>'},
+    paintingB: {say: 'Stacey Rees is a talented local abstract artist, inspired by the beauty and energy of Gariwerd. Her expressive line work captures the colours, textures and moods of the landscape around you.</p><p>If you\u2019re lucky, you can visit her Stakka Studio, a short stroll from the Nook on Birdswing Road.</p><p><small>This is a sketch of it. The real one is on the wall.</small>'},
+  },
+  // The parts to load. Keep them in this order, because later parts build on earlier ones.
+  parts: [
+    'house',        // The hill, garden beds, creek, house, rooms and furniture
+    'photo-previews',  // Tiny blurred previews, shown while a photo loads
+    'dots',         // Every photo dot, and the card that opens
+    'fence-line',   // Planting along the driveway, matched to the drone footage
+    'pond-edge',    // Mulch, sand and new planting by the pond and fire pit
+    'garden-edges',  // Edges, stones and shrubs by the entry bridge
+    'garden',       // Planting, bush, night sky, light and the overhead camera
+    'ranges',       // The skyline, traced from the owner's photos
+    'neighbours',   // Trees on the fence line, and a soft hint of the house next door
+    'real-plants',  // Plants matched to the photos, by name
+    'lower-lawn',   // The lawn below the pond, its bushes, scrub and tall gums, from the drone video
+    'driveway',     // Both sides of the driveway, and the top of the creek, from the owner's videos
+    'water-level',  // Sets the ponds and creek down in their banks
+    'birds',        // The eight birds and their cards
+    'entrance',     // Driveway tracks, the sandstone marker and white loft walls
+    'air',          // Wind, cloud and rain
+    'weather-link', // Reads the weather link
+    'panels',       // The bird, weather and night sky panels
+    'treats',       // The hamper and the art
+    'finder-list',  // Everything a guest can search for
+    'sound',        // Wind, creek, bird calls, and the on and off button
+    'close-look',   // Flying up to one thing
+    'guest-help',   // Search, safety and the microphone
+    'walk',         // Walking and the thumbsticks
+    'view',         // Turning around a dot, and drawing each frame
+    'soft-look',    // Rounder shapes, haze, pollen and lens flare
+    'hamper',       // The hamper, the art and the garden lights
+    'room-details', // Smaller pieces matched to the photos
+    'mirrors',      // True reflections
+    'speed',        // Joins still pieces so phones draw less
+    'trophies',     // The three awards on the pergola table, and the close-up where they spin
+    'blossom',      // Flowers on the shrubs
+    'nook-now',     // Live Weather: the real light and weather
+    'dusk-sky',     // Dusk, gold most visits and pink now and then
+    'real-sky',     // The real stars for the date and time
+    'ambience',     // The candle, bath steam, fairy lights and campfire
+    'watch-a-day',  // Watch a day: dawn to stars in 40 seconds
+    'top-line',     // The list of views, and the day, dusk and night button beside the weather
+    'tour',         // The nine-stop tour, with this version's own words below
+    'share',        // The share button
+    'full-screen',  // Full screen, at the end of the list of views
+    'in-view',      // Skips plants and ground that are out of sight, so walking stays smooth
+    'far-away',     // Draws distant plants more simply while you walk
+    'guest-moments', // the tour's ending for guests, and the safety button during the tour and the little moments
+    'nest-data',    // The Nest in felt and wool, its shape and light
+    'down-data',    // the same for downstairs
+    'nest-pick',    // finds the old pieces
+    'nest-show',    // swaps the soft ones in
+    'jar-candles',  // four candles in glass jars inside
+    'west-paddock', // kangaroos and an emu, far off on the bush side of the track
+    'garden-felt',  // the garden in felt
+    'garden-fuzz',  // real fuzz on the plants right beside you
+    'garden-moods', // first light, after rain and golden hour
+    'run-bath',     // run the bath, the taps and the second candle
+    'paper-plants', // the plants and animals, in pen and watercolour
+    'bird-plates',  // The eight birds in pen and watercolour, drawn when first seen
+    'paper-cards',  // torn paper cards with a native plant or animal
+    'film-look',    // the handmade film set look
+    'true-details', // colours and small things matched to the 2025 videos
+    'front-blinds', // The rolled-up blinds on the front windows and the doors
+    'thryptomene',  // Grampians thryptomene in the kitchen vase, the jugs and the bud vase
+    'morning-mist', // Mist over the pond and paddock at first light
+    'pond-glitter', // Low sun on the pond at golden hour
+    'rocks',        // Weathered honey sandstone on the big rocks
+    'fire-wood',    // An armful of split wood and kindling beside the fire bowl
+    'wake-up',      // wake up here, in The Nest
+    'light-fire',   // light the fire at the bench across the creek
+    'marshmallow',  // toast a marshmallow over that fire
+    'binoculars',   // the binoculars on the silver log, three lizards and a notebook of finds
+    'spot-sketch',  // an ink sketch of each hiding spot, for the binoculars' notebook
+    'star-box',     // The stargazing box on the cushion by the TV
+    'stargazing',   // Take a head torch out to the lawn and find what is up tonight
+    'review-stars', // Every Google review as a star, and six Nook shapes threaded between them
+    'loft-seats',   // The blanket and book, and the covers and tea, for the moment below
+    'skylight',     // Sunset to stars, from the Book Nook or The Nest
+    'tea-hands',    // the two hands that hold the mug
+    'tea-walk',     // a cuppa in the garden, from the kettle to the bench
+    'light-load',   // simpler rooms from across the garden
+    'feet-in-pond', // feet in the pond, from the end of the deck
+    'picnic',       // A picnic on the rug, out on the open grass
+    'sunshower',    // Rain with the sun out, over the pond and garden
+    'rainy-day',    // A rainy afternoon in, by the upstairs window
+    'moments-menu', // The Nook moments button, and the page that lists every moment
+    'step-back',    // The phone's own Back button closes what is open before it leaves the page
+    'lamp-wake',    // at dusk the lamps come on one at a time
+    'sunbeam',      // the sun through the glass, on the floor and bricks
+    'book-nook',    // The reading sofa's red velvet, and its ceiling light turned down low after dark
+    'butterflies',  // butterflies over the garden flowers, by day and in season
+    'hikes-book',   // The hikes and attractions book on the Book Nook seat, and its pages
+    'story-book',   // The Nook Story on the Book Nook throw. Opens the online book at /story
+    'built-steps', // See it built, every step, its words and where you stand
+    'built-rooms', // See it built, the rooms, board by board
+    'built-stages', // See it built, the pieces and when each one arrives
+    'see-it-built', // See it built, the ink dial that turns them. Take out this line and the three above to switch it off
+    'night-life',   // After dark: a sugar glider in the old gum
+    'frogmouth',    // After dark: a tawny frogmouth, still as the limb it sits on
+    'pond-frogs',   // After dark: frogs calling at the pond, by season
+    'boobook',      // A boobook calling from the trees after dark
+    'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
+    'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
+    'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
+    'real-surfaces', // real surface detail, sky-coloured light and contact shadows. Does nothing unless the address has ?real=1
+    'nature-list',  // The nature guide: every animal and plant, one line each. Add more here
+    'nature-plates',  // The nature guide's own drawings
+    'nature-guide',  // The nature guide itself, and tapping a plant in the garden
+    'start',        // Opens the view and starts everything
+    'guide',        // The button guide
+    'paper-menus',  // every menu on torn paper, edge to edge on phones
+    'paper-buttons', // torn scraps for floating buttons, ink for the ones on a page
+    'paper-ink',    // the handwriting, and the balance of each card
+    'moment-page',  // A torn notebook page slides over while a Nook moment gets ready
+    'bird-cards',   // Each bird's card as a page from a field guide
+  ]
+};
