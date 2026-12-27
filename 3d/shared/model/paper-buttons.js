@@ -1,4 +1,4 @@
-// ===== TEST: handmade buttons =====
+// ===== handmade buttons =====
 // A button floating over the view is a little scrap of torn paper. A button that sits on a page is drawn there in ink, and the main one is solid ink with a sprig of wattle.
 // Every shape is drawn here once as a stretchy picture frame, so any button of any width can wear it. The emergency button and Call 000 stay solid red.
 { const {GRAIN} = paper; let sd = 7; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, uri = (w, h, b) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${b}</svg>`)}")`;

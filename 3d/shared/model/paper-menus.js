@@ -1,4 +1,4 @@
-// ===== TEST: every menu on torn paper =====
+// ===== every menu on torn paper =====
 // On phones the paper runs right to both sides and the bottom of the screen. On bigger screens it is a loose page, torn top and bottom.
 // Loads last, after the button guide, so it can put a gum blossom on the welcome card.
 { const {tear, GRAIN} = paper, P = 'body.paper', T = tear(4711, true), B = tear(1234, false), T3 = tear(2718, true), B3 = tear(3141, false);

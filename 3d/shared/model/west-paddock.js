@@ -1,4 +1,4 @@
-// ===== TEST: kangaroos and an emu, far off =====
+// ===== kangaroos and an emu, far off =====
 // They stay on the far side of the track, outside the fence, and never closer to the Nook than the sandstone marker. Mostly still: now and then a head comes up.
 const westPaddock = (() => { const T = THREE; let q = 977; const f = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }, C = c => new T.Color(c), mixC = (a, b, k) => a.clone().lerp(b, lim(k, 0, 1));
   const store = () => ({P: [], K: [], I: []});

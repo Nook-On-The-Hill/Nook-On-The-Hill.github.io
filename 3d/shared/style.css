@@ -6,8 +6,10 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Roboto Slab',Georgia
 #stage{position:fixed;inset:0;background:linear-gradient(#cfdcdc 0%,#F3E4D0 62%);transition:background .8s}
 body.night #stage{background:linear-gradient(#050d1c,#1b3c4e)}
 body.dusk #stage{background:linear-gradient(#2b4a55 0%,#B7907A 55%,#B35B29 100%)}
+#poster{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--poster,none) center/cover no-repeat;transition:opacity .9s ease}
+#poster.gone{opacity:0}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
-#load{position:fixed;inset:0;display:grid;place-items:center;letter-spacing:.3em;font-size:12px;text-transform:uppercase}
+#load{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100vw - 40px);padding:13px 18px 13px 21px;border-radius:12px;background:rgba(243,228,208,.92);text-align:center;letter-spacing:.3em;font-size:12px;font-weight:500;text-transform:uppercase}
 
 .top{position:fixed;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .brand{letter-spacing:.28em;text-transform:uppercase;font-size:13px;font-weight:500;background:rgba(243,228,208,.8);padding:8px 12px;border-radius:10px;max-width:70%}

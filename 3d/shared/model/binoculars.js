@@ -1,4 +1,4 @@
-// ===== TEST: the binoculars =====
+// ===== the binoculars =====
 // A worn old pair sits on the hollow silver log by the pond. Pick them up to look around for lizards and birds, turn the wheel to focus, and each one you find is coloured in on a notebook page.
 // Three lizards live in the garden all the time, sitting still. They only move while the binoculars are up and pointing their way.
 // The clues build gently: a sketch of each hiding spot in the notebook (spot-sketch.js), then a stir and a rustle as you come near, then, after a good while, a few small prints or a feather at the edge of the view.

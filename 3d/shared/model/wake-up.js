@@ -1,4 +1,4 @@
-// ===== TEST: wake up here =====
+// ===== wake up here =====
 // "Wake up here" on The Nest's card: it starts dark on the mustard pillow, your eyes open a little at a time, your head comes up, and the view clears as the first sun reaches the ranges.
 // The window looks west and the sun comes up behind the house, so the light touches the tops of the ranges and slides down them while the garden is still in cool shade.
 // Nothing here is built until the button is tapped, and nothing is drawn or worked out once you leave.

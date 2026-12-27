@@ -6,6 +6,10 @@
 <title>Explore the Nook</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Look around Nook On The Hill, a tiny house stay in the Grampians, in 3D.">
+<script>
+// The picture that shows while the Nook is being built. It is picked here, first thing, so it can start arriving straight away (see shared/model/poster.js)
+(function () { if (/[?&](nofilm|nonest)\b/.test(location.search)) return; var w = innerWidth, h = innerHeight, r = w / h, d = document, u = new URL('shared/poster/' + (r >= 1 ? 'wide' : r > .665 ? 'tablet' : 'phone') + (/[?&]real=1\b/.test(location.search) ? '-real' : '') + '.webp', d.baseURI).href, l = d.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); d.head.appendChild(l); d.documentElement.style.setProperty('--poster', 'url("' + u + '")'); })();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;500&display=swap" rel="stylesheet">
 <link href="shared/style.css" rel="stylesheet">
 <link rel="preload" href="shared/model/down-data.js" as="script">
@@ -14,7 +18,7 @@
 </head>
 <body class="site">
 
-<div id="stage"></div>
+<div id="stage"><div id="poster" aria-hidden="true"></div></div>
 <div id="load">Building the Nook</div>
 
 <div class="top"><div class="nav">

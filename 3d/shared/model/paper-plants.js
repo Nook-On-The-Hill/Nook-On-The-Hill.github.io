@@ -1,4 +1,4 @@
-// ===== TEST: the botanical drawings =====
+// ===== the botanical drawings =====
 // The plants and animals of the block in pen and watercolour, like plates in an old field guide. All drawn here, so there is nothing extra to load.
 const plants = (() =>{let sd=1,I='#1c1a18',T=1;const R=()=>(sd=sd*16807%2147483647)/2147483647,f=v=>v.toFixed(1),
 sm=p=>{let d=`M${f(p[0][0])} ${f(p[0][1])}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=`C${f(b[0]+(c[0]-a[0])/6)} ${f(b[1]+(c[1]-a[1])/6)} ${f(c[0]-(e[0]-b[0])/6)} ${f(c[1]-(e[1]-b[1])/6)} ${f(c[0])} ${f(c[1])}`}return d},

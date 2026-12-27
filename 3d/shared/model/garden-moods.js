@@ -1,4 +1,4 @@
-// ===== TEST: three more lights for the garden: first light, after rain and golden hour =====
+// ===== three more lights for the garden: first light, after rain and golden hour =====
 // Each one borrows day or dusk for its lamps, birds and sounds, and brings its own sun, sky, mist and colour.
 const moods = (() => { const T = THREE, D = PURE.day, K = PURE.dusk;
   const MOOD = {
