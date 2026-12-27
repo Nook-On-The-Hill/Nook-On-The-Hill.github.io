@@ -6,6 +6,8 @@ const lightLoad = !nestSoft ? null : (() => { const T = THREE, CELL = .05, NEAR 
   // made a few at a time once the page is open, so opening isn't held up
   const wait = nestSoft.made.filter(o => o.material.uniforms && o.geometry.index.count > 1500), work = () => { const from = performance.now(); while (wait.length && performance.now() - from < 5) simple(wait.pop()); far = null; };
   const bits = []; treats.forEach(g => g.traverse(o => { if (o.isMesh) bits.push([o, o.layers.mask]); }));
-  const tick = () => { if (wait.length && birdMs > 4000 && !fly) work(); const c = camera.position, d = Math.hypot(Math.max(Math.abs(c.x) - W / 2, 0), Math.max(Math.abs(c.z) - L / 2, 0), Math.max(c.y - 7, 0)), away = !zoomed && G.roof.visible && d > NEAR + (far ? -.6 : 0), gone = away && d > FOOD + (food ? -.8 : 0); if (away !== far) { far = away; parts.forEach(p => { p.o.geometry = away ? p.s : p.g; }); } if (gone !== food) { food = gone; bits.forEach(b => { b[0].layers.mask = gone ? 0 : b[1]; }); } };
+  // while a moment has taken the house apart, everything stays in full and nothing is swapped underneath it
+  let held = false; const hold = v => { held = v; if (v) { far = food = false; parts.forEach(p => { p.o.geometry = p.g; }); bits.forEach(b => { b[0].layers.mask = b[1]; }); } else far = food = null; };
+  const tick = () => { if (held) return; if (wait.length && birdMs > 4000 && !fly) work(); const c = camera.position, d = Math.hypot(Math.max(Math.abs(c.x) - W / 2, 0), Math.max(Math.abs(c.z) - L / 2, 0), Math.max(c.y - 7, 0)), away = !zoomed && G.roof.visible && d > NEAR + (far ? -.6 : 0), gone = away && d > FOOD + (food ? -.8 : 0); if (away !== far) { far = away; parts.forEach(p => { p.o.geometry = away ? p.s : p.g; }); } if (gone !== food) { food = gone; bits.forEach(b => { b[0].layers.mask = gone ? 0 : b[1]; }); } };
   { const was = showHouse; showHouse = () => { was(); tick(); }; }
-  return {parts, wait, tick, get saved() { return [full, less]; }, get far() { return far; }, get food() { return food; }}; })();
+  return {parts, wait, tick, hold, get saved() { return [full, less]; }, get far() { return far; }, get food() { return food; }}; })();

@@ -4,6 +4,8 @@ const NOOK = {
   version: 'guest',
   // The address of the weather link. Leave it empty and no weather is shown at all.
   weatherLink: 'https://script.google.com/macros/s/AKfycbxkq_K_KiO_PDkJ4ubPGd-LX83tL8wJhl_RXqoTppwnRFdvVIztAOtx8BPIGIO8A7xkbQ/exec',
+  // The address of the fire danger link, for this version only. Empty means nothing about fire danger is shown
+  fireLink: '',
   // What the share button sends: this page's public address. Leave the address empty and the button is not shown.
   share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
   // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
@@ -14,7 +16,7 @@ const NOOK = {
       old: 'This is what slowing down sounds like. Turn your sound up and take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
     {w: 'Drag to look around, pinch or scroll to zoom and tap any dot to see more.'},
     {lit: [['viewB']], w: 'Go outside, upstairs or downstairs. You can walk around yourself too.'},
-    {lit: [['momB', 'sndB', 'tourB']], w: 'Open the notebook to pick a Nook moment, take the tour or turn off the sound.'},
+    {lit: [['menuB']], w: 'Open the menu to pick a Nook moment, take the tour or turn off the sound.'},
     {lit: [['findB', 'micB']], w: 'Can\u2019t find something? Ask here.'},
     {lit: [['birdB', 'wxB', 'skyB']], w: 'Meet the local birds, see the live weather and change day to night.'},
     {lit: [['safe']], w: 'In an emergency, tap the red button for help.'},
@@ -33,7 +35,7 @@ const NOOK = {
     'The old gum': {d: 'When the biggest tree on the block died, we kept it standing. An arborist carved three hollows into it for wildlife, and a pair of cockatoos came to inspect them within a day. The binoculars are under the TV if you\u2019d like a closer look.'},
     'Reading sofa': {d: 'A velvet sofa under the skylight, with books at your elbow and more overhead. Pour a wine, put your feet up and lose an afternoon. Please shut the skylight before you head out.'},
     'Spiral stair': {d: 'Handmade, with oak steps from an old Melbourne warehouse and an ironbark rail all the way up. It\u2019s the only way to the loft and the bathroom is downstairs, so please check you\u2019re comfortable on stairs. Leave the step lights on overnight. The switch is by the side door.'},
-    'Lounge': {d: 'Sink into the sofa with the garden right outside the glass. The bricks came from an old bakery in Murtoa. There\u2019s Starlink Wi-Fi, Netflix and a Sonos for your own music. Board games are underneath the sofa.'},
+    'Lounge': {d: 'Sink into the sofa with the garden right outside the glass. The bricks came from an old bakery in Murtoa. There\u2019s Starlink Wi-Fi, Netflix and a Sonos for your own music.'},
     'Kitchen': {d: 'Everything you need for a proper dinner, with a dishwasher for afterwards. The timber walls and drawers were once a school basketball court.'},
     'Table': {t: 'Table', d: 'Pull up a stool for breakfast with the ranges in front of you. It\u2019s just as good at sunset.'},
     'Stairs up': {d: 'Follow the ironbark rail up to your bed and the Book Nook, past a little shelf of Harry Potter books. Leave the step lights on overnight. The switch is by the side door.'},
@@ -49,6 +51,7 @@ const NOOK = {
   },
   // The parts to load. Keep them in this order, because later parts build on earlier ones.
   parts: [
+    'soft-test',    // TEST ONLY: switches for the softer look (?soft)
     'house',        // The hill, garden beds, creek, house, rooms and furniture
     'shaders-first', // Gets the shaders ready early, all together, while the rest is built. Must follow the house
     'photo-previews',  // Tiny blurred previews, shown while a photo loads
@@ -123,6 +126,10 @@ const NOOK = {
     'spot-sketch',  // an ink sketch of each hiding spot, for the binoculars' notebook
     'star-box',     // The stargazing box on the cushion by the TV
     'stargazing',   // Take a head torch out to the lawn and find what is up tonight
+    'little-moments', // What the little moments on the dots' cards share
+    'little-garden', // The bridge, the bench and the hollows
+    'little-house',  // Open the doors, up the stair and the rain shower
+    'little-table',  // Cheese board, sun lounges, word game, slow breakfast, the first evening and the review stars button
     'slide-across', // Two fingers slide the view over the block, said once
     'review-stars', // Every Google review as a star, and six Nook shapes threaded between them
     'loft-seats',   // The blanket and book, and the covers and tea, for the moment below
@@ -159,9 +166,17 @@ const NOOK = {
     'nature-plates',  // The nature guide's own drawings
     'nature-guide',  // The nature guide itself, and tapping a plant in the garden
     'unseen',       // Leaves out what is hidden behind the walls, just while each picture is drawn
+    'fewer-things', // on phones, still pieces are drawn together
+    'rests',        // on phones, short rests behind open cards, and a steady pace
     'open-times',   // How long opening took, only when asked: openTimes()
+    'soft-air',   // TEST ONLY: shadows, haze, cloud shadows and glow
+    'soft-life',   // TEST ONLY: signs of life and slower movement
+    'built-tv',   // See it built starts and ends on the lounge TV
+    'soft-season',   // TEST ONLY: door sounds
+    'soft-links',   // TEST ONLY: joins tilt-shift and felt edges to the test panel
     'poster',       // The picture shown while opening fades into the live view
     'start',        // Opens the view and starts everything
+    'top-menu',     // One menu on the top row: moments, tour, sound, sharing and the way out
     'guide',        // The button guide
     'paper-menus',  // every menu on torn paper, edge to edge on phones
     'paper-buttons', // torn scraps for floating buttons, ink for the ones on a page
@@ -169,5 +184,6 @@ const NOOK = {
     'moment-page',  // A torn notebook page slides over while a Nook moment gets ready
     'bird-cards',   // Each bird's card as a page from a field guide
     'torn-all-round', // Loose paper torn on all four sides, clear of the buttons
+    'fire-danger',  // Today's fire danger rating in the weather card, and a line on a Total Fire Ban day
   ]
 };

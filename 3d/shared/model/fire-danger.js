@@ -1,0 +1,55 @@
+// ===== Fire danger, in the staying guests' guide only =====
+// Today's fire danger rating sits at the top of the weather card. On a Total Fire Ban day a short line also shows on the main screen.
+// The address is fireLink in guest-settings.js. Empty means nothing is asked for and nothing is shown. It is a separate link from the weather, because website visitors get the weather reply too.
+// The link returns {fire: {at, source, days: [{date, rating, ban}]}}, or {fire: null} when Benj has switched the feed off, and then nothing shows. The full plan is in notes/fire-danger-feed.md
+// Not knowing is never shown as safe. Too old, missing, wrong shape or a rating we don't know: the card says plainly that it couldn't be loaded. The main screen's line is only ever for a confirmed ban. It never says there is no ban.
+const fireDanger = (() => {
+  const LINK = NOOK.fireLink || '', SAMPLE = LINK ? null : NOOK.fireTry || null;   // made-up replies, in the test copy only, and never once there is a real address
+  const EVERY = 600000, OLD = 180, api = {state: '', read, now: null, asked: 0}; if (!LINK && !SAMPLE) return api;
+  // name, the official few words, and a colour close to the official one
+  const RATINGS = {none: ['No Rating', 'Fires can still start', ''], moderate: ['Moderate', 'Plan and prepare', '#6FA84B'], high: ['High', 'Be ready to act', '#F2C530'], extreme: ['Extreme', 'Take action now to protect your life and property', '#E9812B'], catastrophic: ['Catastrophic', 'For your survival, leave bushfire risk areas', '#96201C']}, STEPS = ['moderate', 'high', 'extreme', 'catastrophic'], SOURCES = ['CFA', 'VicEmergency'];
+  // ---- the date at the Nook, whatever the phone is set to
+  const melb = ms => { const q = {}; new Intl.DateTimeFormat('en-AU', {timeZone: 'Australia/Melbourne', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(ms).forEach(p => { q[p.type] = p.value; }); return q.year + '-' + q.month + '-' + q.day; }, after = s => new Date(Date.parse(s + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
+  // The whole reply is in the agreed shape, or none of it is used. A rating or a ban may be null, which means not known
+  function good(j) {
+    const obj = o => !!o && typeof o === 'object' && !Array.isArray(o), realDay = s => { if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(s)) return false; const d = new Date(s + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
+    if (!obj(j) || !obj(j.fire)) return false; const f = j.fire;
+    if (typeof f.at !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/.test(f.at) || !realDay(f.at.slice(0, 10)) || isNaN(Date.parse(f.at)) || !SOURCES.includes(f.source) || !Array.isArray(f.days) || !f.days.length || f.days.length > 7) return false;
+    return f.days.every((d, i) => obj(d) && realDay(d.date) && (d.rating === null || typeof d.rating === 'string' && Object.keys(RATINGS).includes(d.rating)) && (d.ban === null || typeof d.ban === 'boolean') && (!i || d.date > f.days[i - 1].date));
+  }
+  // What may be shown at this moment, or null. A day only counts on its own date, so yesterday's rating can never stand in for today's
+  function read(j, ms) { if (!good(j)) return null; const at = Date.parse(j.fire.at), age = (ms - at) / 60000; if (age > OLD || age < -10) return null; const day = melb(ms), on = s => j.fire.days.find(d => d.date === s && (d.rating || d.ban)) || null, today = on(day), tomorrow = on(after(day)); return today || tomorrow ? {at, source: j.fire.source, today, tomorrow} : null; }
+  // ---- the drawings. Four gum leaves, one for each rating, with today's one painted. And a campfire, crossed out
+  const INK = 'stroke="#1c1a18" stroke-linecap="round" stroke-linejoin="round"';
+  const leaves = k => `<svg class="fdL" viewBox="0 0 84 54" fill="none" ${INK} aria-hidden="true">${STEPS.map((s, i) => { const me = s === k; return `<g transform="translate(42 50) rotate(${[-66, -22, 22, 66][i]})"><path d="M0 -9C-7.500 -18 -8.200 -31 .6 -46C8 -32 7.600 -18 0 -9Z" stroke-width="${me ? 1.9 : 1.1}" ${me ? `fill="${RATINGS[s][2]}"` : 'opacity=".55"'}/><path d="M0 -2C.8 -14 -.4 -27 .4 -39M0 -18L3.600 -23M.2 -25L-3.700 -30" stroke-width="${me ? 1.3 : .9}" ${me ? '' : 'opacity=".55"'}/></g>`; }).join('')}</svg>`;
+  const NOFIRE = `<svg class="fdF" viewBox="0 0 44 44" fill="none" ${INK} aria-hidden="true"><path d="M22.400 6C24.500 12.500 31.500 15.500 30.500 23.500C29.900 28.300 26.500 30.800 22 30.800C17.300 30.800 13.900 28 13.700 23.300C13.500 19.400 16.300 17.600 17.200 14.200C18.600 15.700 19.200 17 19.500 18.700C21.900 15.300 23.100 11.200 22.400 6Z" fill="#E9A23B" fill-opacity=".55" stroke-width="1.500"/><path d="M9.500 38.500L34.600 32.200M9.800 32.400L34.400 38.700" stroke-width="2.200"/><path d="M5.500 6.500Q21 20.500 38.800 38.400" stroke="#B3261E" stroke-width="3"/></svg>`;
+  // ---- the weather card
+  const NOTE = SAMPLE ? 'Test sample, not real. ' : '', name = d => RATINGS[d.rating][0];
+  // couldn't be loaded, so say so
+  const LOST = '<p>Today\u2019s fire danger rating couldn\u2019t be loaded.</p>', LATEST = 'Check <a href="https://emergency.vic.gov.au" target="_blank" rel="noopener">VicEmergency</a> for the latest, always before lighting any fire.';
+  function box(to) { if (!api.state) return; const q = api.now || {today: null, tomorrow: null}, t = q.today, m = q.tomorrow, hot = t && (t.rating === 'extreme' || t.rating === 'catastrophic'); let h = '<h3>Fire danger today</h3>';
+    if (t && t.rating) h += `<div class="fdRow">${leaves(t.rating)}<div><b>${name(t)}</b><small>${RATINGS[t.rating][1]}</small></div></div>`;
+    if (t && t.ban) h += `<div class="fdRow">${NOFIRE}<div><b class="fdB">Total Fire Ban today</b><small>No campfires or any other fire in the open air</small></div></div>`;
+    if (!t || !t.rating) h += LOST; else if (t.ban === null) h += '<p>Today\u2019s Total Fire Bans couldn\u2019t be loaded.</p>';
+    if (t && (t.ban || hot)) h += '<p>Please leave the fire pit unlit today.</p>';
+    if (m) h += `<p>Tomorrow: ${m.rating ? name(m) + (m.ban ? ', with a Total Fire Ban' : '') : 'Total Fire Ban'}</p>`;
+    h += `<p class="fine">${NOTE}${api.now ? `From ${q.source}, checked ${wxTime(q.at)}. ` : ''}${LATEST}</p>`;
+    const s = put2(to, `<section class="fd" aria-label="Fire danger">${h}</section>`); if (hot) { const b = document.createElement('button'); b.type = 'button'; b.className = 'act alt'; b.textContent = 'See the bushfire steps'; b.onclick = () => openPanel('safety'); s.insertBefore(b, s.lastElementChild); } }
+  { const was = PANELS.weather[1]; PANELS.weather[1] = to => { box(to); was(to); }; }
+  // ---- the line on the main screen, and the same words said once to a screen reader
+  const st = document.createElement('style'); st.textContent = `
+.fd{padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed rgba(150,105,65,.5)}#sheetIn .fd h3{margin:2px 0 6px}.fdRow{display:flex;align-items:center;gap:14px;margin:0 0 10px}.fdRow svg{flex:none}.fdL{width:84px;height:54px}.fdF{width:44px;height:44px;margin:0 20px}.fdRow b{display:block;font-size:24px;line-height:1.2}.fdRow b.fdB{font-size:20px}.fdRow small{display:block;font-size:15px;line-height:1.35}#sheetIn .fd p{margin:0 0 8px}#sheetIn .fd .act{margin:2px 0 12px}#sheetIn .fd .fine{margin:0}
+#banL{position:fixed;z-index:1;left:var(--edge);top:calc(14px + var(--h) + 12px);display:none;align-items:center;gap:10px;box-sizing:border-box;min-height:52px;max-width:calc(100vw - var(--edge)*2);padding:9px 20px 9px 14px;border:0;color:#1c1a18;font:inherit;line-height:1.2;text-align:left;cursor:pointer;background:${paper.GRAIN},#FBF3E1;${tornAllRound.torn(311, 10)}}#banL.on{display:flex}.guiding #banL{z-index:10}#banL .fdF{flex:none;width:34px;height:34px;margin:0}#banL b{display:block;font-size:18px;font-weight:400}#banL small{display:block;font-size:14px;color:#4a423b}#banL:focus-visible b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}`; document.head.append(st);
+  const line = document.createElement('button'), told = document.createElement('div'); line.type = 'button'; line.id = 'banL'; line.className = 'laid'; line.innerHTML = `${NOFIRE}<span><b>Total Fire Ban today</b><small>${SAMPLE ? 'Test sample, not real' : 'No campfires or open fires'}</small></span>`; line.onclick = () => { if (panel !== 'weather') openPanel('weather'); };
+  told.className = 'vh'; told.setAttribute('role', 'status'); el('tools').before(line, told);
+  // it steps aside whenever the everyday buttons do: a moment, the tour, a bird, Watch a day. It comes back with them
+  const AWAY = ['bathing', 'waking', 'byFire', 'toasting', 'glassing', 'cupping', 'paddling', 'building', 'stargazing', 'lookingup', 'reviewing', 'daying', 'touring', 'picnicking', 'showering', 'rainyin', 'birding', 'showing', 'reading', 'paging', 'leafing'], cl = document.body.classList;
+  const place = () => { const ban = !!(api.now && api.now.today && api.now.today.ban); let on = ban && !AWAY.some(c => cl.contains(c)); if (on) { const s = getComputedStyle(tools); on = s.display !== 'none' && (s.visibility !== 'hidden' || cl.contains('papered')); } if (line.classList.contains('on') !== on) line.classList.toggle('on', on); const say = ban ? 'Total Fire Ban today. No campfires or open fires.' : ''; if (told.textContent !== say) told.textContent = say; };
+  new MutationObserver(place).observe(document.body, {attributes: true, attributeFilter: ['class']});
+  // ---- asking. A reply that arrives always counts, right or wrong. If the phone just can't get through, the last good reply stays until it is too old
+  let reply, turn = 0, was = ''; const off = j => !!j && typeof j === 'object' && j.fire === null;
+  function show() { if (reply === undefined) return; api.now = read(reply, Date.now()); api.state = off(reply) ? '' : api.now ? 'ok' : 'lost'; const k = api.state + JSON.stringify(api.now); if (k !== was) { was = k; if (panel === 'weather') showWeather(); } place(); }
+  function get() { const t = ++turn, GONE = {}; api.asked = Date.now();
+    Promise.race([SAMPLE ? Promise.resolve(SAMPLE()) : fetch(LINK, {credentials: 'omit'}).then(q => q.ok ? q.json().catch(() => null) : GONE, () => GONE), new Promise(ok => setTimeout(ok, 15000, GONE))]).then(j => { if (t !== turn) return; if (j !== GONE) reply = j; else if (reply === undefined) reply = null; show(); }); }
+  const check = () => { if (document.hidden) return; if (Date.now() - api.asked >= EVERY) get(); show(); };
+  get(); setInterval(check, 20000); document.addEventListener('visibilitychange', check); return api; })();
