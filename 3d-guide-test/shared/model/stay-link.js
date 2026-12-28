@@ -68,6 +68,8 @@ const stay = (() => {
     await check();
     // a guide left open asks again when they come back to it: after an hour, or 5 minutes if the last ask failed
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > (api.state === 'fault' ? 3e5 : 36e5)) check(); });
+    // While the Nook is building, a slow phone can be too busy to read an answer before the time runs out. So a failed ask is tried again a few times once things have settled
+    for (const wait of [4, 10, 30, 60]) { if (off() || api.state !== 'fault') return; await new Promise(r => setTimeout(r, wait * 1000)); if (off() || api.state !== 'fault') return; await check(); }
   }
   // Takes a code out of the address bar, even a damaged one, or one with a full stop or bracket that a message app stuck on the end
   function fromBar() { const h = location.hash.slice(1); if (!/^[12][A-Za-z0-9_-]{6}/.test(h)) return ''; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} const c = /^[A-Za-z0-9_-]*/.exec(h)[0]; return LIKE.test(c) ? c : ''; }
