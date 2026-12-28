@@ -6,6 +6,8 @@ const NOOK = {
   filmSet: true,
   // The address of the weather link. Leave it empty and no weather is shown at all.
   weatherLink: 'https://script.google.com/macros/s/AKfycbxkq_K_KiO_PDkJ4ubPGd-LX83tL8wJhl_RXqoTppwnRFdvVIztAOtx8BPIGIO8A7xkbQ/exec',
+  // The address of the fire danger link. Here it is only used to say why the fire can't be lit, on a Total Fire Ban day and on Live Weather. Empty means nothing is ever said
+  fireLink: 'https://script.google.com/macros/s/AKfycbxkq_K_KiO_PDkJ4ubPGd-LX83tL8wJhl_RXqoTppwnRFdvVIztAOtx8BPIGIO8A7xkbQ/exec?feed=fire', fireSite: true,
   // What the share button sends: this page's public address. Leave the address empty and the button is not shown.
   share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
   // Where the Book buttons go. While it is empty, the buttons say so.
@@ -167,5 +169,6 @@ const NOOK = {
     'moment-page',  // A torn notebook page slides over while a Nook moment gets ready
     'bird-cards',   // Each bird's card as a page from a field guide
     'torn-all-round', // Loose paper torn on all four sides, clear of the buttons
+    'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day
   ]
 };
