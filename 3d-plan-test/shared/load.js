@@ -3,7 +3,7 @@
 let tryingAgain = false;
 const tryAgain = () => { if (tryingAgain) return true; try { if (sessionStorage.getItem('nookTriedAgain')) return false; sessionStorage.setItem('nookTriedAgain', '1'); if (sessionStorage.getItem('nookTriedAgain') !== '1') return false; } catch (e) { return false; } tryingAgain = true; location.reload(); return true; };
 // The list of shaders to get ready early (see shaders-first.js). It goes first so it is there when the model starts. If it is missing, nothing else changes
-if (!/[?&](nofilm|nonest|nolist)\b/.test(location.search)) { const s = document.createElement('script'); s.src = 'shared/shaders/' + NOOK.version + (/[?&]real=1\b/.test(location.search) ? '-real' : '') + '.js'; s.async = false; document.body.appendChild(s); }
+if (!/[?&](nofilm|nonest|nolist)\b/.test(location.search)) { const s = document.createElement('script'); s.src = 'shared/shaders/' + NOOK.version + (window.NOOK_REAL ? '-real' : '') + '.js'; s.async = false; document.body.appendChild(s); }
 NOOK.times = [];   // when each part finished, for openTimes() in open-times.js
 NOOK.parts.forEach(name => {
   const s = document.createElement('script'); s.src = 'shared/model/' + name + '.js'; s.async = false; s.onload = () => { NOOK.times.push([name, performance.now()]); };
