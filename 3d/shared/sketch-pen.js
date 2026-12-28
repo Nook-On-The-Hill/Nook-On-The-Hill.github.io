@@ -1,0 +1,28 @@
+// The pen and the brush for the opening drawing (see sketch.js). Works on its own thread. Only ever adds to what is there, so each step is small
+const now = () => performance.now(), lim = (v, a, b) => Math.min(Math.max(v, a), b), ease = k => k * k * (3 - 2 * k);
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; let done = 0;
+onmessage = async e => { if (typeof e.data === 'number') { done = Math.max(done, e.data); return; }
+  try { const {wash, ink, pic, lines} = e.data, W = ink.width, H = ink.height, I = ink.getContext('2d'), P = wash.getContext('2d'); if (!I || !P) throw 0;
+    let img = null; fetch(pic).then(r => r.blob()).then(b => createImageBitmap(b)).then(b => { img = b; }).catch(() => {});
+    const r = await fetch(lines); if (!r.ok) throw 0; const B = new Uint8Array(await r.arrayBuffer()), w0 = (B[0] << 8) + B[1], h0 = (B[2] << 8) + B[3], k = Math.max(W / w0, H / h0), ox = (W - w0 * k) / 2, oy = (H - h0 * k) / 2, S = []; let all = 0;
+    // read the strokes, leaving out any that are off this screen
+    for (let i = 4; i < B.length;) { const wt = B[i] / 100, n = B[i + 1], q = new Float32Array(n * 2); let x = (B[i + 2] << 8) + B[i + 3], y = (B[i + 4] << 8) + B[i + 5], len = 0; i += 6; q[0] = x * k + ox; q[1] = y * k + oy; for (let j = 1; j < n; j++) { x += B[i] - 128; y += B[i + 1] - 128; i += 2; q[j * 2] = x * k + ox; q[j * 2 + 1] = y * k + oy; len += Math.hypot(q[j * 2] - q[j * 2 - 2], q[j * 2 + 1] - q[j * 2 - 1]); }
+      if ((q[0] < -9 || q[0] > W + 9) && (q[n * 2 - 2] < -9 || q[n * 2 - 2] > W + 9)) continue; S.push({q, n, wt, len, from: 0, at: 0, on: 0}); }
+    const N = S.length, u = k * 2; I.lineCap = I.lineJoin = 'round'; I.strokeStyle = '#1c1a18';
+    // each stroke has its own start, and takes a moment to draw. Long ones take longer
+    S.forEach((s, i) => { s.t0 = i / N * .86; s.take = .035 + Math.min(s.len / H, .5) * .2; });
+    const draw = (s, to) => { const L = s.len * to; let j = s.on, a = s.at; if (L <= s.from) return; I.lineWidth = s.wt * u * (.94 + .12 * ((s.t0 * 997) % 1)); I.beginPath(); let x = s.x ?? s.q[0], y = s.y ?? s.q[1]; I.moveTo(x, y); while (j < s.n - 1) { const x0 = s.q[j * 2], y0 = s.q[j * 2 + 1], x1 = s.q[j * 2 + 2], y1 = s.q[j * 2 + 3], d = Math.hypot(x1 - x0, y1 - y0); if (a + d <= L) { I.lineTo(x = x1, y = y1); a += d; j++; } else { const f = (L - a) / (d || 1); I.lineTo(x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f); break; } } I.stroke(); s.x = x; s.y = y; s.on = j; s.at = a; s.from = L; };
+    // ---- the brush: six ragged blots, soft at the edge, built up in thin layers because Safari has no blur here, each a few hundred across at most
+    const R = Math.round(Math.min(W, H) * .17), blots = [...Array(6)].map(() => { const c = new OffscreenCanvas(R * 2, R * 2), x = c.getContext('2d'), a = [...Array(9)].map(() => [rnd() * 6.28, rnd()]); const LAY = 14; for (let l = 0; l < LAY; l++) { x.globalAlpha = .2; x.beginPath(); for (let i = 0; i <= 60; i++) { const t = i / 60 * 6.2832; let q = .92 - l * .028; a.forEach(([p, m], n) => { q += Math.sin(t * (n + 2) + p + l * .09) * m * .05 / (1 + n * .16); }); q = Math.min(q, .99); x.lineTo(R + Math.cos(t) * q * R, R + Math.sin(t) * q * R); } x.fill(); } return c; });
+    const T = new OffscreenCanvas(R * 2, R * 2), X = T.getContext('2d'), D = []; const hx = W * .5, hy = H * .42, step = R * .72;
+    for (let pass = 0; pass < 2; pass++) for (let y = 0; y < H + step; y += step) for (let x = 0; x < W + step; x += step) { const px = x + (rnd() - .5) * step * .8, py = y + (rnd() - .5) * step * .8; D.push({x: px, y: py, b: Math.floor(rnd() * 6), a: pass ? .85 : .42, s: .8 + rnd() * .4, t: (pass ? .42 : 0) + Math.hypot(px - hx, py - hy) / Math.hypot(W, H) * .75 + rnd() * .16}); }
+    D.sort((a, b) => a.t - b.t); let di = 0;
+    const dab = d => { const r = R * d.s, iw = img.width, ih = img.height, m = Math.max(W / iw, H / ih), ix = (W - iw * m) / 2, iy = (H - ih * m) / 2, x = d.x - r, y = d.y - r; // only the part of the picture that is really there. Safari paints black for the rest
+      const sx = Math.max((x - ix) / m, 0), sy = Math.max((y - iy) / m, 0), ex = Math.min((x + 2 * r - ix) / m, iw), ey = Math.min((y + 2 * r - iy) / m, ih), f = R / r; if (ex - sx < 1 || ey - sy < 1) return; X.globalCompositeOperation = 'source-over'; X.clearRect(0, 0, R * 2, R * 2); X.drawImage(img, sx, sy, ex - sx, ey - sy, (sx * m + ix - x) * f, (sy * m + iy - y) * f, (ex - sx) * m * f, (ey - sy) * m * f); X.globalCompositeOperation = 'destination-in'; X.drawImage(blots[d.b], 0, 0); P.globalAlpha = d.a; P.drawImage(T, x, y, 2 * r, 2 * r); };
+    // ---- time. The pen takes about two and a half seconds. The colour starts part way, then keeps step with the building, and hurries when it is ready
+    const t0 = now(); let pen = 0, col = 0, seen = t0; const GAP = 1000 / 30;
+    const tick = () => { const t = now(), dt = Math.min((t - seen) / 1000, .1), s = (t - t0) / 1000; seen = t; const quick = done >= 1; pen = Math.min(pen + dt / (quick ? .7 : 2.5), 1.25); const goal = quick ? 1 : lim((s - 1.1) / 2.2, 0, 1) * .3 + done * .5 * lim((s - 1.1) / 2, 0, 1) + .14 * (1 - Math.exp(-Math.max(s - 1.1, 0) / 6)); col = Math.max(col, col + lim(goal - col, 0, dt * (quick ? 2.2 : .34)));
+      for (const q of S) { if (q.t0 > pen) break; if (q.from < q.len || !q.on) draw(q, ease(lim((pen - q.t0) / q.take, 0, 1))); }
+      if (img) { const n = Math.floor(D.length * col); let c = 0; while (di < n && c++ < 14) dab(D[di++]); }
+      if (pen >= 1.25 && di >= D.length) return; setTimeout(tick, Math.max(GAP - (now() - t), 4)); }; tick();
+  } catch (e) { postMessage('cannot'); } };
