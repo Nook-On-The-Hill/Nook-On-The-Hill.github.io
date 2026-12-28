@@ -147,8 +147,8 @@ const NOOK = {
     'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
     'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
     'soft-shade',   // Computers only: spots that see less sky get less of its light. Take out this line to switch it off
-    'real-surfaces', // real surface detail, sky-coloured light and contact shadows. Does nothing unless the address has ?real=1
-    'real-leaves',  // airy gum crowns, streaked bark and finer garden leaves, only with ?real=1
+    'real-surfaces', // The higher detail look: real surface detail, sky-coloured light and contact shadows. Does nothing unless shared/detail-rules.js has chosen it
+    'real-leaves',  // The higher detail look: airy gum crowns, streaked bark and finer garden leaves
     'nature-list',  // The nature guide: every animal and plant, one line each. Add more here
     'nature-plates',  // The nature guide's own drawings
     'nature-guide',  // The nature guide itself, and tapping a plant in the garden
@@ -177,6 +177,7 @@ const NOOK = {
     'paper-heads',  // Headings: a fatter nib over a sweep of wattle-yellow paint
     'paper-moves',  // Pages slide, lists slip down like a pinned note, and both make a small paper sound
     'nature-book',   // The nature guide as a book you can pick up in the Book Nook, in the Menu and on the bird cards
+    'detail-choice', // Higher detail or the lighter view: the line in the Menu, and the watch kept on how smoothly it runs
     'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day
   ]
 };
