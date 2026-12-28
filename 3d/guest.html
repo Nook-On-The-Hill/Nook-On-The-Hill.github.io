@@ -7,6 +7,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="A 3D guide for guests staying at Nook On The Hill.">
 <script>
+// Only the picture shows while the Nook is being built. The buttons arrive once their paper has (see the end of shared/load.js)
+document.documentElement.classList.add('opening');
 // The picture that shows while the Nook is being built. It is picked here, first thing, so it can start arriving straight away (see shared/model/poster.js)
 (function () { if (/[?&](nofilm|nonest)\b/.test(location.search)) return; var w = innerWidth, h = innerHeight, r = w / h, d = document, u = new URL('shared/poster/' + (r >= 1 ? 'wide' : r > .665 ? 'tablet' : 'phone') + (/[?&]real=1\b/.test(location.search) ? '-real' : '') + '.webp', d.baseURI).href, l = d.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); d.head.appendChild(l); d.documentElement.style.setProperty('--poster', 'url("' + u + '")'); })();
 </script>
@@ -20,6 +22,7 @@
 
 <div id="stage"><div id="poster" aria-hidden="true"></div></div>
 <div id="load">Building the Nook</div>
+<script src="shared/sketch.js"></script>
 
 <div class="top"><div class="nav">
   <a class="exit" id="exitB" href="https://nookonthehill.com.au/" target="_top" aria-label="Exit to the website">exit</a>
