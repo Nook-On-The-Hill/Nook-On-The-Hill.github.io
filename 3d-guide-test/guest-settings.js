@@ -11,7 +11,7 @@ const NOOK = {
   // This version greets guests who come from their own link (stay-link.js)
   stay: true,
   // The address NookOS gives us for "2" links. This is the only place it goes. Empty means every "2" link opens the guide with no names, or the last ones kept on the phone
-  guestLink: '',
+  guestLink: 'https://script.google.com/macros/s/AKfycbxDTQpF3Ya50GIHtJgNpxetKSj3hI4HfmzTfDhZHB7SlTmsPSxSCkHeGemy5ApxMnDJKg/exec',
   // What the share button sends: this page's public address. Leave the address empty and the button is not shown.
   share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
   // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.

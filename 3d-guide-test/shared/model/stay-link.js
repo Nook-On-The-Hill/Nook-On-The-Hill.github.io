@@ -39,7 +39,7 @@ const stay = (() => {
   }
   // one plain ask, with the ID and nothing else. Gives the scrambled details, null for not found, or throws for a fault. Google always answers 200, so only the words count
   async function askFor(id) {
-    let t; if (NOOK.guestLink) { const stop = new AbortController(), late = setTimeout(() => stop.abort(), WAIT); try { t = await (await fetch(NOOK.guestLink + '?g=' + id, {credentials: 'omit', signal: stop.signal})).text(); } finally { clearTimeout(late); } } else if (NOOK.guestTry) t = await NOOK.guestTry(id); else throw new Error('no address yet');
+    let t; if (NOOK.guestTry) t = await NOOK.guestTry(id); else if (NOOK.guestLink) { const stop = new AbortController(), late = setTimeout(() => stop.abort(), WAIT); try { t = await (await fetch(NOOK.guestLink + '?g=' + id, {credentials: 'omit', signal: stop.signal})).text(); } finally { clearTimeout(late); } } else throw new Error('no address yet');
     const j = JSON.parse(t); if (!j || typeof j !== 'object' || !('guest' in j)) throw new Error('fault'); if (j.guest === null) return null;
     const saved = j.guest.iv + '.' + j.guest.data; if (typeof j.guest.iv !== 'string' || typeof j.guest.data !== 'string' || !SAVED.test(saved)) throw new Error('fault'); return saved;
   }
