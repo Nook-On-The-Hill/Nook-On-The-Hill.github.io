@@ -4,17 +4,18 @@
 // The sounds are made here from noise, like the rain, at a level of their own, so they stay just as quiet indoors. ?paper=0 leaves them out.
 const paperMoves = (() => { const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, lists = [...document.querySelectorAll('.viewList')], narrow = () => innerWidth < 760 && innerHeight > 520;
   // ---- sounds. Pages, notes, a pencil on a heart, an envelope and the cork when a plan is on its way
-  const QUIET = /[?&]paper=0/.test(location.search), KIND = {page: [.34, .15], cork: [.12, .16], letter: [.8, .13], heart: [.24, .1], menu: [.16, .1], shut: [.18, .06]}, ORDER = Object.keys(KIND), made = {}; let want = null, last = -1e9;
+  const QUIET = /[?&]paper=0/.test(location.search), KIND = {page: [.56, .13], cork: [.12, .16], letter: [1, .11], heart: [.28, .07], menu: [.3, .085], shut: [.28, .055]}, ORDER = Object.keys(KIND), made = {}; let want = null, last = -1e9;
   const inMoment = () => document.body.matches('.daying,.touring,.glassing,.paddling,.cupping,.byFire,.trying,.picnicking,.rainyin,.reviewing,.bathing,.lookingup,.stargazing,.showering,.waking,.building');
-  function make(ctx, k) { const rate = ctx.sampleRate, N = Math.round(KIND[k][0] * rate), b = ctx.createBuffer(1, N, rate), d = b.getChannelData(0); let lo = 0, hi = 0, tick = 0;
-    for (let i = 0; i < N; i++) { const u = i / N, n = Math.random() * 2 - 1; let env, open, rough;
-      if (k === 'cork') { const t = i / rate; d[i] = Math.exp(-t * 60) * Math.sin(2 * Math.PI * (330 + 500 * t) * t) + .18 * n * Math.exp(-t * 260); continue; }
-      if (k === 'heart') { const v = u < .42 ? u / .42 : u > .5 ? (u - .5) / .5 : 0; env = Math.pow(Math.sin(Math.PI * v), .7) * (u < .5 ? .8 : 1); open = .42; rough = .35; }
-      else if (k === 'letter') { const flap = Math.exp(-Math.pow((u - .13) / .07, 2)), slip = Math.exp(-Math.pow((u - .6) / .2, 2)); env = .75 * flap + slip; open = .3 + .25 * u; rough = .6; }
-      else if (k === 'page') { env = Math.pow(Math.sin(Math.PI * Math.pow(u, .7)), 1.4) + .5 * Math.exp(-Math.pow((u - .8) / .05, 2)); open = .22 + .3 * Math.sin(Math.PI * u); rough = .7; }
-      else { env = Math.sin(Math.PI * Math.pow(u, k === 'menu' ? .5 : .8)); open = k === 'menu' ? .34 : .2; rough = .5; }
-      if (Math.random() < 260 / rate) tick = .5 + Math.random(); tick *= .985;   // the dry crackle of paper bending
-      lo += open * (n * (1 - rough + rough * tick * 2) - lo); hi += .07 * (lo - hi); d[i] = (lo - hi) * env; }
+  // Paper sliding over a bench, or stirred by a little wind: one smooth breath of soft noise that swells and fades. Nothing sudden in it. Benj found the first ones crunchy, so there is no crackle
+  function make(ctx, k) { const rate = ctx.sampleRate, N = Math.round(KIND[k][0] * rate), b = ctx.createBuffer(1, N, rate), d = b.getChannelData(0), part = f => 1 - Math.exp(-2 * Math.PI * f / rate), swell = (u, top) => { const v = u < top ? u / top : (1 - u) / (1 - top); return v * v * (3 - 2 * v); }; let l1 = 0, l2 = 0, h1 = 0, h2 = 0;
+    const flutter = Math.random() * 6.28, low = part(k === 'heart' ? 900 : 320);
+    for (let i = 0; i < N; i++) { const u = i / N, t = i / rate, n = Math.random() * 2 - 1; let env, tone;
+      if (k === 'cork') { d[i] = Math.exp(-t * 60) * Math.sin(2 * Math.PI * (330 + 500 * t) * t) + .18 * n * Math.exp(-t * 260); continue; }
+      if (k === 'heart') { env = u < .46 ? swell(u / .46, .5) * .8 : swell((u - .46) / .54, .4); tone = 3000; }   // two soft strokes of a pencil
+      else if (k === 'letter') { env = .4 * swell(Math.min(1, u / .42), .5) + swell(Math.max(0, (u - .25) / .75), .45); tone = 1500 + 900 * u; }   // the flap, then the page drawn out
+      else if (k === 'page') { env = swell(u, .38) * (1 + .16 * Math.sin(2 * Math.PI * 6 * t + flutter)); tone = 1300 + 1300 * Math.sin(Math.PI * u); }
+      else { env = swell(u, k === 'menu' ? .35 : .3); tone = k === 'menu' ? 1500 + 700 * u : 1900 - 800 * u; }
+      const a = part(tone); l1 += a * (n - l1); l2 += a * (l1 - l2); h1 += low * (l2 - h1); h2 += low * (l2 - h1 - h2); d[i] = (l2 - h1 - h2) * env; }
     let s = 0; for (let i = 0; i < N; i++) s += d[i] * d[i]; const g = .1 / Math.sqrt(s / N || 1); for (let i = 0; i < N; i++) d[i] = Math.max(-.9, Math.min(.9, d[i] * g)) * Math.min(1, i / 60, (N - i) / 200); return b; }
   function play() { const k = want; want = null; const now = performance.now(); if (!k || QUIET || now - last < 150 || !soundOn || ear || !hum || hum.ctx.state !== 'running' || document.hidden) return; if ((birdSound && !birdSound.paused) || (quiz && !quiz.a.paused) || (inMoment() && !document.body.classList.contains('paging'))) return;
     last = now; try { const c = hum.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = made[k] || (made[k] = make(c, k)); s.playbackRate.value = .94 + Math.random() * .12; g.gain.value = KIND[k][1]; s.connect(g); g.connect(c.destination); s.onended = () => g.disconnect(); s.start(); api.played.push(k); if (api.played.length > 40) api.played.shift(); } catch (e) {} }
