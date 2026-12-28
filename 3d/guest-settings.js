@@ -161,6 +161,7 @@ const NOOK = {
     'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
     'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
     'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
+    'soft-shade',   // Computers only: spots that see less sky get less of its light. Take out this line to switch it off
     'real-surfaces', // real surface detail, sky-coloured light and contact shadows. Does nothing unless the address has ?real=1
     'real-leaves',  // airy gum crowns, streaked bark and finer garden leaves, only with ?real=1
     'nature-list',  // The nature guide: every animal and plant, one line each. Add more here
