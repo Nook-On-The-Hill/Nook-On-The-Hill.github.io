@@ -10,7 +10,7 @@ const NOOK = {
   fireLink: 'https://script.google.com/macros/s/AKfycbxkq_K_KiO_PDkJ4ubPGd-LX83tL8wJhl_RXqoTppwnRFdvVIztAOtx8BPIGIO8A7xkbQ/exec?feed=fire', fireSite: true,
   // What the share button sends: this page's public address. Leave the address empty and the button is not shown.
   share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
-  // The address a two-day plan is sent with. Empty means this page's own address
+  // The address a two-day plan is sent with. Empty means this page's own address, which is right for testing. Live, it is /explore, once that page passes plans on
   twoDays: {link: ''},
   // Where the Book buttons go. While it is empty, the buttons say so.
   book: {link: 'https://nookonthehill.com.au/book'},
@@ -22,11 +22,11 @@ const NOOK = {
   guide: {keep: ['bookB'], steps: [
     {hello: 'Nook On The Hill', w: 'A tiny house for two near Halls Gap in the Grampians.'},
     // Only shown if this visitor hasn't turned the sound off before. "old" is for iPhones and iPads too old to play sound while on silent
-    {sound: true, lit: [], w: 'This is what slowing down sounds like. Turn your sound up to hear the creek, the breeze and real birds recorded right here at the Nook.',
-      old: 'This is what slowing down sounds like. Turn your sound up and take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
-    {w: 'Drag to look around, pinch or scroll to zoom and tap any dot to see more.'},
-    {lit: [['viewB'], ['menuB']], w: 'Go inside or walk around. Open the menu to pick a Nook moment, take the tour or turn off the sound.'},
-    {lit: [['tools']], w: 'Meet the local birds, see the live weather, change the light or share the Nook.'},
+    {sound: true, lit: [], h: 'Turn your sound up', w: 'This is what slowing down sounds like: the creek, the breeze and real birds recorded right here at the Nook.',
+      old: 'This is what slowing down sounds like. Take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
+    {h: 'Have a look around', w: 'Drag to turn, pinch or scroll to zoom and tap any dot to see more.'},
+    {lit: [['viewB'], ['menuB']], h: 'Find your way', w: 'Go inside or walk around. Open the menu to pick a Nook moment, plan two days for someone or take the tour.'},
+    {lit: [['tools']], h: 'Out in the garden', w: 'Meet the local birds, see the live weather, change the light or share the Nook.'},
   ]},
   // How the hamper is described to someone who hasn't booked yet
   itemWords: {hamper: {t: 'The welcome hamper', w: 'Every stay comes with a hamper of local food and wine. Drag an item to spin it.'}},
@@ -168,11 +168,15 @@ const NOOK = {
     'guide',        // The button guide
     'paper-menus',  // every menu on torn paper, edge to edge on phones
     'paper-buttons', // torn scraps for floating buttons, ink for the ones on a page
+    'paper-dots',   // The dots in the scene as torn scraps of paper
     'paper-ink',    // the handwriting, and the balance of each card
     'moment-page',  // A torn notebook page slides over while a Nook moment gets ready
     'bird-cards',   // Each bird's card as a page from a field guide
     'torn-all-round', // Loose paper torn on all four sides, clear of the buttons
     'two-days',     // Hearts on the moments, the plan for two days, and the envelope it arrives in
+    'paper-heads',  // Headings: a fatter nib over a sweep of wattle-yellow paint
+    'paper-moves',  // Pages slide, lists slip down like a pinned note, and both make a small paper sound
+    'nature-book',   // The nature guide as a book you can pick up in the Book Nook, in the Menu and on the bird cards
     'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day
   ]
 };
