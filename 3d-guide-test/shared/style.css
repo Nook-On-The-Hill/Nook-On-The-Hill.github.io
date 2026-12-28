@@ -8,8 +8,13 @@ body.night #stage{background:linear-gradient(#050d1c,#1b3c4e)}
 body.dusk #stage{background:linear-gradient(#2b4a55 0%,#B7907A 55%,#B35B29 100%)}
 #poster{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--poster,none) center/cover no-repeat;transition:opacity .9s ease}
 #poster.gone{opacity:0}
+/* the drawing that comes to life (shared/sketch.js) */
+#poster.sketch{background:#F6EAD0}#poster canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:auto}#poster.dry canvas+canvas{opacity:0;transition:opacity .8s ease}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
-#load{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100vw - 40px);padding:13px 18px 13px 21px;border-radius:12px;background:rgba(243,228,208,.92);text-align:center;letter-spacing:.3em;font-size:12px;font-weight:500;text-transform:uppercase}
+/* while the Nook is being built there are no buttons, only the picture. Then they fade in together */
+.opening .top,.opening .snd,.opening .play,.opening .safe,.opening .tools,.opening .book,.opening .rated,.opening #menuB,.opening #hint,.opening .gdDim,.opening #dots{visibility:hidden!important;pointer-events:none!important}.opening .top *,.opening .tools *,.opening #dots *{visibility:hidden!important}
+@media (prefers-reduced-motion:no-preference){.opened .top,.opened .snd,.opened .play,.opened .safe,.opened .tools,.opened .book,.opened .rated,.opened #menuB,.opened .gdDim,.opened #dots{animation:arrive .7s ease backwards}}@keyframes arrive{from{opacity:0}}
+#load{position:fixed;left:50%;bottom:max(9vh,calc(26px + env(safe-area-inset-bottom)));transform:translateX(-50%) rotate(-.6deg);width:max-content;max-width:min(calc(100vw - 48px),430px);padding:17px 28px 19px;background:#F9EFDA;color:#1c1a18;text-align:center;font-family:"Nook Note","Bradley Hand",Georgia,cursive;font-size:23px;line-height:1.28;-webkit-text-stroke:.22px currentColor;z-index:3;opacity:0;transition:opacity .5s ease}#load.ready{opacity:1}#load b{display:block;font-weight:400;font-size:33px;line-height:1.2}#load span{display:block;margin-top:5px}
 
 .top{position:fixed;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .brand{letter-spacing:.28em;text-transform:uppercase;font-size:13px;font-weight:500;background:rgba(243,228,208,.8);padding:8px 12px;border-radius:10px;max-width:70%}
