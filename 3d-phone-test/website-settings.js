@@ -110,6 +110,7 @@ const NOOK = {
     'little-garden', // The bridge, the bench and the hollows
     'little-house',  // Open the doors, up the stair and the rain shower
     'little-table',  // Cheese board, sun lounges, word game, slow breakfast, the first evening and the review stars button
+    'little-art',    // The colours of the painting and the lines of the drawings, out on the ranges
     'slide-across', // Two fingers slide the view over the block, said once
     'review-stars', // Every Google review as a star, and six Nook shapes threaded between them
     'loft-seats',   // The blanket and book, and the covers and tea, for the moment below
@@ -140,6 +141,7 @@ const NOOK = {
     'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
     'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
     'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
+    'soft-shade',   // Computers only: spots that see less sky get less of its light. Take out this line to switch it off
     'real-surfaces', // real surface detail, sky-coloured light and contact shadows. Does nothing unless the address has ?real=1
     'real-leaves',  // airy gum crowns, streaked bark and finer garden leaves, only with ?real=1
     'nature-list',  // The nature guide: every animal and plant, one line each. Add more here
