@@ -25,7 +25,7 @@ let shadowSig = ""; renderer.shadowMap.autoUpdate = false;   // shadows are redr
 const v = new THREE.Vector3();
 // If a device is struggling, draw at a lower resolution instead of stuttering
 // It waits for the opening to settle, ignores one-off hiccups, and sharpens the picture again once things are smooth. If that turns out to be too much, it waits longer before the next try
-const SHARP = Math.min(window.devicePixelRatio || 1, 2), SOFT = Math.min(SHARP, 1.5); let lastMs = 0, ratio = SHARP; const pace = {seen: 0, sum: 0, n: 0, good: 0, wait: 2, up: -1e9};
+const SHARP = Math.min(window.devicePixelRatio || 1, 2), SOFT = Math.min(SHARP, 1.5); let lastMs = 0, ratio = SHARP; const pace = {seen: 0, sum: 0, n: 0, good: 0, wait: 2, up: -1e9, light: 0};   // light is 0 for the full picture, up to 3 for the plainest. film-look.js sets it, mirrors, far-away and sunbeam go by it
 function sharpness(r) { ratio = r; renderer.setPixelRatio(r); resize(); }
 function ease(ms) { const d = ms - lastMs; lastMs = ms; if (d <= 0 || d > 250) return; if ((pace.seen += d) < 3000) return; pace.sum += Math.min(d, 90); pace.n++; if (pace.sum < 2000) return; const mean = pace.sum / pace.n; pace.sum = pace.n = 0;
   if (mean > 40 && ratio > (mean > 65 ? 1 : SOFT)) { if (ms - pace.up < 12000) pace.wait = Math.min(pace.wait * 3, 60); pace.good = 0; sharpness(Math.max(mean > 65 ? 1 : SOFT, ratio - 0.25)); }
