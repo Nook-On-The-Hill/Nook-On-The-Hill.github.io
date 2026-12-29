@@ -26,7 +26,8 @@ function dayAim(cam, s) { const w = wayAt(s), k = tallS() ? 1 - step01(1.5, 7.4,
 const clock = m => { m = Math.floor(((m % 1440) + 1440) % 1440); const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
 const dayBar = el('dayBar'), dayGo = el('dayGo'), daySl = el('daySl'), PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 6v12M15.500 6v12"/></svg>';
 // a short fade, so the light never jumps at either end
-function dayFade(then) { const f = el('dayFade'); f.classList.add('on'); clearTimeout(dayFade.t); dayFade.t = setTimeout(() => { then(); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on'))); }, still ? 0 : 420); }
+// If a second fade starts before the first has done its job, that job is done straight away. Dropping it would leave a moment half begun or half ended for good
+function dayFade(then) { const f = el('dayFade'), first = dayFade.job; f.classList.add('on'); clearTimeout(dayFade.t); dayFade.job = null; if (first) try { first(); } catch (e) { setTimeout(() => { throw e; }); } dayFade.job = then; dayFade.t = setTimeout(() => { dayFade.job = null; try { then(); } finally { requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on'))); } }, still ? 0 : 420); }
 const opening = () => { const tall = stage.clientWidth < stage.clientHeight; return tall ? [V3(-7.5, 3.3, 22), V3(-2.2, 2.1, 2)] : [V3(-7, 3.6, 21.5), V3(-3.6, 3, 2)]; };
 const daySwap = m => { setMode(m); fly = null; dayP = dayT = null; controls.enabled = !dayRun; };
 const clearBirds = () => { flockA.forEach(offStage); if (birdSound) birdSound.pause(); };

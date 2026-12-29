@@ -26,7 +26,8 @@ ${P} .thing b{font-size:16px}${P} .thing small{font-size:14.5px;line-height:1.42
 ${P} .birdList b{font-size:13.5px}${P} .birdList small{font-size:12px}
 @media (max-width:619px) and (min-height:521px){
 ${P} .tour{grid-template-columns:minmax(0,1fr) 134px;gap:0 12px;padding-top:12px}${P} .tour.nopic{grid-template-columns:minmax(0,1fr) 134px}${P} .tour.moving{grid-template-columns:minmax(0,1fr)}
-${P} .tour #tNat{margin-top:-16px}${P} #tNat svg{width:134px;height:auto;max-height:106px}${P} .tour .tourPic{width:134px;height:88px;margin-top:10px}${P} .tour.brief:not(.moving) .tourSay{grid-row:1}${P} .tour.brief:not(.moving) .tourPic{grid-column:1;width:auto;height:clamp(100px,14vh,116px);margin:12px 0 0 -2px;transform:rotate(-1deg)}${P} .tour.brief:not(.moving) #tNat{grid-row:1/3;align-self:center;margin-top:0}${P} .tour.brief:not(.moving) #tNat svg{max-height:136px}${P} .tour .tourSay p{font-size:15px}}
+${P} .tour #tNat{margin-top:-16px}${P} #tNat svg{width:134px;height:auto;max-height:106px}${P} .tour .tourPic{width:134px;height:88px;margin-top:10px}${P} .tour.brief:not(.moving) .tourSay{grid-row:1}${P} .tour.brief:not(.moving) .tourPic{grid-column:1;width:auto;height:clamp(100px,14vh,116px);margin:12px 0 0 -2px;transform:rotate(-1deg)}${P} .tour.brief:not(.moving) #tNat{grid-row:1/3;align-self:center;margin-top:0}${P} .tour.brief:not(.moving) #tNat svg{max-height:136px}${P} .tour .tourSay p{font-size:15px}${P} .tour.full .tourPic{display:none!important}}
+${P} .tour.full #tourBy{display:none}${P} .tour.full .tourSay{overflow-y:auto;overscroll-behavior:contain;align-self:start}
 @media (min-width:620px) and (min-height:521px){${P} .tour{grid-template-columns:168px minmax(0,1fr) 150px}${P} .tour.nopic{grid-template-columns:minmax(0,1fr) 150px}${P} .tour.moving{grid-template-columns:minmax(0,1fr)}${P} #tNat svg{width:150px;height:auto;max-height:132px}${P} .tour .tourSay p{font-size:15px}}
 /* on the dark page the drawing is a loose sheet, pasted in */
 ${P}.night #tNat svg{box-sizing:border-box;padding:6px;background:#F8EFDB;border:4px solid #fffdf6;box-shadow:0 2px 7px rgba(0,0,0,.4);transform:rotate(1.4deg)}
@@ -35,6 +36,9 @@ ${P}.night #tNat svg{box-sizing:border-box;padding:6px;background:#F8EFDB;border
 @media (max-width:389px){${P} .card:not(.bird):not(.item) #cNat.in,${P} #cNat svg{width:118px}${P} .tour{grid-template-columns:minmax(0,1fr) 116px}${P} #tNat svg,${P} .tour .tourPic{width:116px}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.append(st); 
   // A tour stop with only a few words would leave the lower left empty, so there its photo sits under the words and the drawing stands beside them both
-  { const fit = () => { tourEl.classList.remove('brief'); const pic = el('tourPic'), w = el('tourBy').textContent ? el('tourBy') : el('tourW'); if (!tourRun || tourRun.moving || innerWidth > 619 || innerHeight < 521 || !pic.offsetHeight) return; tourEl.classList.toggle('brief', pic.offsetTop + pic.offsetHeight - (w.offsetTop + w.offsetHeight) > 42); };
+  // With bigger writing a card can grow right up the screen. Then the photo steps out, and if that isn't enough the words slide, so the cross always stays clear under the top buttons
+  { const say = tourEl.querySelector('.tourSay'), fit = () => { const low = innerHeight < 521, TOP = low ? 60 : 132; tourEl.classList.remove('brief', 'full'); say.style.maxHeight = ''; const pic = el('tourPic'), w = el('tourBy').textContent ? el('tourBy') : el('tourW'); if (!tourRun || tourRun.moving || innerWidth > 619 && !low) return;
+      if (pic.offsetHeight && !low) tourEl.classList.toggle('brief', pic.offsetTop + pic.offsetHeight - (w.offsetTop + w.offsetHeight) > 42);
+      if (tourEl.offsetHeight <= innerHeight - TOP) return; tourEl.classList.remove('brief'); tourEl.classList.add('full'); const over = tourEl.offsetHeight - (innerHeight - TOP); if (over > 0) say.style.maxHeight = say.offsetHeight - over + 'px'; say.scrollTop = 0; };
     const was = tourMoving; tourMoving = on => { was(on); fit(); }; addEventListener('resize', fit); }
   if (document.fonts) document.fonts.load('16px "Nook Hand"', 'aK0'); }
