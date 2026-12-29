@@ -29,7 +29,7 @@ const NOOK = {
     {lit: [['tools']], h: 'Out in the garden', w: 'Meet the local birds, see the live weather, change the light or share the Nook.'},
   ]},
   // How the hamper is described to someone who hasn't booked yet
-  itemWords: {hamper: {t: 'The welcome hamper', w: 'Every stay comes with a hamper of local food and wine. Drag an item to spin it.'}},
+  itemWords: {hamper: {t: 'The welcome hamper', w: 'Every stay comes with a hamper of local food and wine. Tap something on the board to meet who made it, then drag it to spin.'}},
   // Dots to leave out, by name. For example ['Solar roof'].
   leaveOutDots: ['Water tank'],
   // No southern lights in this version's night sky, just the Milky Way. They are too rare to promise
@@ -175,8 +175,13 @@ const NOOK = {
     'torn-all-round', // Loose paper torn on all four sides, clear of the buttons
     'two-days',     // Hearts on the moments, the plan for two days, and the envelope it arrives in
     'paper-heads',  // Headings: a fatter nib over a sweep of wattle-yellow paint
+    'benj-stories', // Every recording of Benj, with his words, one entry each. Nothing shows until an entry has words
+    'meet-benj',    // The Meet Benj page, and the pencil marks inside that open a story
     'paper-moves',  // Pages slide, lists slip down like a pinned note, and both make a small paper sound
     'nature-book',   // The nature guide as a book you can pick up in the Book Nook, in the Menu and on the bird cards
+    'bath-year',    // The bath through the year: four seasons, and the candle, tap, wine and books once you are in
+    'local-map',    // The local map: folded on the island bench, in the Menu, and a page for each place. Add places here
+    'makers',       // Meet the makers: the page behind each thing in the hamper, and Benj's clip about them
     'detail-choice', // Higher detail or the lighter view: the line in the Menu, and the watch kept on how smoothly it runs
     'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day
   ]

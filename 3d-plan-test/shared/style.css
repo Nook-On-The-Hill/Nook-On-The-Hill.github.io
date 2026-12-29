@@ -8,7 +8,8 @@ body.night #stage{background:linear-gradient(#050d1c,#1b3c4e)}
 body.dusk #stage{background:linear-gradient(#2b4a55 0%,#B7907A 55%,#B35B29 100%)}
 #poster{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--poster,none) center/cover no-repeat;transition:opacity .9s ease}
 #poster.gone{opacity:0}
-/* the drawing that comes to life (shared/sketch.js) */
+/* the drawing that comes to life (shared/sketch.js). On phones it is a painting, and starts from bare paper */
+.painted #poster{background:#F6EAD0}
 #poster.sketch canvas:first-child{background:#F6EAD0}#poster canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:auto}#poster.dry canvas+canvas{opacity:0;transition:opacity .8s ease}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 /* while the Nook is being built there are no buttons, only the picture. Then they fade in together */
@@ -256,19 +257,7 @@ body.walking .mode.above{display:inline-block}
 @media (prefers-reduced-motion:reduce){.stick,.stick i,.stick.held i{transition:none}.stick.held{transform:none}}
 /* The hamper card */
 .card.item.makers{max-height:min(56vh,430px)}
-.mbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 6px}
-.card .mbar .mgo{position:static;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:26px;line-height:1;padding:0 0 4px}
-.card .mbar .mgo:disabled{opacity:.28;cursor:default}
-.mn{font-size:13px;letter-spacing:.06em}
-.mrow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.mrow::-webkit-scrollbar{display:none}
-.mrow:focus-visible{outline:2px solid var(--steel);outline-offset:3px}
-.maker{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding-right:2px;box-sizing:border-box}
-.maker h3{margin:0;font-size:17px;font-weight:600}
-.maker .has{color:var(--timber);margin:1px 0 7px}
-.maker .tip{margin-top:7px;font-style:italic}
 .pin.gone{visibility:hidden}
-#cItem .maker a.visit{display:inline-block;margin-top:10px;padding:11px 18px;border-radius:22px;background:var(--main);color:#fff;text-decoration:none;font-size:14px}
 @media (min-width:760px){.card.item.makers{max-height:calc(100vh - 96px)}}
 
 .recorded a{color:inherit;text-underline-offset:2px}
