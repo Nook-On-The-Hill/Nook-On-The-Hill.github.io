@@ -48,6 +48,8 @@ function frame(ms) { if (show && !window.__still) { requestAnimationFrame(frame)
   spots.forEach(s => { s.el.style.display = s.up ? 'block' : 'none'; if (s.up) s.el.style.transform = 'translate(' + s.sx.toFixed(1) + 'px,' + s.sy.toFixed(1) + 'px)'; });
   placeTags(w, h);
   if (!window.__still) requestAnimationFrame(frame); }
+// If one picture ever stumbles, the next is still drawn, so a small fault can't freeze the Nook. The first fault is still reported
+{ const was = frame; let told = false; frame = ms => { try { was(ms); } catch (e) { if (!told) { told = true; setTimeout(() => { throw e; }); } if (!window.__still) requestAnimationFrame(frame); } }; }
 // In the outside view, anything between you and what you're looking at that is right in front of your face isn't drawn, so a bush never fills the screen
 // It never reaches the house or the ground at your feet, and it stops as you move in close
 { const was = showHouse; let set = 0; showHouse = () => { was(); const c = camera.position; let n = 0;
