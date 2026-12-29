@@ -127,6 +127,8 @@ const NOOK = {
     'picnic',       // A picnic on the rug, out on the open grass
     'sunshower',    // Rain with the sun out, over the pond and garden
     'rainy-day',    // A rainy afternoon in, by the upstairs window
+    'pizza-night',  // Dinner at the Nook: make a pizza, from the island bench to the oven and out to the pergola
+    'range-storm',  // A storm over the range: Storm on the light button, and watching it from the handrail upstairs
     'moments-menu', // The Nook moments button, and the page that lists every moment
     'step-back',    // The phone's own Back button closes what is open before it leaves the page
     'built-steps', // See it built, every step, its words and where you stand
@@ -151,6 +153,7 @@ const NOOK = {
     'real-leaves',  // The higher detail look: airy gum crowns, streaked bark and finer garden leaves
     'nature-list',  // The nature guide: every animal and plant, one line each. Add more here
     'nature-plates',  // The nature guide's own drawings
+    'painted-plates', // The same plants and animals as watercolours, where they have been painted
     'nature-guide',  // The nature guide itself, and tapping a plant in the garden
     'unseen',       // Leaves out what is hidden behind the walls, just while each picture is drawn
     'fewer-things', // on phones, still pieces are drawn together
@@ -178,9 +181,12 @@ const NOOK = {
     'benj-stories', // Every recording of Benj, with his words, one entry each. Nothing shows until an entry has words
     'meet-benj',    // The Meet Benj page, and the pencil marks inside that open a story
     'paper-moves',  // Pages slide, lists slip down like a pinned note, and both make a small paper sound
+    'flipbook',     // a small hand-drawn flipbook in the corner of the Nook Story. Every page turned moves it on
     'nature-book',   // The nature guide as a book you can pick up in the Book Nook, in the Menu and on the bird cards
     'bath-year',    // The bath through the year: four seasons, and the candle, tap, wine and books once you are in
-    'local-map',    // The local map: folded on the island bench, in the Menu, and a page for each place. Add places here
+    'map-places',   // Every place on the local map, one entry each. Add places here
+    'local-map',    // The local map: folded on the island bench, in the Menu, and a page for each place
+    'instant-camera', // The instant camera and the green album on top of the fridge: take a photo of the 3D anywhere, write on it and keep it on this phone
     'makers',       // Meet the makers: the page behind each thing in the hamper, and Benj's clip about them
     'detail-choice', // Higher detail or the lighter view: the line in the Menu, and the watch kept on how smoothly it runs
     'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day

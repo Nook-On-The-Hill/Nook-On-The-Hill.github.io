@@ -9,8 +9,9 @@
   line('Nook moments', () => el('momB').click()); line('Take the tour', () => el('tourB').click());
   const name = () => { snd.textContent = soundOn ? 'Turn sound off' : 'Turn sound on'; }; snd.type = 'button'; snd.id = 'menuSnd'; snd.onclick = () => { el('sndB').click(); name(); }; list.append(snd);
   const out = document.createElement('a'); out.textContent = 'Exit to the website'; out.id = 'menuExit'; out.href = el('exitB').href; out.target = '_top'; out.onclick = e => { e.preventDefault(); el('exitB').click(); }; list.append(out);
-  // sharing and full screen used to sit at the end of the views. They move across the first time the menu opens, once every part has loaded
+  // sharing and full screen used to sit at the end of the views. They move across once every part has loaded, so they are never seen in two places
   const gather = () => ['shareL', 'fullL'].forEach(i => { const q = el(i); if (q && q.parentNode !== list) { list.insertBefore(q, out); q.addEventListener('click', () => open(false)); } });
+  { const t = setInterval(() => { if (el('load')) return; clearInterval(t); gather(); }, 100); }
   function open(on) { if (on) { gather(); name(); el('menuStay').hidden = !PANELS.stay; } list.hidden = !on; b.setAttribute('aria-expanded', String(on)); }
   b.onclick = () => { const on = list.hidden; if (on) { closePanel(); if (card.classList.contains('open')) el('close').click(); } open(on); };
   addEventListener('pointerdown', e => { if (!list.hidden && !e.target.closest('#menuPick')) open(false); }, true);

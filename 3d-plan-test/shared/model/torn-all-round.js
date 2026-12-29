@@ -17,6 +17,7 @@ ${P} .card #close{top:20px;right:20px}
 ${P} .gd{${big};width:min(456px,calc(100vw - 48px));padding:32px 34px 30px}
 ${P} .dayBar{${mid};width:min(560px,calc(100vw - 48px));padding:22px 24px 20px}
 ${P} .tour{-webkit-mask:none!important;mask:none!important;width:min(680px,calc(100vw - 48px));padding:32px 34px;background:none!important;box-shadow:none!important}${P} .tour::after{display:none}${P} .tour::before{content:'';display:block!important;position:absolute;inset:0!important;height:auto!important;z-index:-1;transform:none;background:${paper.GRAIN},linear-gradient(var(--pg),var(--pg2))!important;${big}}
+${P} .awCap{${big}}
 #rvCard::before{${big}}#td{${big}}}
 @media (min-width:760px) and (min-height:521px){${P} .sheet{${big};width:416px;box-sizing:border-box;padding:0 12px}body.paper.site .sheet{top:104px;max-height:calc(100vh - 188px)}}
 @media (max-height:520px){${P} .card,${P} .pivoted .card,${P}.pivoted .card,${P} .card.item{${torn(977, 14, 'tl')};padding-left:28px}${P} .card #cNat.in{display:none!important}.papered .tools{visibility:hidden!important}}
@@ -25,6 +26,7 @@ ${P} .card:not(.bird):not(.item) #cNat.in{width:98px;margin-left:10px}${P} .card
   // dots and names out in the scene step aside while paper is lying over them
   const PAPERS = '.card.open,.sheet.open,#rvCard,.gd,.viewList,#slideH.on,.laid.on'; let hid = [];
   const seen = e => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > .05; };
-  function tidy() { const R = [...document.querySelectorAll(PAPERS)].filter(seen).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.top < innerHeight - 4), now = []; document.body.classList.toggle('papered', R.some(r => r.bottom > innerHeight - 70)); if (R.length) document.querySelectorAll('#dots>*,.birdtag').forEach(d => { const q = d.getBoundingClientRect(); if (q.width && R.some(r => q.right > r.left - 4 && q.left < r.right + 4 && q.bottom > r.top - 4 && q.top < r.bottom + 4)) now.push(d); }); hid.forEach(d => now.includes(d) || d.classList.remove('under')); now.forEach(d => d.classList.add('under')); hid = now; }
+  // the welcome steps sit just above the bottom buttons and circle them, so those stay
+  function tidy() { const R = [...document.querySelectorAll(PAPERS)].filter(seen).map(e => { const r = e.getBoundingClientRect(); r.above = e.matches('.gd:not(.hello)'); return r; }).filter(r => r.width && r.height && r.top < innerHeight - 4), now = []; document.body.classList.toggle('papered', R.some(r => !r.above && r.bottom > innerHeight - 70)); if (R.length) document.querySelectorAll('#dots>*,.birdtag').forEach(d => { const q = d.getBoundingClientRect(); if (q.width && R.some(r => q.right > r.left - 4 && q.left < r.right + 4 && q.bottom > r.top - 4 && q.top < r.bottom + 4)) now.push(d); }); hid.forEach(d => now.includes(d) || d.classList.remove('under')); now.forEach(d => d.classList.add('under')); hid = now; }
   setInterval(() => { if (!document.hidden) tidy(); }, 150);
   return {torn, tidy}; })();
