@@ -9,10 +9,9 @@
   const at = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz)).setPosition(x, y, z);
 
   function make() { kit = {};
-    // ---- the mug, on the bench. A glazed stoneware one, with tea in it
+    // ---- the mug, on the bench. The Nook's own, with tea in it
     { const west = .49, tx = -19.5 - Math.sin(west) * 1.65, tz = -.15 - Math.cos(west) * 1.65, k = .34, x = tx + Math.cos(west) * k, z = tz - Math.sin(west) * k, l = list();
-      put1(l, new T.LatheGeometry([[.001, .004], [.030, .004], [.031, 0], [.036, .003], [.041, .02], [.043, .05], [.0425, .09], [.0415, .0935], [.0395, .0925], [.0392, .078]].map(q => new T.Vector2(q[0], q[1])), 28), null, v => v.y < .022 ? 0xB08C6A : 0xE9E1D2);
-      put1(l, new T.CylinderGeometry(.0393, .0393, .002, 24), at(0, .079, 0), 0x7A4A28); put1(l, new T.TorusGeometry(.026, .0055, 8, 18, Math.PI), at(.040, .048, 0, 0, 0, -Math.PI / 2), 0xE9E1D2);
+      crockery.parts.mug().forEach(([g, c]) => put1(l, g, null, c)); put1(l, new T.CylinderGeometry(.038, .038, .002, 24), at(0, .068, 0), 0x7A4A28);
       const m = no(new T.Mesh(shape(l), new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide}))); m.position.set(x, hill(tx, tz) + .6055, z); m.rotation.y = 2.4; m.receiveShadow = true; m.visible = false; scene.add(m); kit.mug = m; }
     // ---- the book: two covers and the pages inside each, lying face down on the seat, on the throw, clear of the cushion and the TV remote. It takes the same light as the hamper on the table
     { const l = list(), top = new T.Matrix4().setPosition(.95, F + .463, 2.02), H = .20, WD = .128, tilt = .34, up = .0435; top.multiply(at(0, 0, 0, 0, .5, 0));

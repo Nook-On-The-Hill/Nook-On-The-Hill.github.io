@@ -114,6 +114,7 @@ const NOOK = {
     'little-moments', // What the little moments on the dots' cards share
     'little-garden', // The bridge, the bench and the hollows
     'little-house',  // Open the doors, up the stair and the rain shower
+    'crockery',     // The Nook's own green-glazed mugs, plates and dishes, shared by every moment
     'little-table',  // Cheese board, sun lounges, word game, slow breakfast, the first evening and the review stars button
     'little-art',    // The colours of the painting and the lines of the drawings, out on the ranges
     'slide-across', // Two fingers slide the view over the block, said once

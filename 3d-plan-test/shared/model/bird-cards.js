@@ -9,7 +9,7 @@ ${C}>*,${C} #cBird>*{grid-column:1/-1;min-width:0}${C} #cBird{display:contents}
 ${C} #cNat,${C} #cItem{display:none}
 ${C} #bPlate:not([hidden]){display:block;position:relative;pointer-events:none;order:1;margin:0 0 6px}
 ${C} #close{z-index:2}
-@media (min-width:760px) and (min-height:521px){${C}{box-sizing:border-box;max-height:calc(calc(var(--vh)*100) - 104px)!important}}
+@media (min-width:760px) and (min-height:521px){${C}{box-sizing:border-box;max-height:calc(calc(var(--vh)*100) - 104px)!important;bottom:24px!important}}
 ${C} #bPlate img{display:block;width:100%;height:clamp(150px,25vh,212px);height:clamp(150px,calc(var(--vh)*25),212px);object-fit:contain}
 ${C} #bPlate small{position:absolute;left:0;top:-2px;font-size:13px;line-height:1.2;color:var(--ink2,#4a423b)}
 ${C} #cTitle{order:2;margin:0;text-align:center;font-size:26px}
