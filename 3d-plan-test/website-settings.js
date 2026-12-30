@@ -78,7 +78,7 @@ const NOOK = {
     'watch-a-day',  // Watch a day: dawn to stars in 40 seconds
     'top-line',     // The list of views, and the day, dusk and night button beside the weather
     'share',        // The share button
-    'full-screen',  // Full screen, at the end of the list of views
+    'full-screen', 'view-icons',  // Full screen, at the end of the list of views
     'book',         // The Book buttons
     'tour',         // The nine-stop tour
     'in-view',      // Skips plants and ground that are out of sight, so walking stays smooth
@@ -114,6 +114,7 @@ const NOOK = {
     'little-moments', // What the little moments on the dots' cards share
     'little-garden', // The bridge, the bench and the hollows
     'little-house',  // Open the doors, up the stair and the rain shower
+    'crockery',     // The Nook's own green-glazed mugs, plates and dishes, shared by every moment
     'little-table',  // Cheese board, sun lounges, word game, slow breakfast, the first evening and the review stars button
     'little-art',    // The colours of the painting and the lines of the drawings, out on the ranges
     'slide-across', // Two fingers slide the view over the block, said once
@@ -189,6 +190,7 @@ const NOOK = {
     'local-map',    // The local map: folded on the island bench, in the Menu, and a page for each place
     'instant-camera', // The instant camera and the green album on top of the fridge: take a photo of the 3D anywhere, write on it and keep it on this phone
     'makers',       // Meet the makers: the page behind each thing in the hamper, and Benj's clip about them
+    'markers',      // What each marker opens: a picture for each moment, book, map, camera and maker, and the doors in and out
     'detail-choice', // Higher detail or the lighter view: the line in the Menu, and the watch kept on how smoothly it runs
     'graphics-reset', // If the phone takes its graphics back, the page opens afresh once
     'book-stays',   // Back on the left and Book in its corner, in every moment
