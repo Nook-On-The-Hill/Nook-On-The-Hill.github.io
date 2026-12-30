@@ -15,7 +15,7 @@ body.dusk #stage{background:linear-gradient(#2b4a55 0%,#B7907A 55%,#B35B29 100%)
 /* while the Nook is being built there are no buttons, only the picture. Then they fade in together */
 .opening .top,.opening .snd,.opening .play,.opening .safe,.opening .tools,.opening .book,.opening .rated,.opening #menuB,.opening #hint,.opening .gdDim,.opening #dots{visibility:hidden!important;pointer-events:none!important}.opening .top *,.opening .tools *,.opening #dots *{visibility:hidden!important}
 @media (prefers-reduced-motion:no-preference){.opened .top,.opened .snd,.opened .play,.opened .safe,.opened .tools,.opened .book,.opened .rated,.opened #menuB,.opened .gdDim,.opened #dots{animation:arrive .7s ease backwards}}@keyframes arrive{from{opacity:0}}
-#load{position:fixed;left:50%;bottom:max(9vh,calc(26px + env(safe-area-inset-bottom)));transform:translateX(-50%) rotate(-.6deg);width:max-content;max-width:min(calc(100vw - 48px),430px);padding:17px 28px 19px;background:#F9EFDA;color:#1c1a18;text-align:center;font-family:"Nook Note","Bradley Hand",Georgia,cursive;font-size:23px;line-height:1.28;-webkit-text-stroke:.22px currentColor;z-index:3;opacity:0;transition:opacity .5s ease}#load.ready{opacity:1}#load b{display:block;font-weight:400;font-size:33px;line-height:1.2}#load span{display:block;margin-top:5px}
+#load{position:fixed;left:50%;bottom:max(9vh,calc(26px + env(safe-area-inset-bottom)));bottom:max(9dvh,calc(26px + env(safe-area-inset-bottom)));transform:translateX(-50%) rotate(-.6deg);width:max-content;max-width:min(calc(100vw - 48px),430px);padding:17px 28px 19px;background:#F9EFDA;color:#1c1a18;text-align:center;font-family:"Nook Note","Bradley Hand",Georgia,cursive;font-size:23px;line-height:1.28;-webkit-text-stroke:.22px currentColor;z-index:3;opacity:0;transition:opacity .5s ease}#load.ready{opacity:1}#load b{display:block;font-weight:400;font-size:33px;line-height:1.2}#load span{display:block;margin-top:5px}
 
 .top{position:fixed;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .brand{letter-spacing:.28em;text-transform:uppercase;font-size:13px;font-weight:500;background:rgba(243,228,208,.8);padding:8px 12px;border-radius:10px;max-width:70%}
@@ -43,7 +43,7 @@ body.walking .mode.above{display:inline-block}
 .card.open{transform:none}
 .card h2{margin:0 34px 6px 0;font-size:15px;font-weight:500;letter-spacing:.2em;text-transform:uppercase}
 .card p{margin:0;font-size:14px;line-height:1.5}
-.card .shot{position:relative;right:auto;top:auto;display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:42vh;margin-top:12px;padding:0;border-radius:8px;overflow:hidden;background:var(--sand);cursor:zoom-in}
+.card .shot{position:relative;right:auto;top:auto;display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:42vh;max-height:42dvh;margin-top:12px;padding:0;border-radius:8px;overflow:hidden;background:var(--sand);cursor:zoom-in}
 .card .shot img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
 .card .shot img.in{opacity:1}
 .card .shot:focus-visible,.big button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
@@ -63,7 +63,7 @@ body.walking .mode.above{display:inline-block}
 .back:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #cBird{display:none}
 .card.bird #cBird{display:block}
-.card.bird{max-height:62vh;overflow:auto}
+.card.bird{max-height:56vh;max-height:56dvh;overflow:auto}
 .card.bird .shot{float:left;width:84px;aspect-ratio:1;margin:12px 12px 0 0}
 .card.bird .by{margin-top:10px}
 .card .by a{color:inherit}
@@ -91,7 +91,7 @@ body.walking .mode.above{display:inline-block}
 .awards button:focus-visible{outline:3px solid #F0C35A;outline-offset:-3px;border-radius:22px}
 .awTip{margin-top:-2px;font-size:12px;letter-spacing:.06em;opacity:.8}
 @media (max-height:520px){.awCap{position:relative;padding:8px 14px;text-align:left}.awTip{display:none}.awCap h2,.awCap .gold{padding-right:190px}.awCap h2{font-size:15px}.awCap p{font-size:12px;margin:0}#awN{display:none}.awRow{position:absolute;right:8px;bottom:2px;margin:0}}
-.sheet{position:fixed;right:16px;top:74px;max-height:calc(100vh - 160px);width:370px;z-index:3;background:var(--calm);border-radius:14px;box-shadow:0 10px 30px rgba(35,29,25,.28);overflow:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transform:translateX(24px);transition:opacity .22s,transform .22s,visibility .22s}
+.sheet{position:fixed;right:16px;top:74px;max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);width:370px;z-index:3;background:var(--calm);border-radius:14px;box-shadow:0 10px 30px rgba(35,29,25,.28);overflow:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transform:translateX(24px);transition:opacity .22s,transform .22s,visibility .22s}
 .sheet.open{visibility:visible;opacity:1;transform:none}
 .sheetTop{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 18px;background:var(--calm);border-bottom:1px solid rgba(35,29,25,.12)}
 .sheetTop h2{margin:0;font-size:15px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
@@ -136,7 +136,7 @@ body.walking .mode.above{display:inline-block}
 .early button{display:grid;grid-template-columns:128px 1fr 46px;align-items:center;gap:8px;width:100%;min-height:36px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:12.5px;line-height:1.2;text-align:left;cursor:pointer}
 .early i{position:relative;height:1px;background:rgba(35,29,25,.3)}.early u{position:absolute;top:-6px;margin-left:-6px;width:12px;height:12px;border-radius:50%}
 .pick{display:flex;align-items:center;gap:12px}.pick select{flex:1;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;font-size:16px}
-@media (max-width:759px){.sheet{left:8px;right:8px;top:auto;bottom:78px;width:auto;max-height:56vh;transform:translateY(24px)}.sheet.low{max-height:40vh}.tools button{flex-direction:column;gap:2px;height:54px;padding:0 13px;justify-content:center;font-size:11px;letter-spacing:.02em}#liveLamp{position:absolute;right:12px;top:7px}}
+@media (max-width:759px){.sheet{left:8px;right:8px;top:auto;bottom:78px;width:auto;max-height:56vh;max-height:56dvh;transform:translateY(24px)}.sheet.low{max-height:40vh;max-height:40dvh}.tools button{flex-direction:column;gap:2px;height:54px;padding:0 13px;justify-content:center;font-size:11px;letter-spacing:.02em}#liveLamp{position:absolute;right:12px;top:7px}}
 @media (max-height:520px){.sheet{top:8px;bottom:8px;max-height:none;left:auto;right:8px;width:340px;z-index:5}.hint{display:none}.tools button{height:44px}}
 
 .sci{font-style:italic;font-size:12px;margin:-2px 0 6px;color:var(--timber)}
@@ -150,7 +150,7 @@ body.walking .mode.above{display:inline-block}
 .hours i{flex:1;background:var(--sand);border-radius:1px 1px 0 0}
 .hours i.peak{background:#C8506A}
 .scale{display:flex;justify-content:space-between;font-size:11px;color:#6b5546;margin-top:3px}
-@media (min-width:760px){.card.bird{left:auto;right:24px;bottom:24px;margin:0;width:360px;max-height:calc(100vh - 48px)}}
+@media (min-width:760px){.card.bird{left:auto;right:24px;bottom:24px;margin:0;width:360px;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px)}}
 .tools{width:min(560px,calc(100vw - 20px))}
 .tools #findB{flex:1;justify-content:flex-start;font-size:15px;letter-spacing:0;flex-direction:row;gap:9px;min-width:0}
 .tools #findB span{overflow:hidden;text-overflow:ellipsis}
@@ -160,7 +160,7 @@ body.walking .mode.above{display:inline-block}
 .micB.on{background:#B3261E!important;color:#fff!important}
 .safe svg{width:18px;height:18px;fill:currentColor}
 .safe:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
-@media (min-width:760px) and (min-height:521px){.sheet{top:66px;max-height:calc(100vh - 150px)}}
+@media (min-width:760px) and (min-height:521px){.sheet{top:66px;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}}
 .sheet.open{transition:transform .25s ease,opacity .25s ease,visibility 0s}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ask{display:flex;border:1.5px solid var(--line);border-radius:24px;overflow:hidden;background:#fffaf2;margin-bottom:8px}
@@ -179,7 +179,7 @@ body.walking .mode.above{display:inline-block}
 #cItem{display:none}
 .card.item #cItem{display:block;margin-top:10px;font-size:14px;line-height:1.5}
 .card.item .shot,.card.item .by,.card.item #cBird{display:none!important}
-.card.item{max-height:46vh;overflow:auto}
+.card.item{max-height:46vh;max-height:46dvh;overflow:auto}
 .card.item #cText{font-size:15px}
 .card.item h2{letter-spacing:.06em;text-transform:none;font-size:18px}
 #cItem p{margin:0 0 8px}
@@ -187,7 +187,7 @@ body.walking .mode.above{display:inline-block}
 .pin{position:absolute;left:0;top:0;width:0;height:0;display:none}
 .pin::before{content:"";position:absolute;left:-23px;top:-23px;width:46px;height:46px;box-sizing:border-box;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 3px var(--glow),inset 0 0 0 2px var(--glow);animation:ring 1.6s ease-in-out infinite}
 @keyframes ring{50%{transform:scale(1.22)}}
-@media (min-width:760px){.card.item{left:auto;right:24px;bottom:24px;margin:0;width:360px;max-height:calc(100vh - 96px)}}
+@media (min-width:760px){.card.item{left:auto;right:24px;bottom:24px;margin:0;width:360px;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px)}}
 @media (max-width:759px){.tools button{padding:0 11px}.tools .micB{padding:0 10px}.sheet.find{top:66px;bottom:auto;max-height:calc(100dvh - 150px);transform:translateY(-16px)}.sheet.find.open{transform:none}}
 @media (max-height:520px){.sheet.find{top:8px;right:8px;max-height:calc(100dvh - 16px)}body.paneled .safe{right:364px}body.paneled .snd,body.paneled .sky{display:none}.card.item{left:auto;right:8px;bottom:8px;width:320px;max-height:calc(100dvh - 72px)}}
 
@@ -243,7 +243,7 @@ body.walking .mode.above{display:inline-block}
 .reset{height:36px;margin-top:6px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .big{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(35,29,25,.92);cursor:zoom-out}
 .big.open{display:flex}
-.big img{max-width:96vw;max-height:94vh;border-radius:6px}
+.big img{max-width:96vw;max-height:94vh;max-height:94dvh;border-radius:6px}
 .big button{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:var(--calm);color:var(--steel);font-size:24px;cursor:pointer}
 .card button{position:absolute;right:8px;top:6px;width:40px;height:40px;border:0;background:none;font-size:22px;color:var(--steel);cursor:pointer}
 /* Thumbsticks as clear glass: the middle stays clear, the rim bends and brightens what is behind it */
@@ -256,9 +256,9 @@ body.walking .mode.above{display:inline-block}
 @media (prefers-reduced-transparency:reduce){.stick::before{-webkit-mask:none;mask:none;background:rgba(35,29,25,.5)}.stick i{background:#F3E4D0}}
 @media (prefers-reduced-motion:reduce){.stick,.stick i,.stick.held i{transition:none}.stick.held{transform:none}}
 /* The hamper card */
-.card.item.makers{max-height:min(56vh,430px)}
+.card.item.makers{max-height:min(56vh,430px);max-height:min(56dvh,430px)}
 .pin.gone{visibility:hidden}
-@media (min-width:760px){.card.item.makers{max-height:calc(100vh - 96px)}}
+@media (min-width:760px){.card.item.makers{max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px)}}
 
 .recorded a{color:inherit;text-underline-offset:2px}
 /* Nook now: swaps the spring day for the real light and weather */
@@ -391,4 +391,4 @@ body.walking .mode.above{display:inline-block}
 .gd h2{display:none;margin:2px 0 4px;font-size:21px;font-weight:500;line-height:1.3}.gd .gdPick{display:none}.gd.hello h2{display:block}.gd.hello small,.gd.hello .gdGo{display:none}.gd.hello p{min-height:0;margin-bottom:14px}.gd.hello .gdPick{display:flex;gap:10px}.gdPick button{flex:1;height:48px;padding:0 10px;font-size:16px;white-space:nowrap}.gdPick #gdTour{background:var(--main);color:#fff}
 
 /* on a phone held sideways, a bird card stops short of the sound and red buttons */
-@media (max-height:520px){.card.bird{max-height:calc(100vh - 62px)}}
+@media (max-height:520px){.card.bird{max-height:calc(100vh - 62px);max-height:calc(100dvh - 62px)}}

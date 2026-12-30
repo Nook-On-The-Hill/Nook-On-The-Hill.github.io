@@ -67,5 +67,5 @@ ${K} .mkRow{position:static;display:grid;grid-template-columns:62px minmax(0,1fr
 ${K} .mkGo{clear:both;display:flex;flex-wrap:wrap;gap:12px;padding-top:12px}${K} .mkGo:empty{display:none}${K} .mkGo .visit{display:inline-flex;align-items:center;position:relative;width:auto;height:46px;box-sizing:border-box;margin:0;padding:0 20px;font-size:18px!important;text-decoration:none}
 ${K} .mkEnd{clear:both;display:flex;flex-wrap:wrap;gap:0 26px;margin-top:10px}${K} .mkEnd button{position:static;width:auto;height:auto;min-height:44px;padding:0;font:inherit;font-size:17px;color:inherit;text-decoration:underline;text-decoration-thickness:1.2px;text-underline-offset:5px}
 ${K} :is(button,a):focus-visible{outline:1.6px solid #1c1a18;outline-offset:2px}
-@media (max-width:619px) and (min-height:521px){${K}{max-height:min(58vh,500px)}}`; document.head.append(st); }
+@media (max-width:619px) and (min-height:521px){${K}{max-height:min(58vh,500px);max-height:min(58dvh,500px)}}`; document.head.append(st); }
   return {fill: fill1, back, show, ALL, plate, get on() { return !!still0(); }, get at() { return now; }}; })();
