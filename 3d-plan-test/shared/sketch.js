@@ -3,8 +3,8 @@
 // On phones it is a painting of the same view (made by nook-3d-tools/painting.cjs), started in the page's head. It has its own pen lines, so the colour goes over ours, and it stays whole until it has melted into the live view.
 // The drawing is done by sketch-pen.js on its own thread, so it keeps moving while the page is busy building. nook-3d-tools/sketch.cjs traces the lines each time we publish.
 (() => { const root = document.documentElement, box = document.getElementById('poster'), label = document.getElementById('load'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // ---- the notebook line under "Building the Nook". A different one each visit. Benj's own words from his animal notes, or from the guide
-  const LINES = ['Look up. We see a wedge-tailed eagle circling most weeks.', 'You could hear a kookaburra at any time of day.', 'We hear a boobook now and then, after dark.', 'The frogs are loudest after rain, and in winter and spring.', 'We see kangaroos at any time of day.', 'Emus come by now and then.', 'Look up into the gums at night.'];
+  // ---- a handy tip under "Building the Nook". A different one each visit. Every one is about something this page really does
+  const TAP = matchMedia('(pointer:coarse)').matches ? 'Tap' : 'Click', LINES = [TAP + ' the little door to go inside.', TAP + ' a bird to meet it.', matchMedia('(pointer:coarse)').matches ? 'Drag to look around. Pinch to get closer.' : 'Drag to look around. Scroll to get closer.', TAP + ' the sun for dusk, then again for stars.', 'Three books are waiting on the sofa upstairs.', 'Run a bath or make a pizza from the Menu.', TAP + ' the map to see what\u2019s nearby.'];
   if (label) { let last = -1; try { last = +(localStorage.getItem('nookLine') ?? -1); } catch (e) {} let n = Math.floor(Math.random() * LINES.length); if (n === last) n = (n + 1) % LINES.length; try { localStorage.setItem('nookLine', n); } catch (e) {}
     const b = document.createElement('b'), s = document.createElement('span'); b.textContent = label.textContent; s.textContent = LINES[n]; label.textContent = ''; label.append(b, s);
     // torn all round
