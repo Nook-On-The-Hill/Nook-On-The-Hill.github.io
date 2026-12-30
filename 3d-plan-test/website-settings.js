@@ -174,6 +174,7 @@ const NOOK = {
     'paper-dots',   // The dots in the scene as torn scraps of paper
     'paper-ink',    // the handwriting, and the balance of each card
     'moment-page',  // A torn notebook page slides over while a Nook moment gets ready
+    'moment-quotes', // One line from a real review, partway through each Nook moment
     'bird-cards',   // Each bird's card as a page from a field guide
     'torn-all-round', // Loose paper torn on all four sides, clear of the buttons
     'two-days',     // Hearts on the moments, the plan for a stay, and the envelope it arrives in
@@ -181,7 +182,7 @@ const NOOK = {
     'benj-stories', // Every recording of Benj, with his words, one entry each. Nothing shows until an entry has words
     'meet-benj',    // The Meet Benj page, and the pencil marks inside that open a story
     'paper-moves',  // Pages slide, lists slip down like a pinned note, and both make a small paper sound
-    'flipbook',     // a small hand-drawn flipbook in the corner of the Nook Story. Every page turned moves it on
+    'flipbook',     // a small hand-drawn flipbook, a little book of its own in the Book Nook
     'nature-book',   // The nature guide as a book you can pick up in the Book Nook, in the Menu and on the bird cards
     'bath-year',    // The bath through the year: four seasons, and the candle, tap, wine and books once you are in
     'map-places',   // Every place on the local map, one entry each. Add places here
@@ -189,6 +190,8 @@ const NOOK = {
     'instant-camera', // The instant camera and the green album on top of the fridge: take a photo of the 3D anywhere, write on it and keep it on this phone
     'makers',       // Meet the makers: the page behind each thing in the hamper, and Benj's clip about them
     'detail-choice', // Higher detail or the lighter view: the line in the Menu, and the watch kept on how smoothly it runs
+    'graphics-reset', // If the phone takes its graphics back, the page opens afresh once
+    'book-stays',   // Back on the left and Book in its corner, in every moment
     'picture-menu', // The Menu as a page of little watercolours, with the settings in a small row below
     'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day
   ]
