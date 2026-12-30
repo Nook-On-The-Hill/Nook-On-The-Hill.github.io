@@ -189,6 +189,7 @@ const NOOK = {
     'instant-camera', // The instant camera and the green album on top of the fridge: take a photo of the 3D anywhere, write on it and keep it on this phone
     'makers',       // Meet the makers: the page behind each thing in the hamper, and Benj's clip about them
     'detail-choice', // Higher detail or the lighter view: the line in the Menu, and the watch kept on how smoothly it runs
+    'picture-menu', // The Menu as a page of little watercolours, with the settings in a small row below
     'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day
   ]
 };
