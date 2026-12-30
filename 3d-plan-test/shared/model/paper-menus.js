@@ -37,7 +37,7 @@ ${P} .awards{padding:0}${P} .awCap{width:100%;padding:28px 20px calc(16px + env(
 @media (max-height:520px){${P} .card,${P} .pivoted .card,${P}.pivoted .card,${P} .card.item{bottom:0;${top(T)};padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}${P}.pivoted .card,${P} .card.item{right:0;width:330px}
 ${P} .sheet,${P} .sheet.find{top:0;right:0;bottom:0;width:348px;max-height:none;padding-left:10px;box-sizing:border-box;${set(`${side} 0 0/18px 100% no-repeat,${FULL} 17px 0/calc(100% - 17px) 100% no-repeat`)}}
 ${P} .awards{padding:0}${P} .awCap{width:min(680px,100%);padding:20px 28px calc(20px + env(safe-area-inset-bottom,0px));${top(T)}}${P} .awCap h2{padding-right:12px}${P} .awCap .gold{padding-right:200px;font-size:15px}#awNat{display:none}${P} .awRow{right:22px;bottom:calc(6px + env(safe-area-inset-bottom,0px));margin:0}
-${P} .gd{padding:22px 22px 20px}${P} .gd.hello{bottom:0;${top(T3)}}${P} .viewList{max-height:calc(100dvh - var(--h) - 82px)}${P} .dayBar{padding:18px 14px 14px}
+${P} .gd{padding:22px 22px 20px}${P} .gd.hello{bottom:0;${top(T3)}}${P} .viewList{max-height:calc(calc(var(--vh)*100) - var(--h) - 82px)}${P} .dayBar{padding:18px 14px 14px}
 ${P} .tour{right:0;bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}${P} .tour::after{display:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.append(st);
   { const d = document.createElement('div'); d.id = 'awNat'; d.className = 'native'; d.innerHTML = paper.art('wattle') + '<b>Golden wattle</b><i>Acacia pycnantha</i>'; el('awards').firstChild.prepend(d); }

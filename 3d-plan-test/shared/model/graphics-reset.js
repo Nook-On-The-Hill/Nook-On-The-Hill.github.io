@@ -1,0 +1,6 @@
+// ===== When the phone takes its graphics back =====
+// A phone short of memory can stop the 3D and hand it back half made: the roof stayed on over the rooms. So the page opens afresh, once. If it happens again within two minutes it says so and offers a button instead, so it can never go round and round.
+{ const KEY = 'nookReset', again = () => { let last = 0; try { last = +sessionStorage.getItem(KEY) || 0; sessionStorage.setItem(KEY, Date.now()); if (!+sessionStorage.getItem(KEY)) last = Date.now(); } catch (e) { last = Date.now(); }
+    if (Date.now() - last > 120000) { location.reload(); return; } if (document.getElementById('load')) return; const box = document.createElement('div'); box.id = 'load'; document.body.append(box); sorry('The 3D stopped'); const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Start it again'; b.onclick = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} location.reload(); }; box.firstChild.after(b); b.focus({preventScroll: true}); };
+  let gone = false; const go = () => { if (!gone) return; if (document.hidden) { document.addEventListener('visibilitychange', go, {once: true}); return; } gone = false; again(); };
+  renderer.domElement.addEventListener('webglcontextlost', () => { gone = true; setTimeout(go, 3000); }); renderer.domElement.addEventListener('webglcontextrestored', go); }

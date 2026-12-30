@@ -2,7 +2,7 @@
 // The plan travels in the link after a # sign: which moments, on which day, when they might go, and two first names if the sender added them. That part of a link never reaches any website.
 // It can carry up to four photos from the instant camera too: never the pictures, only where the camera stood, which way it faced, the light and the few words written on each (see shot below).
 // It is read here before anything else loads, then taken out of the address bar. It is kept only until the tab is closed, so a refresh still works. Anything that isn't a real plan is ignored.
-const planLink = (() => { const KEY = 'nookPlanIn', MINE = 'nookPlanMine', LIKE = /^3[A-Za-z0-9_-]{4,1100}$/, IDS = ['wake', 'tea', 'binos', 'pond', 'picnic', 'rainy', 'bath', 'fire', 'skylight', 'stars'];
+const planLink = (() => { const KEY = 'nookPlanIn', MINE = 'nookPlanMine', LIKE = /^3[A-Za-z0-9_-]{4,1100}$/, IDS = ['wake', 'tea', 'binos', 'pond', 'picnic', 'rainy', 'bath', 'pizza', 'fire', 'skylight', 'stars'];
   // first names only: letters, spaces and the marks names use, and never longer than a name
   const name = t => String(t || '').normalize('NFC').replace(/[^\p{L}\p{M} '\u2019&-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24).trim();
   // when: w for a weekend, m for midweek, and a month from 1 to 12 if they chose one
@@ -19,7 +19,7 @@ const planLink = (() => { const KEY = 'nookPlanIn', MINE = 'nookPlanMine', LIKE 
   const read = c => { if (!LIKE.test(c || '')) return null; try { const t = new TextDecoder('utf-8', {fatal: true}).decode(Uint8Array.from(atob(c.slice(1).replace(/-/g, '+').replace(/_/g, '/')), q => q.charCodeAt(0))).split('|'); if (t.length < 5 || t.length > 8) return null; const photos = (t[6] || '').split('~').slice(0, shot.MOST).map(v => { const q = shot.read(v.slice(0, shot.LONG)); return q && {s: v.slice(0, shot.LONG), q, c: words(v.slice(shot.LONG)).trim()}; }).filter(Boolean); const q = /^([wm]?)(\d{0,2})$/.exec(t[5] || '') || []; const seen = new Set(), day = s => s.split('.').filter(i => IDS.includes(i) && !seen.has(i) && seen.add(i)), days = [day(t[0]), day(t[1]), ...(t[7] ? t[7].split('/').slice(0, -1).slice(0, 5).map(day) : [])]; return seen.size ? {days, to: name(t[2]), from: name(t[3]), back: t[4] === '1', stay: stay(q[1]), month: +month(+q[2]) || 0, photos} : null; } catch (e) { return null; } };
   const kept = v => { try { if (v) sessionStorage.setItem(KEY, v); return sessionStorage.getItem(KEY) || ''; } catch (e) { return v || ''; } };
   const bar = /^#(3[A-Za-z0-9_-]+)/.exec(location.hash), fresh = bar && read(bar[1]) ? bar[1] : '';
-  if (fresh) try { sessionStorage.removeItem(MINE); } catch (e) {}
+  if (fresh) try { if (sessionStorage.getItem(KEY) !== fresh) sessionStorage.removeItem(MINE); } catch (e) {}   // the Explore page hands the same code over on every refresh, and that isn't a new letter
   if (bar) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
   // what they were changing, if they had started, so a refresh or a look at the booking page doesn't lose it
   const got = read(kept(fresh)); let mine = null; try { mine = got && read(sessionStorage.getItem(MINE) || ''); } catch (e) {}

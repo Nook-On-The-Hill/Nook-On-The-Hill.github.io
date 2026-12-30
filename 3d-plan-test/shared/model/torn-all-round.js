@@ -12,14 +12,14 @@ const tornAllRound = (() => {
 #slideH,#sgStrip,#bnStrip,#rvStrip{${small}}
 ${P} .viewList{${mid};padding:18px 6px}
 @media (min-width:620px) and (min-height:521px){
-${P} .card,${P} .card.item,${P} .card.bird,${P}.pivoted .card{${big};left:auto;right:24px;bottom:${UP};margin:0;box-sizing:border-box;width:min(484px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 14px - var(--h) - 34px - 14px - var(--h));overflow:auto;padding:32px 34px 36px}
+${P} .card,${P} .card.item,${P} .card.bird,${P}.pivoted .card{${big};left:auto;right:24px;bottom:${UP};margin:0;box-sizing:border-box;width:min(484px,calc(100vw - 48px));max-width:none;max-height:calc(calc(var(--vh)*100) - 14px - var(--h) - 34px - 14px - var(--h));overflow:auto;padding:32px 34px 36px}
 ${P} .card #close{top:20px;right:20px}
 ${P} .gd{${big};width:min(456px,calc(100vw - 48px));padding:32px 34px 30px}
 ${P} .dayBar{${mid};width:min(560px,calc(100vw - 48px));padding:22px 24px 20px}
 ${P} .tour{-webkit-mask:none!important;mask:none!important;width:min(680px,calc(100vw - 48px));padding:32px 34px;background:none!important;box-shadow:none!important}${P} .tour::after{display:none}${P} .tour::before{content:'';display:block!important;position:absolute;inset:0!important;height:auto!important;z-index:-1;transform:none;background:${paper.GRAIN},linear-gradient(var(--pg),var(--pg2))!important;${big}}
 ${P} .awCap{${big}}
 #rvCard::before{${big}}#td{${big}}}
-@media (min-width:760px) and (min-height:521px){${P} .sheet{${big};width:416px;box-sizing:border-box;padding:0 12px}body.paper.site .sheet{top:104px;max-height:calc(100vh - 188px);max-height:calc(100dvh - 188px)}}
+@media (min-width:760px) and (min-height:521px){${P} .sheet{${big};width:416px;box-sizing:border-box;padding:0 12px}body.paper.site .sheet{top:104px;max-height:calc(100vh - 188px);max-height:calc(calc(var(--vh)*100) - 188px)}}
 @media (max-height:520px){${P} .card,${P} .pivoted .card,${P}.pivoted .card,${P} .card.item{${torn(977, 14, 'tl')};padding-left:28px}${P} .card #cNat.in{display:none!important}.papered .tools{visibility:hidden!important}}
 ${P} .card:not(.bird):not(.item) #cNat.in{width:98px;margin-left:10px}${P} .card #cNat svg{width:94px;height:80px}${P} .gd h2,${P} .card h2,${P} .tour h2{text-wrap:balance}
 .under{visibility:hidden!important}`; document.head.append(st);

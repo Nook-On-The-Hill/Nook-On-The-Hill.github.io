@@ -17,7 +17,7 @@ ${P} .sheetTop h2,${P} .card h2,${P} .card.item h2{font-size:24px;text-transform
 ${P} .card:not(.bird):not(.item) #cNat.in{width:138px;margin:4px -4px 0 14px}${P} #cNat svg{width:138px;height:auto;max-height:122px}
 ${P} .card:not(.bird):not(.item) #cText{font-size:15px}
 ${P} #card.cups #cupB,${P} #card.runs #runB,${P} .card #wakeB,${P} .card #fireB,${P} .card #binoB{clear:none!important;margin:14px 0 4px}
-${P} .card .shot{margin-top:14px;max-height:32vh;max-height:32dvh}${P} .card:not(.bird):not(.item) .shot{clear:both}${P} .card .by{margin-top:4px}
+${P} .card .shot{margin-top:14px;max-height:32vh;max-height:calc(var(--vh)*32)}${P} .card:not(.bird):not(.item) .shot{clear:both}${P} .card .by{margin-top:4px}
 /* the welcome */
 ${P} .gd.hello #gdNat{right:16px;top:20px;width:126px}${P} #gdNat svg{width:126px;height:auto}${P} .gd.hello h2,${P} .gd.hello p{padding-right:128px}
 /* the safety steps: bigger, with more room between the lines */
@@ -26,7 +26,7 @@ ${P} .thing b{font-size:16px}${P} .thing small{font-size:14.5px;line-height:1.42
 ${P} .birdList b{font-size:13.5px}${P} .birdList small{font-size:12px}
 @media (max-width:619px) and (min-height:521px){
 ${P} .tour{grid-template-columns:minmax(0,1fr) 134px;gap:0 12px;padding-top:12px}${P} .tour.nopic{grid-template-columns:minmax(0,1fr) 134px}${P} .tour.moving{grid-template-columns:minmax(0,1fr)}
-${P} .tour #tNat{margin-top:-16px}${P} #tNat svg{width:134px;height:auto;max-height:106px}${P} .tour .tourPic{width:134px;height:88px;margin-top:10px}${P} .tour.brief:not(.moving) .tourSay{grid-row:1}${P} .tour.brief:not(.moving) .tourPic{grid-column:1;width:auto;height:clamp(100px,14vh,116px);height:clamp(100px,14dvh,116px);margin:12px 0 0 -2px;transform:rotate(-1deg)}${P} .tour.brief:not(.moving) #tNat{grid-row:1/3;align-self:center;margin-top:0}${P} .tour.brief:not(.moving) #tNat svg{max-height:136px}${P} .tour .tourSay p{font-size:15px}${P} .tour.full .tourPic{display:none!important}}
+${P} .tour #tNat{margin-top:-16px}${P} #tNat svg{width:134px;height:auto;max-height:106px}${P} .tour .tourPic{width:134px;height:88px;margin-top:10px}${P} .tour.brief:not(.moving) .tourSay{grid-row:1}${P} .tour.brief:not(.moving) .tourPic{grid-column:1;width:auto;height:clamp(100px,14vh,116px);height:clamp(100px,calc(var(--vh)*14),116px);margin:12px 0 0 -2px;transform:rotate(-1deg)}${P} .tour.brief:not(.moving) #tNat{grid-row:1/3;align-self:center;margin-top:0}${P} .tour.brief:not(.moving) #tNat svg{max-height:136px}${P} .tour .tourSay p{font-size:15px}${P} .tour.full .tourPic{display:none!important}}
 ${P} .tour.full #tourBy{display:none}${P} .tour.full .tourSay{overflow-y:auto;overscroll-behavior:contain;align-self:start}
 @media (min-width:620px) and (min-height:521px){${P} .tour{grid-template-columns:168px minmax(0,1fr) 150px}${P} .tour.nopic{grid-template-columns:minmax(0,1fr) 150px}${P} .tour.moving{grid-template-columns:minmax(0,1fr)}${P} #tNat svg{width:150px;height:auto;max-height:132px}${P} .tour .tourSay p{font-size:15px}}
 /* on the dark page the drawing is a loose sheet, pasted in */
