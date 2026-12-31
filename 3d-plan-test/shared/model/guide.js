@@ -27,4 +27,4 @@
     el('gdNext').onclick = () => go(at + 1); el('gdBack').onclick = () => go(at - 1); el('gdSkip').onclick = () => end('skipped');
     { const was = tapScene; tapScene = (x, y) => { was(x, y); if (at >= 0 && (zoomed || walk || fly)) end('used'); }; }
     addEventListener('resize', draw); addEventListener('keydown', keys, true); addEventListener('click', other, true); if (document.fonts) document.fonts.ready.then(() => draw());
-    document.body.classList.add('guiding'); say('started'); go(0); } }
+    document.body.classList.add('guiding'); say('started'); go(0); NOOK.guideEnd = () => end('used'); } }
