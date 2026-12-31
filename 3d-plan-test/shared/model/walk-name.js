@@ -1,0 +1,8 @@
+// ===== Where you are, on foot =====
+// The top left button used to say only "Stop walking". On foot it now names the room, like it does the rest of the time, and opens the same list: Outside, Upstairs, Downstairs, with Stop walking in the place of Tap to walk.
+// Stop walking (#above) is still in the page, just not shown, so everything that presses it works as before.
+{ const NAMES = {out: ['Outside', 'out'], main: ['Downstairs', 'down'], corner: ['Downstairs', 'down'], bath: ['Bathroom', 'down'], up: ['Upstairs', 'up']}, VIEWS = {out: 'Outside', up: 'Upstairs', down: 'Downstairs'};
+  const list = el('viewList'), tap = list.querySelector('[data-walk=tap]'), stop = document.createElement('button'), T = el('viewT'), B = el('viewB'); stop.type = 'button'; stop.id = 'viewStop'; stop.textContent = 'Stop walking'; stop.onclick = () => el('above').click(); tap.before(stop);
+  const st = document.createElement('style'); st.textContent = 'body #above{display:none!important}body.walking .viewPick{display:block}body:not(.walking) #viewStop{display:none!important}body.walking:not(.onSticks) #viewList [data-walk=tap],body.walking.onSticks #viewList [data-walk=sticks]{display:none}'; document.head.append(st);
+  let was = '', beat = 0; const say = () => { const on = !!walk, [name, k] = on ? NAMES[markers.room(camera.position)] : [VIEWS[view], view], key = on + name; document.body.classList.toggle('onSticks', on && !!sticks); if (key === was) return; was = key; T.textContent = name; B.dataset.now = k; list.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k))); };
+  { const b = birdLife; birdLife = ms => { b(ms); if (!(beat++ % 12)) say(); }; } { const v = setView; setView = to => { v(to); was = ''; say(); }; } }

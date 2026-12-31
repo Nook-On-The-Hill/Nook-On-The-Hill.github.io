@@ -42,8 +42,9 @@ const stepInside = (() => { const T = THREE, C = .16, PACE = 1.75, RISE = .28, L
     let way1 = false; if (h.home && h.p.z > 2.5 && h.p.z < L / 2 + .75 && Math.abs(h.p.x) < 1.9 && h.p.y < 2.5 && (!walk || camera.position.z > 2.9 && h.p.z < camera.position.z)) { h.p.set(lim(h.p.x, -.7, .5), F, 1.55); way1 = true; }
     // tap those same doors, their frame or the step from inside and you go out, onto the step
     else if (h.home && walk && camera.position.y < U + .5 && inHouse(ON.copy(camera.position).setY(camera.position.y - EYE)) && Math.abs(h.p.x) < 1.15 && h.p.z > 2.5 && h.p.z < L / 2 + .75 && h.p.y < 2.5 && !(h.flat && h.p.y < F + .2 && h.p.z < L / 2 - .1)) { const d = door(); h.p.set(lim(h.p.x, -.4, .4), d.y, d.z); h.home = false; way1 = true; }
-    // tap a tread of the spiral stair and it takes you all the way, up or down
-    if (h.home && h.flat && stairs(h.p.x, h.p.z) && h.p.y > F + .1 && h.p.y < U + .1 && !shyWall(h.p)) { const up = !walk || camera.position.y - EYE < U - .6; h.p.set(up ? .05 : .15, up ? U : F, up ? -1.0 : -.75); way1 = true; }
+    // tap a tread of the spiral stair and it takes you all the way, up or down. From the rooms below, its post, rail and the undersides of the steps count too
+    const below = walk && camera.position.y - EYE < U - .6 && inHouse(ON.copy(camera.position).setY(camera.position.y - EYE));
+    if (h.home && stairs(h.p.x, h.p.z) && h.p.y > F + .1 && h.p.y < U + .1 && (h.flat && !shyWall(h.p) || below && h.p.y > F + .5)) { const up = !walk || camera.position.y - EYE < U - .6; h.p.set(up ? .05 : .15, up ? U : F, up ? -1.0 : -.75); way1 = true; }
     const inNow = walk && !fly && inHouse(ON.copy(camera.position).setY(camera.position.y - EYE)), inThen = near(h.p.x, h.p.z, -.2) && h.p.y > F - .1 && h.p.y < roofLine(Math.abs(h.p.x)) - .1; if (!inNow && !inThen) return false; if (!inNow && !inThen && !h.flat) return false;
     if (!way1 && inThen && !onFloor(first)) return true;   // a tap on something that isn't floor stays where you are
     if (!way1 && !inThen && inNow && (h.home || !h.flat || camera.position.y > U + .5)) return true;   // from the loft, the garden is only a view: the stair is the way down
