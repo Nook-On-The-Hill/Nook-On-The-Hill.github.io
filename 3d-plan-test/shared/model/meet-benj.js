@@ -89,4 +89,4 @@ ${P} .bjSay:empty{display:none}${P} .bjWords p{position:relative;font-size:17px!
 #bjDot{display:none}${P} .card:not(.bird):not(.item) #bjDot:not([hidden]){display:block;position:static;width:auto;height:auto;min-height:44px;margin:6px 0 0;line-height:1.3;text-align:left;padding:0;border:0;background:none;color:var(--ink,#1c1a18);font:inherit;font-size:17px;text-decoration:underline;text-decoration-thickness:1.2px;text-underline-offset:5px;cursor:pointer}
 .card.bjNote #cText{display:none}${P} .card.item.bjNote{max-height:min(56vh,430px);max-height:min(calc(var(--vh)*56),430px)}${P} .card.bjNote .bjBar{padding-top:14px}
 @media (max-width:759px) and (min-height:521px){.sheet.benjUp{max-height:calc(calc(var(--vh)*100) - 74px)}}@media (min-width:760px){.bjPic{max-width:285px}}@media (max-height:520px){.bjPic{max-width:230px}}`; document.head.append(st);
-  return Object.assign(api, {stop, visit: visit3, draw, listen}); })();
+  return Object.assign(api, {stop, marks: marks3, visit: visit3, draw, listen}); })();
