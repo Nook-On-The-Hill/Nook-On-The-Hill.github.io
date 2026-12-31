@@ -4,7 +4,7 @@ const paper = (() => {
   // tour stop: drawing, common name, scientific name
   const NATIVE = {gum: ['Gum blossom', 'Eucalyptus', () => plants('gum')], wattle: ['Golden wattle', 'Acacia pycnantha', () => plants('wattle')], banksia: ['Desert banksia', 'Banksia ornata', () => plants('banksia')], thrypt: ['Grampians thryptomene', 'Thryptomene calycina', () => plants('thrypt')], correa: ['Common correa', 'Correa reflexa', () => plants('correa')], glider: ['Sugar glider', 'Petaurus notatus', () => plants('glider')], wren: ['Superb fairywren', 'Malurus cyaneus', () => plants('wren')], roo: ['Eastern grey kangaroo', 'Macropus giganteus', () => plants('roo')],
     frogmouth: ['Tawny frogmouth', 'Podargus strigoides', () => plants('frogmouth')]};
-  const ORDER = ['gum', 'wattle', 'banksia', 'thrypt', 'correa', 'glider', 'wren', 'roo', 'frogmouth'], DOTS = {'Loft bed': 'glider', 'Outdoor bath': 'frogmouth', 'Kitchen': 'thrypt'}, made = {};
+  const ORDER = ['glider', 'thrypt', 'correa', 'banksia', 'wattle', 'gum', 'wren', 'roo', 'frogmouth'], DOTS = {'Loft bed': 'glider', 'Outdoor bath': 'frogmouth', 'Kitchen': 'thrypt'}, made = {};
   // each drawing is measured once, so it always fills its space
   function art(k) { if (made[k]) return made[k]; const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.style.cssText = 'position:fixed;left:-999px;top:0;width:10px;height:10px'; s.innerHTML = '<g>' + NATIVE[k][2]() + '</g>'; document.body.appendChild(s); const b = s.firstChild.getBBox(), h = s.innerHTML; s.remove(); return made[k] = `<svg viewBox="${[b.x - 3, b.y - 3, b.width + 6, b.height + 6].map(v => v.toFixed(0)).join(' ')}" aria-hidden="true">${h}</svg>`; }
   // a drawing can be on two cards at once, so each copy gets its own names inside
@@ -46,8 +46,8 @@ const paper = (() => {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   // ---- the tour
   const tn = document.createElement('div'); tn.id = 'tNat'; tn.className = 'native'; tourEl.insertBefore(tn, el('tourX')); let at = -1;
-  STOPS[6].t = 'Up in The Nest'; spots.forEach(s => { if (s.id === 'Loft bed') s.t = 'The Nest'; });
-  { const was = tourCard; tourCard = () => { was(); const i = tourRun.i; if (i !== at) { at = i; const k = i === 5 ? null : ORDER[i > 5 ? i - 1 : i]; tn.innerHTML = k ? label(k) : ''; tourEl.classList.toggle('noplate', !k); } }; }
+  spots.forEach(s => { if (s.id === 'Loft bed') s.t = 'The Nest'; });
+  { const was = tourCard; tourCard = () => { was(); const i = tourRun.i; if (i !== at) { at = i; const k = STOPS[i].plate; tn.innerHTML = k ? label(k) : ''; tourEl.classList.toggle('noplate', !k); } }; }
   // ---- the dots that share a place with a tour stop
   const cn = document.createElement('div'); cn.id = 'cNat'; cn.className = 'native'; card.insertBefore(cn, el('cText'));
   { const was = openSpot; openSpot = i => { was(i); const k = i >= 0 && DOTS[spots[i].id]; if (k) cn.innerHTML = label(k); if (i >= 0) cn.classList.toggle('in', !!k); }; }

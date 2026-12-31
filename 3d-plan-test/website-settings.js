@@ -20,7 +20,7 @@ const NOOK = {
   pages: ['https://nookonthehill.com.au', 'https://www.nookonthehill.com.au'],
   // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
   guide: {keep: ['bookB'], steps: [
-    {hello: 'Nook On The Hill', w: 'A tiny house for two near Halls Gap in the Grampians.'},
+    {hello: 'Nook On The Hill', w: 'A tiny house for two in the Grampians.'},
     // Only shown if this visitor hasn't turned the sound off before. "old" is for iPhones and iPads too old to play sound while on silent
     {sound: true, lit: [], h: 'Turn your sound up', w: 'This is what slowing down sounds like: the creek, the breeze and real birds recorded right here at the Nook.',
       old: 'This is what slowing down sounds like. Take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
@@ -167,6 +167,7 @@ const NOOK = {
     'soft-links',   // TEST ONLY: joins tilt-shift and felt edges to the test panel
     'poster',       // The picture shown while opening fades into the live view
     'start',        // Opens the view and starts everything
+    'back-again',   // Back from the booking page: puts you where you were
     'track-taps',   // What gets passed on, and the names used
     'top-menu',     // One menu on the top row: moments, tour, sound, sharing and the way out
     'guide',        // The button guide

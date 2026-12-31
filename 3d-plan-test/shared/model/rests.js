@@ -35,4 +35,5 @@ const rests = (() => { const ask = k => (new RegExp('[?&]' + k + '=([0-9abc])').
     draw(clock(t));
     if (!phase) { const turning = controls.autoRotate && !walk; if (never() || down.size || !turning && (eye.distanceToSquared(camera.position) > 1e-7 || Math.abs(aim.dot(camera.quaternion)) < 1 - 1e-9)) stillAt = t; eye.copy(camera.position); aim.copy(camera.quaternion);
       const quiet = t - Math.max(stillAt, touched), up = !document.getElementById('load'), calm = up && quiet > QUIET; if (up && quiet > SETTLE && api.kind && reading()) { why = 'cards'; phase = 1; at = t; } else if (calm && api.kind > 1 && !turning && t - since > api.every) { why = 'standing'; phase = 1; at = t; } } };
+  api.snap = () => draw(clock(now()));   // one picture right now, for back-again.js, which holds the loop still while it asks
   api.now = now; api.reading = reading; return api; })();
