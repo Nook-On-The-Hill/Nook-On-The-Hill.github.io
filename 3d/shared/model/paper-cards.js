@@ -4,11 +4,11 @@ const paper = (() => {
   // tour stop: drawing, common name, scientific name
   const NATIVE = {gum: ['Gum blossom', 'Eucalyptus', () => plants('gum')], wattle: ['Golden wattle', 'Acacia pycnantha', () => plants('wattle')], banksia: ['Desert banksia', 'Banksia ornata', () => plants('banksia')], thrypt: ['Grampians thryptomene', 'Thryptomene calycina', () => plants('thrypt')], correa: ['Common correa', 'Correa reflexa', () => plants('correa')], glider: ['Sugar glider', 'Petaurus notatus', () => plants('glider')], wren: ['Superb fairywren', 'Malurus cyaneus', () => plants('wren')], roo: ['Eastern grey kangaroo', 'Macropus giganteus', () => plants('roo')],
     frogmouth: ['Tawny frogmouth', 'Podargus strigoides', () => plants('frogmouth')]};
-  const ORDER = ['gum', 'wattle', 'banksia', 'thrypt', 'correa', 'glider', 'wren', 'roo', 'frogmouth'], DOTS = {'Loft bed': 'glider', 'Outdoor bath': 'frogmouth', 'Kitchen': 'thrypt'}, made = {};
+  const ORDER = ['glider', 'thrypt', 'correa', 'banksia', 'wattle', 'gum', 'wren', 'roo', 'frogmouth'], DOTS = {'Loft bed': 'glider', 'Outdoor bath': 'frogmouth', 'Kitchen': 'thrypt'}, made = {};
   // each drawing is measured once, so it always fills its space
   function art(k) { if (made[k]) return made[k]; const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.style.cssText = 'position:fixed;left:-999px;top:0;width:10px;height:10px'; s.innerHTML = '<g>' + NATIVE[k][2]() + '</g>'; document.body.appendChild(s); const b = s.firstChild.getBBox(), h = s.innerHTML; s.remove(); return made[k] = `<svg viewBox="${[b.x - 3, b.y - 3, b.width + 6, b.height + 6].map(v => v.toFixed(0)).join(' ')}" aria-hidden="true">${h}</svg>`; }
   // a drawing can be on two cards at once, so each copy gets its own names inside
-  let copy = 0; const label = k => { const n = ++copy; return `${art(k).replace(/(id="|url\(#)(\w+)/g, `$1$2x${n}`)}<small>Plate ${ORDER.indexOf(k) + 1}</small><b>${NATIVE[k][0]}</b><i>${NATIVE[k][1]}</i>`; };
+  let copy = 0; const label = k => { const n = ++copy; return `${paper.art(k).replace(/(id="|url\(#)(\w+)/g, `$1$2x${n}`)}<small>Plate ${ORDER.indexOf(k) + 1}</small><b>${NATIVE[k][0]}</b><i>${NATIVE[k][1]}</i>`; };
   // ---- the torn edge: one wandering line, the same every visit
   const tear = (seed, up) => { let s = seed, y = 9, p = ''; const r = () => (s = s * 16807 % 2147483647) / 2147483647, W = 900; for (let x = 0; x <= W; x += 3 + r() * 6) { y += (r() - 0.5) * 4.2 + (9 - y) * 0.12; if (r() < 0.035) y += (r() - 0.5) * 9; y = Math.min(Math.max(y, 1), 17); p += `L${x.toFixed(1)} ${(up ? y : 20 - y).toFixed(1)}`; } const e = up ? 20 : 0; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} 20' preserveAspectRatio='none'><path d='M0 ${e}${p}L${W} 9L${W} ${e}Z'/></svg>`)}")`; };
   const T1 = tear(4711, true), T2 = tear(911, true), B1 = tear(77, false), B2 = tear(1234, false);
@@ -42,12 +42,12 @@ const paper = (() => {
 .paper .tour .tourSay{grid-column:1;grid-row:1/3;min-height:0}.paper .tour #tNat{grid-column:2;grid-row:1;margin-top:-38px}#tNat svg{width:116px;height:104px}.paper .tour .tourPic{grid-column:2;grid-row:2;width:116px;height:80px;min-height:0;margin-top:8px;align-self:end}.paper .tour.nopic{grid-template-columns:minmax(0,1fr) 116px}.paper .tour .tourGo,.paper .tour.nopic .tourGo{grid-column:1/-1;grid-row:3;margin-top:14px}.paper .tour.moving .tourSay{grid-row:1}.paper .tour.moving .tourGo{grid-row:2;grid-column:1}
 .paper .tourX{top:-72px;right:8px;background:var(--pg);border-radius:50%}}
 @media (max-height:520px){.paper .tour #tNat,.paper .tour:not(.moving) #tNat{display:none}.paper .tour{bottom:26px}.paper .tourSay h2{font-size:20px;margin-right:34px}}
-@media (prefers-reduced-motion:reduce){.paper .tour:not(.moving) #tNat{animation:none}}`;
+@media (min-width:620px) and (min-height:521px){.paper .tour.noplate:not(.moving){grid-template-columns:168px minmax(0,1fr)}}@media (prefers-reduced-motion:reduce){.paper .tour:not(.moving) #tNat{animation:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   // ---- the tour
   const tn = document.createElement('div'); tn.id = 'tNat'; tn.className = 'native'; tourEl.insertBefore(tn, el('tourX')); let at = -1;
-  STOPS[5].t = 'Up in The Nest'; spots.forEach(s => { if (s.id === 'Loft bed') s.t = 'The Nest'; });
-  { const was = tourCard; tourCard = () => { was(); const i = tourRun.i; if (i !== at) { at = i; tn.innerHTML = label(ORDER[i]); } }; }
+  spots.forEach(s => { if (s.id === 'Loft bed') s.t = 'The Nest'; });
+  { const was = tourCard; tourCard = () => { was(); const i = tourRun.i; if (i !== at) { at = i; const k = STOPS[i].plate; tn.innerHTML = k ? label(k) : ''; tourEl.classList.toggle('noplate', !k); } }; }
   // ---- the dots that share a place with a tour stop
   const cn = document.createElement('div'); cn.id = 'cNat'; cn.className = 'native'; card.insertBefore(cn, el('cText'));
   { const was = openSpot; openSpot = i => { was(i); const k = i >= 0 && DOTS[spots[i].id]; if (k) cn.innerHTML = label(k); if (i >= 0) cn.classList.toggle('in', !!k); }; }

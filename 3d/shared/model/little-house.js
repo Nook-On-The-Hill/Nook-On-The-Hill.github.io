@@ -13,9 +13,12 @@
   // ---- Open the doors. Shut at first with the garden hushed behind the glass, then both swing out and the morning comes in
   { const leaves = () => G.wL.children.filter(o => o.type === 'Group' && Math.abs(o.position.z - 2.93) < .03 && Math.abs(Math.abs(o.position.x) - .91) < .03);
     const put = (kit, k) => kit.doors.forEach(d => { d.o.rotation.y = d.y * k; d.o.updateMatrix(); d.o.updateMatrixWorld(true); });
+    let kept = null; const pair = () => { if (kept) return kept; const kit = {doors: leaves().map(o => ({o, y: o.rotation.y}))}; kit.cut = LM.lift(kit.doors.map(d => d.o), new T.Box3(V3(-1.3, F, 2.8), V3(1.3, 2.7, 4)), (v, k) => { const side = Math.sign(kit.doors[k].o.position.x); return -side * v.x > .004 && -side * v.x < .93 && Math.abs(v.z) < .1 && v.y > F + .004 && v.y < 2.6; }); return kept = kit; };
+    // the same two doors, shut for the rain and the storm, and opened again after
+    let shut = false; LM.shutDoors = on => { if (on === shut) return; shut = on; const kit = pair(); if (on) { LM.apart(kit.cut); put(kit, 0); } else { put(kit, 1); LM.whole(kit.cut); } };
     LM.add({id: 'doors', spot: 'Grampians view', secs: 14, say: 8.5, line: 'Open the doors and the Grampians are right in front of you.', note: 'Please keep these doors shut in strong wind.',
       // the frames, handles and blinds are joined to the rest of the house to save drawing, so while this plays they are lifted out and hung on the doors
-      make(kit) { kit.doors = leaves().map(o => ({o, y: o.rotation.y})); kit.cut = LM.lift(kit.doors.map(d => d.o), new T.Box3(V3(-1.3, F, 2.8), V3(1.3, 2.7, 4)), (v, k) => { const side = Math.sign(kit.doors[k].o.position.x); return -side * v.x > .004 && -side * v.x < .93 && Math.abs(v.z) < .1 && v.y > F + .004 && v.y < 2.6; }); },
+      make(kit) { Object.assign(kit, pair()); },
       begin(kit) { LM.apart(kit.cut); put(kit, still ? 1 : 0); }, end(kit) { put(kit, 1); LM.whole(kit.cut); if (hum) hum.wall.frequency.setTargetAtTime(18000, hum.ctx.currentTime, .1); },
       eye(s) { const a = step01(3.8, 11.5, s), p = V3(.02 - .1 * a, 1.68 + .47 * a, .35 + 5.5 * a), wide = lim(2 * Math.atan(1.06 / 2.6 / camera.aspect) * 180 / Math.PI, lens(), 74); return {p, t: V3(.02 - .37 * a, 1.42 + .75 * a, 3 + 13 * a), fov: wide + (lens() * 1.04 - wide) * step01(4.2, 9, s)}; },
       step(s, dt, kit, run, hit) { if (!still) { const k = step01(2, 5.2, s), over = Math.sin(Math.min(Math.max(s - 5, 0), 2) * 5) * Math.exp(-(Math.max(s - 5, 0)) * 3) * .015; put(kit, k + (s > 5 ? over : 0)); }

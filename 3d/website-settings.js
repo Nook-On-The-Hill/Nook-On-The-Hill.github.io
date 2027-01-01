@@ -10,6 +10,8 @@ const NOOK = {
   fireLink: 'https://script.google.com/macros/s/AKfycbxkq_K_KiO_PDkJ4ubPGd-LX83tL8wJhl_RXqoTppwnRFdvVIztAOtx8BPIGIO8A7xkbQ/exec?feed=fire', fireSite: true,
   // What the share button sends: this page's public address. Leave the address empty and the button is not shown.
   share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
+  // The address a plan is sent with. Empty means this page's own address, which is right for testing. Live, it is /explore, once that page passes plans on
+  twoDays: {link: ''},
   // Where the Book buttons go. While it is empty, the buttons say so.
   book: {link: 'https://nookonthehill.com.au/book'},
   // The guest rating, shown under the Book button and at the end of the tour. Copied from the booking page on 26 December 2026, so change it here when that changes. Leave it out and nothing is shown
@@ -18,16 +20,12 @@ const NOOK = {
   pages: ['https://nookonthehill.com.au', 'https://www.nookonthehill.com.au'],
   // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
   guide: {keep: ['bookB'], steps: [
-    {hello: 'Nook On The Hill', w: 'A tiny house for two near Halls Gap in the Grampians.'},
-    // Only shown if this visitor hasn't turned the sound off before. "old" is for iPhones and iPads too old to play sound while on silent
-    {sound: true, lit: [], w: 'This is what slowing down sounds like. Turn your sound up to hear the creek, the breeze and real birds recorded right here at the Nook.',
-      old: 'This is what slowing down sounds like. Turn your sound up and take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
-    {w: 'Drag to look around, pinch or scroll to zoom and tap any dot to see more.'},
-    {lit: [['viewB'], ['menuB']], w: 'Go inside or walk around. Open the menu to pick a Nook moment, take the tour or turn off the sound.'},
-    {lit: [['tools']], w: 'Meet the local birds, see the live weather, change the light or share the Nook.'},
+    {hello: 'Nook On The Hill', w: 'A tiny house for two in the Grampians.'},
+    // One card. The rest is said in a line, when it is useful (little-lines.js)
+    {h: 'Have a look around', w: matchMedia('(pointer: coarse)').matches ? 'Drag to turn, pinch to get closer and tap anything that catches your eye.' : 'Drag to turn, scroll to get closer and click anything that catches your eye.'},
   ]},
   // How the hamper is described to someone who hasn't booked yet
-  itemWords: {hamper: {t: 'The welcome hamper', w: 'Every stay comes with a hamper of local food and wine. Drag an item to spin it.'}},
+  itemWords: {hamper: {t: 'The welcome hamper', w: 'Every stay comes with a hamper of local food and wine. Tap something on the board to meet who made it, then drag it to spin.'}},
   // Dots to leave out, by name. For example ['Solar roof'].
   leaveOutDots: ['Water tank'],
   // No southern lights in this version's night sky, just the Milky Way. They are too rare to promise
@@ -75,7 +73,7 @@ const NOOK = {
     'watch-a-day',  // Watch a day: dawn to stars in 40 seconds
     'top-line',     // The list of views, and the day, dusk and night button beside the weather
     'share',        // The share button
-    'full-screen',  // Full screen, at the end of the list of views
+    'full-screen', 'view-icons',  // Full screen, at the end of the list of views
     'book',         // The Book buttons
     'tour',         // The nine-stop tour
     'in-view',      // Skips plants and ground that are out of sight, so walking stays smooth
@@ -111,6 +109,7 @@ const NOOK = {
     'little-moments', // What the little moments on the dots' cards share
     'little-garden', // The bridge, the bench and the hollows
     'little-house',  // Open the doors, up the stair and the rain shower
+    'crockery',     // The Nook's own green-glazed mugs, plates and dishes, shared by every moment
     'little-table',  // Cheese board, sun lounges, word game, slow breakfast, the first evening and the review stars button
     'little-art',    // The colours of the painting and the lines of the drawings, out on the ranges
     'slide-across', // Two fingers slide the view over the block, said once
@@ -124,6 +123,8 @@ const NOOK = {
     'picnic',       // A picnic on the rug, out on the open grass
     'sunshower',    // Rain with the sun out, over the pond and garden
     'rainy-day',    // A rainy afternoon in, by the upstairs window
+    'pizza-night',  // Dinner at the Nook: make a pizza, from the island bench to the oven and out to the pergola
+    'range-storm',  // A storm over the range: Storm on the light button, and watching it from the handrail upstairs
     'moments-menu', // The Nook moments button, and the page that lists every moment
     'step-back',    // The phone's own Back button closes what is open before it leaves the page
     'built-steps', // See it built, every step, its words and where you stand
@@ -144,10 +145,11 @@ const NOOK = {
     'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
     'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
     'soft-shade',   // Computers only: spots that see less sky get less of its light. Take out this line to switch it off
-    'real-surfaces', // real surface detail, sky-coloured light and contact shadows. Does nothing unless the address has ?real=1
-    'real-leaves',  // airy gum crowns, streaked bark and finer garden leaves, only with ?real=1
+    'real-surfaces', // The higher detail look: real surface detail, sky-coloured light and contact shadows. Does nothing unless shared/detail-rules.js has chosen it
+    'real-leaves',  // The higher detail look: airy gum crowns, streaked bark and finer garden leaves
     'nature-list',  // The nature guide: every animal and plant, one line each. Add more here
     'nature-plates',  // The nature guide's own drawings
+    'painted-plates', // The same plants and animals as watercolours, where they have been painted
     'nature-guide',  // The nature guide itself, and tapping a plant in the garden
     'unseen',       // Leaves out what is hidden behind the walls, just while each picture is drawn
     'fewer-things', // on phones, still pieces are drawn together
@@ -160,15 +162,32 @@ const NOOK = {
     'soft-links',   // TEST ONLY: joins tilt-shift and felt edges to the test panel
     'poster',       // The picture shown while opening fades into the live view
     'start',        // Opens the view and starts everything
+    'back-again',   // Back from the booking page: puts you where you were
     'track-taps',   // What gets passed on, and the names used
     'top-menu',     // One menu on the top row: moments, tour, sound, sharing and the way out
     'guide',        // The button guide
     'paper-menus',  // every menu on torn paper, edge to edge on phones
     'paper-buttons', // torn scraps for floating buttons, ink for the ones on a page
+    'paper-dots',   // The dots in the scene as torn scraps of paper
     'paper-ink',    // the handwriting, and the balance of each card
     'moment-page',  // A torn notebook page slides over while a Nook moment gets ready
+    'moment-quotes', // One line from a real review, partway through each Nook moment
     'bird-cards',   // Each bird's card as a page from a field guide
     'torn-all-round', // Loose paper torn on all four sides, clear of the buttons
+    'paper-heads',  // Headings: a fatter nib over a sweep of wattle-yellow paint
+    'paper-moves',  // Pages slide, lists slip down like a pinned note, and both make a small paper sound
+    'flipbook',     // a small hand-drawn flipbook, a little book of its own in the Book Nook
+    'nature-book',   // The nature guide as a book you can pick up in the Book Nook, in the Menu and on the bird cards
+    'bath-year',    // The bath through the year: four seasons, and the candle, tap, wine and books once you are in
+    'map-places',   // Every place on the local map, one entry each. Add places here
+    'local-map',    // The local map: folded on the island bench, in the Menu, and a page for each place
+    'instant-camera', // The instant camera and the green album on top of the fridge: take a photo of the 3D anywhere, write on it and keep it on this phone
+    'makers',       // Meet the makers: the page behind each thing in the hamper, and Benj's clip about them
+    'marker-art', 'markers', 'walk-name', 'focal', 'opening-turn', 'little-lines',      // What each marker opens: a picture for each moment, book, map, camera and maker, and the doors in and out
+    'detail-choice', // Higher detail or the lighter view: the line in the Menu, and the watch kept on how smoothly it runs
+    'graphics-reset', // If the phone takes its graphics back, the page opens afresh once
+    'book-stays',   // Back on the left and Book in its corner, in every moment
+    'picture-menu', // The Menu as a page of little watercolours, with the settings in a small row below
     'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day
   ]
 };
