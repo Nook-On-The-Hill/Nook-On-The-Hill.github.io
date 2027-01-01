@@ -696,6 +696,22 @@ const vis = (page, sel) => page.evaluate(sel => { const e = document.querySelect
     s = await visit(browser, tz, { html: T3D, storage }); await say(s.page, 't', [['hello', 'page'], ['3d_open', 'loaded'], ['book', 'page']]); await s.page.waitForTimeout(150);
     test('3D tour: ' + name + ', nothing is counted and Book still opens /book', (await evs(s.page)).length === 0 && s.hits.some(u => /\/book$/.test(u)), JSON.stringify(await evs(s.page))); await s.ctx.close();
   }
+  // 9b. The two 3D pages: a slim strip with short words, and the 3D sits above it. Every other page keeps the full notice
+  const N3D = '<iframe id="nook3d" src="https://nook-on-the-hill.github.io/3d/website.html" style="position:fixed;top:0;left:0;width:100%;height:100%;border:0"></iframe>';
+  const strip = p => p.evaluate(() => { const b = document.getElementById('nook-cookie-banner'), f = document.getElementById('nook3d'); return { slim: b.classList.contains('nook-slim'), h: b.offsetHeight, gap: Math.round(f ? innerHeight - f.getBoundingClientRect().bottom : 0), words: b.innerText }; });
+  for (const at of ['explore', 'guide/']) {
+    s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/' + at, html: N3D, viewport: { width: 390, height: 660 } }); let r = await strip(s.page);
+    test('3D page /' + at + ': slim strip, under 80px, nothing covered, says on by default with Choose', s.banner && r.slim && r.h > 30 && r.h < 80 && r.gap === r.h && /on by default/.test(r.words) && /Choose/.test(r.words) && /Privacy policy/.test(r.words), JSON.stringify(r));
+    await s.page.click('.nook-cookie-accept.nook-only-notice'); await s.page.waitForTimeout(100); r = await strip(s.page);
+    test('3D page /' + at + ': Got it gives the 3D the whole screen back', r.h === 0 && r.gap === 0, JSON.stringify(r)); await s.ctx.close();
+  }
+  s = await visit(browser, 'Europe/London', { url: 'http://nook.test/explore', html: N3D, viewport: { width: 390, height: 660 } }); let r3 = await strip(s.page);
+  test('3D page in Europe: still asks first, nothing on, Decline as easy as Accept', s.banner && !s.meta && !/granted/.test(upd(s)) && r3.slim && r3.gap === r3.h && /Is that okay with you/.test(r3.words) && await vis(s.page, '.nook-cookie-decline.nook-only-optin') && await vis(s.page, '.nook-cookie-accept.nook-only-optin'), JSON.stringify(r3));
+  await s.page.click('.nook-cookie-decline.nook-only-optin'); await s.page.waitForTimeout(100); test('3D page in Europe: Decline closes it, still nothing on', (await strip(s.page)).gap === 0 && !s.hits.some(u => /fbevents/.test(u))); await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { storage: { nook_consent: kept.k, nook_consent_date: kept.d }, url: 'http://nook.test/explore', html: N3D });
+  test('3D page, already chosen: no strip, full screen', !s.banner && (await strip(s.page)).gap === 0); await s.ctx.close();
+  s = await visit(browser, 'Australia/Melbourne', { url: 'http://nook.test/explore-the-area' });
+  test('Other pages keep the full notice', s.banner && !(await strip(s.page)).slim && /switched on by default here in Australia/.test((await strip(s.page)).words)); await s.ctx.close();
   // 10. Phone width: banner fits
   const ctx = await browser.newContext({ timezoneId: 'Australia/Melbourne', viewport: { width: 375, height: 700 } }); const pg = await ctx.newPage();
   await pg.route('**/*', r => { const u = r.request().url(); r.fulfill(u.startsWith('http://nook.test/') ? { contentType: 'text/html', body: PAGE() } : /jsdelivr/.test(u) ? { contentType: 'application/javascript', body: bundle } : { contentType: 'application/javascript', body: '' }); });

@@ -46,7 +46,17 @@
   }
 
   function el(id) { return document.getElementById(id); }
-  function hideBanner() { var b = el('nook-cookie-banner'); if (b) b.classList.remove('visible'); }
+  // The two 3D pages get a slim strip with short words, and the 3D shrinks to sit above it so nothing is covered (1 Jan 2027).
+  var SLIM = /^\/(explore|guide)\/?$/.test(location.pathname);
+  function slimRoom() {
+    var b = el('nook-cookie-banner'); if (!SLIM || !b) return;
+    document.documentElement.style.setProperty('--nook-strip', b.offsetHeight + 'px');   // 0px once it is hidden
+  }
+  function slimWords() {
+    el('nook-cookie-banner').querySelector('p').innerHTML = 'We use cookies to see how guests find us and to measure our ads. '
+      + (NOTICE_MODE ? 'They\'re on by default.' : 'Is that okay with you?') + ' <a href="/privacy-policy">Privacy policy</a>';
+  }
+  function hideBanner() { var b = el('nook-cookie-banner'); if (b) b.classList.remove('visible'); slimRoom(); }
   function hideModal()  { var m = el('nook-cookie-modal');  if (m) m.classList.remove('visible'); }
 
   // Consent Mode v2: everything denied until the visitor says otherwise. Runs before Google's tag loads.
@@ -157,6 +167,7 @@
     var cls = NOTICE_MODE ? 'nook-notice' : 'nook-optin';
     el('nook-cookie-banner').classList.add(cls);
     el('nook-cookie-modal').classList.add(cls);
+    if (SLIM) { el('nook-cookie-banner').classList.add('nook-slim'); slimWords(); window.addEventListener('resize', slimRoom); }
   }
 
   // Any link to #cookie-settings (for example in the privacy policy or footer) reopens the choices.
@@ -170,7 +181,7 @@
     var existing = getConsent();
     if (existing) applyConsent(existing);            // an earlier choice, or the Australian default, before the tag loads
     loadGA();                                         // Google's tag always loads, but only as consent allows
-    if (!storedConsent()) { var b = el('nook-cookie-banner'); if (b) { b.classList.add('visible'); countChoice('nook_consent_shown'); } }
+    if (!storedConsent()) { var b = el('nook-cookie-banner'); if (b) { b.classList.add('visible'); slimRoom(); countChoice('nook_consent_shown'); } }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
