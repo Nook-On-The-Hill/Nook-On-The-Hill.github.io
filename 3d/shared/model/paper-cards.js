@@ -8,7 +8,7 @@ const paper = (() => {
   // each drawing is measured once, so it always fills its space
   function art(k) { if (made[k]) return made[k]; const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.style.cssText = 'position:fixed;left:-999px;top:0;width:10px;height:10px'; s.innerHTML = '<g>' + NATIVE[k][2]() + '</g>'; document.body.appendChild(s); const b = s.firstChild.getBBox(), h = s.innerHTML; s.remove(); return made[k] = `<svg viewBox="${[b.x - 3, b.y - 3, b.width + 6, b.height + 6].map(v => v.toFixed(0)).join(' ')}" aria-hidden="true">${h}</svg>`; }
   // a drawing can be on two cards at once, so each copy gets its own names inside
-  let copy = 0; const label = k => { const n = ++copy; return `${paper.art(k).replace(/(id="|url\(#)(\w+)/g, `$1$2x${n}`)}<small>Plate ${ORDER.indexOf(k) + 1}</small><b>${NATIVE[k][0]}</b><i>${NATIVE[k][1]}</i>`; };
+  let copy = 0; const label = k => { const n = ++copy; return `${paper.art(k).replace(/(id="|url\(#)(\w+)/g, `$1$2x${n}`)}`; };
   // ---- the torn edge: one wandering line, the same every visit
   const tear = (seed, up) => { let s = seed, y = 9, p = ''; const r = () => (s = s * 16807 % 2147483647) / 2147483647, W = 900; for (let x = 0; x <= W; x += 3 + r() * 6) { y += (r() - 0.5) * 4.2 + (9 - y) * 0.12; if (r() < 0.035) y += (r() - 0.5) * 9; y = Math.min(Math.max(y, 1), 17); p += `L${x.toFixed(1)} ${(up ? y : 20 - y).toFixed(1)}`; } const e = up ? 20 : 0; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} 20' preserveAspectRatio='none'><path d='M0 ${e}${p}L${W} 9L${W} ${e}Z'/></svg>`)}")`; };
   const T1 = tear(4711, true), T2 = tear(911, true), B1 = tear(77, false), B2 = tear(1234, false);

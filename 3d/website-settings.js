@@ -11,7 +11,7 @@ const NOOK = {
   // What the share button sends: this page's public address. Leave the address empty and the button is not shown.
   share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
   // The address a plan is sent with. Empty means this page's own address, which is right for testing. Live, it is /explore, once that page passes plans on
-  twoDays: {link: ''},
+  twoDays: {link: 'https://nookonthehill.com.au/explore'},
   // Where the Book buttons go. While it is empty, the buttons say so.
   book: {link: 'https://nookonthehill.com.au/book'},
   // The guest rating, shown under the Book button and at the end of the tour. Copied from the booking page on 26 December 2026, so change it here when that changes. Leave it out and nothing is shown
@@ -32,6 +32,7 @@ const NOOK = {
   southernLights: false,
   // The parts to load. Keep them in this order, because later parts build on earlier ones.
   parts: [
+    'plan-link',    // Reads a plan someone was sent, before anything else
     'track',        // Passes a few fixed words to the website around it
     'soft-test',    // TEST ONLY: switches for the softer look (?soft)
     'house',        // The hill, garden beds, creek, house, rooms and furniture
@@ -174,6 +175,7 @@ const NOOK = {
     'moment-quotes', // One line from a real review, partway through each Nook moment
     'bird-cards',   // Each bird's card as a page from a field guide
     'torn-all-round', // Loose paper torn on all four sides, clear of the buttons
+    'two-days',     // Hearts on the moments, the plan for a stay, and the envelope it arrives in
     'paper-heads',  // Headings: a fatter nib over a sweep of wattle-yellow paint
     'paper-moves',  // Pages slide, lists slip down like a pinned note, and both make a small paper sound
     'flipbook',     // a small hand-drawn flipbook, a little book of its own in the Book Nook
@@ -188,6 +190,8 @@ const NOOK = {
     'graphics-reset', // If the phone takes its graphics back, the page opens afresh once
     'book-stays',   // Back on the left and Book in its corner, in every moment
     'picture-menu', // The Menu as a page of little watercolours, with the settings in a small row below
+    'photo-thanks', // Who took the bird photos, in one small list at the end of the Menu. Their free licences ask for it
+    'more-photos',  // Three photos on eight of the markers, to swipe through
     'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day
   ]
 };
