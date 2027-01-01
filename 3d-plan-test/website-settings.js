@@ -21,12 +21,8 @@ const NOOK = {
   // The button guide: quick cards when the page opens. No "lit" means the dots. "keep" stays bright the whole time.
   guide: {keep: ['bookB'], steps: [
     {hello: 'Nook On The Hill', w: 'A tiny house for two in the Grampians.'},
-    // Only shown if this visitor hasn't turned the sound off before. "old" is for iPhones and iPads too old to play sound while on silent
-    {sound: true, lit: [], h: 'Turn your sound up', w: 'This is what slowing down sounds like: the creek, the breeze and real birds recorded right here at the Nook.',
-      old: 'This is what slowing down sounds like. Take your phone off silent to hear the creek, the breeze and real birds recorded right here at the Nook.'},
-    {h: 'Have a look around', w: 'Drag to turn, pinch or scroll to zoom and tap any dot to see more.'},
-    {lit: [['viewB'], ['menuB']], h: 'Find your way', w: 'Go inside or walk around. Open the menu to pick a Nook moment, plan your stay or take the tour.'},
-    {lit: [['tools']], h: 'Out in the garden', w: 'Meet the local birds, see the live weather, change the light or share the Nook.'},
+    // One card. The rest is said in a line, when it is useful (little-lines.js)
+    {h: 'Have a look around', w: matchMedia('(pointer: coarse)').matches ? 'Drag to turn, pinch to get closer and tap anything that catches your eye.' : 'Drag to turn, scroll to get closer and click anything that catches your eye.'},
   ]},
   // How the hamper is described to someone who hasn't booked yet
   itemWords: {hamper: {t: 'The welcome hamper', w: 'Every stay comes with a hamper of local food and wine. Tap something on the board to meet who made it, then drag it to spin.'}},
@@ -191,7 +187,7 @@ const NOOK = {
     'local-map',    // The local map: folded on the island bench, in the Menu, and a page for each place
     'instant-camera', // The instant camera and the green album on top of the fridge: take a photo of the 3D anywhere, write on it and keep it on this phone
     'makers',       // Meet the makers: the page behind each thing in the hamper, and Benj's clip about them
-    'marker-art', 'markers', 'walk-name', 'focal', 'opening-turn',      // What each marker opens: a picture for each moment, book, map, camera and maker, and the doors in and out
+    'marker-art', 'markers', 'walk-name', 'focal', 'opening-turn', 'little-lines',      // What each marker opens: a picture for each moment, book, map, camera and maker, and the doors in and out
     'detail-choice', // Higher detail or the lighter view: the line in the Menu, and the watch kept on how smoothly it runs
     'graphics-reset', // If the phone takes its graphics back, the page opens afresh once
     'book-stays',   // Back on the left and Book in its corner, in every moment
