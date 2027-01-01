@@ -31,7 +31,7 @@ function weatherPanel(to) {
   put2(to, '<p class="fine">A record from the weather station here at the Nook, not a forecast.</p>');
 }
 // With no weather to show, the button keeps its other half: tonight's sky
-function showWeather() { const any = wxAny(), name = any ? 'Weather' : 'Night sky'; TOOLB.querySelector('path').setAttribute('d', any ? CLOUD : MOON); PANELS.weather[0] = name; marks(); if (panel !== 'weather') return; el('sheetT').textContent = name; const top = sheet.scrollTop, on = document.activeElement && document.activeElement.id === 'wxSw'; sheetIn.innerHTML = ''; PANELS.weather[1](sheetIn); sheet.scrollTop = top; if (on && el('wxSw')) el('wxSw').focus(); }
+function showWeather() { const any = wxAny() || (typeof fireDanger !== 'undefined' && !NOOK.fireSite && !!fireDanger.state), name = any ? 'Weather' : 'Night sky'; TOOLB.querySelector('path').setAttribute('d', any ? CLOUD : MOON); PANELS.weather[0] = name; marks(); if (panel !== 'weather') return; el('sheetT').textContent = name; const top = sheet.scrollTop, on = document.activeElement && document.activeElement.id === 'wxSw'; sheetIn.innerHTML = ''; PANELS.weather[1](sheetIn); sheet.scrollTop = top; if (on && el('wxSw')) el('wxSw').focus(); }
 // ----- Numbers -----
 // Moon and sun worked out from the date, so tonight is always right
 const moonAge = d => ((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 % 29.530588853 + 29.530588853) % 29.530588853, moonWord = a => ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'][Math.floor(a / 29.530588853 * 8 + 0.5) % 8];

@@ -6,11 +6,19 @@
 <title>Explore the Nook</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Look around Nook On The Hill, a tiny house stay in the Grampians, in 3D.">
+<link rel="preload" href="shared/fonts/NookHand.ttf" as="font" type="font/ttf" crossorigin>
+<script src="shared/detail-rules.js"></script>
 <script>
 // Only the picture shows while the Nook is being built. The buttons arrive once their paper has (see the end of shared/load.js)
 document.documentElement.classList.add('opening');
-// The picture that shows while the Nook is being built. It is picked here, first thing, so it can start arriving straight away (see shared/model/poster.js)
-(function () { if (/[?&](nofilm|nonest)\b/.test(location.search)) return; var w = innerWidth, h = innerHeight, r = w / h, d = document, u = new URL('shared/poster/' + (r >= 1 ? 'wide' : r > .665 ? 'tablet' : 'phone') + (/[?&]real=1\b/.test(location.search) ? '-real' : '') + '.webp', d.baseURI).href, l = d.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); d.head.appendChild(l); d.documentElement.style.setProperty('--poster', 'url("' + u + '")'); })();
+// The picture that shows while the Nook is being built. It is picked here, first thing, so it can start arriving straight away (see shared/model/poster.js). Which look it shows was just decided in shared/detail-rules.js
+(function () { if (/[?&](nofilm|nonest)\b/.test(location.search)) return;
+  // back from the booking page: the picture is the very view they left, so there is nothing to draw (see shared/model/back-again.js)
+  try { var K = 'nookBack', b = JSON.parse(sessionStorage.getItem(K) || 'null'); sessionStorage.removeItem(K); if (b && Date.now() - b.at < 36e5) { window.NOOK_BACK = b; if (b.pic && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.pic) && Math.abs(b.w / b.h - innerWidth / innerHeight) < .12) { document.documentElement.style.setProperty('--poster', 'url("' + b.pic + '")'); b.seen = true; return; } } } catch (x) {}
+  var w = innerWidth, h = innerHeight, r = w / h, d = document, e = d.documentElement, u = new URL('shared/poster/' + (r >= 1 ? 'wide' : r > .665 ? 'tablet' : 'phone') + (window.NOOK_REAL ? '-real' : '') + '.webp', d.baseURI).href, l = d.createElement('link'); e.style.setProperty('--poster', 'url("' + u + '")');
+  // the Nook is painted instead: the painting and its pen lines start arriving now, on the drawing's own thread, and the plain picture is only fetched if that can't work (see shared/sketch.js). ?opening=ours shows the drawing from before
+  if (!window.NOOK_REAL && !/[?&](nosketch|opening=ours)\b/.test(location.search) && window.Worker && window.OffscreenCanvas && HTMLCanvasElement.prototype.transferControlToOffscreen && !matchMedia('(prefers-reduced-motion: reduce)').matches) try { var p = window.NOOK_PAINT = {pen: new Worker('shared/sketch-pen.js')}; p.pen.onerror = p.pen.onmessage = function () { p.bad = true; }; p.pen.postMessage({pic: u.replace('.webp', '-paint.avif'), lines: u.replace('.webp', '-paint.ink')}); e.classList.add('painted'); return; } catch (x) { window.NOOK_PAINT = null; }
+  l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', 'high'); d.head.appendChild(l); })();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;500&display=swap" rel="stylesheet">
 <link href="shared/style.css" rel="stylesheet">
@@ -21,7 +29,7 @@ document.documentElement.classList.add('opening');
 <body class="site">
 
 <div id="stage"><div id="poster" aria-hidden="true"></div></div>
-<div id="load">Building the Nook</div>
+<div id="load">A tiny house for two in the Grampians</div>
 <script src="shared/sketch.js"></script>
 
 <div class="top"><div class="nav">

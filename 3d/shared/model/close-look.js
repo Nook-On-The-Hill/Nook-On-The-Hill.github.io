@@ -4,7 +4,7 @@ ITEMS.forEach(q => { if (q.at) q.p = q.at(); });
 const byKey = k => ITEMS.find(q => q.k === k), pin = document.createElement('div'); pin.className = 'pin'; pin.setAttribute('aria-hidden', 'true'); dots.appendChild(pin);
 let pendItem = null, asked = '';
 // ----- Fly to a thing -----
-function goItem(q) { closePanel(); if (!q.p) { openAnswer(q); return; } controls.autoRotate = false; openSpot(-1); if (mode === 'night') setMode('day'); if (zoomed) leaveBird(); pendItem = q; }
+function goItem(q) { if (q.opens) { openPanel(q.opens); return; } closePanel(); if (!q.p) { openAnswer(q); return; } controls.autoRotate = false; openSpot(-1); if (mode === 'night') setMode('day'); if (zoomed) leaveBird(); pendItem = q; }
 function guestTick() { if (pendItem && !fly && !zoomed) { const q = pendItem; if (view !== q.v) { setView(q.v); return; } pendItem = null; showItem(q); }
   const on = zoomed && zoomed.item; pin.style.display = on ? 'block' : 'none'; if (on) { const s = V3(...on.p).project(camera); pin.style.transform = 'translate(' + ((s.x + 1) / 2 * stage.clientWidth).toFixed(1) + 'px,' + ((1 - s.y) / 2 * stage.clientHeight).toFixed(1) + 'px)'; } }
 function itemView(q) { const a = q.az * Math.PI / 180, e = q.el * Math.PI / 180, d = q.d * (stage.clientWidth < stage.clientHeight ? 1.12 : 1), t = V3(...q.p); return {t, d, p: V3(t.x + Math.sin(a) * Math.cos(e) * d, t.y + Math.sin(e) * d, t.z + Math.cos(a) * Math.cos(e) * d)}; }

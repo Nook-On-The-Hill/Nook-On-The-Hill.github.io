@@ -21,15 +21,24 @@ ${P} .viewList button{color:var(--ink);height:45px;padding:0 18px 0 48px;backgro
 ${P} .viewList button[aria-pressed=true]{color:var(--ink);font-family:var(--tilt);font-style:italic;font-weight:600;font-size:18px;background:${leaf} 14px 50%/27px 13px no-repeat}
 /* the time bar in Watch a day */
 ${P} .dayBar{${both(T3, B3)};padding:22px 14px 20px}
+/* the trophies: words on the left, a sprig of wattle on the right, ink arrows underneath */
+${P} .awards{padding:0 24px 24px;color:#1c1a18;--fo:#1c1a18}${P} .awCap{position:relative;width:min(640px,100%);padding:30px 34px 22px;text-align:left;border-radius:0;background:${GRAIN},linear-gradient(#FBF3E1,#F6EAD0);${both(T, B)}}
+${P} .awCap p{font-size:16px;line-height:1.48;margin:2px 0 0}${P} .awCap .gold{color:inherit}${P} .awCap #awN,${P} .awTip{color:#4a423b}
+#awNat{float:right;width:98px;margin:0 0 4px 14px}#awNat svg{width:94px;height:80px}
+${P} .awRow{clear:both;justify-content:flex-start;margin:10px 0 0 -4px}${P} .awTip{position:absolute;right:34px;bottom:34px;margin:0;font-size:14px;letter-spacing:0;opacity:1}
+${P} #awDots button::before{border-color:#1c1a18}${P} #awDots button[aria-pressed=true]::before{background:#1c1a18;border-color:#1c1a18}
 @media (max-width:759px) and (min-height:521px){${P} .sheet{left:0;right:0;bottom:0;width:auto;${top(T)}}${P} .sheet #sheetIn{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}${P} .sheet.find{top:66px;bottom:0;max-height:none}}
 @media (max-width:619px) and (min-height:521px){
 ${P} .card{left:0;right:0;bottom:0;max-width:none;margin:0;box-sizing:border-box;${top(T)};padding:28px 20px calc(20px + env(safe-area-inset-bottom,0px))}${P} .card #close{right:10px}
 ${P} .gd{left:0;right:0;width:auto;transform:none;bottom:70px}${P} .gd.hello{bottom:0;${top(T3)};padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
-${P} .dayBar{left:0;right:0;bottom:0;width:auto;transform:none;${top(T3)};padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+${P} .dayBar{left:0;right:0;bottom:0;width:auto;transform:none;${top(T3)};padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+${P} .awards{padding:0}${P} .awCap{width:100%;padding:28px 20px calc(16px + env(safe-area-inset-bottom,0px));${top(T)}}${P} .awTip{right:20px;bottom:calc(28px + env(safe-area-inset-bottom,0px))}}
 /* a phone on its side */
 @media (max-height:520px){${P} .card,${P} .pivoted .card,${P}.pivoted .card,${P} .card.item{bottom:0;${top(T)};padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}${P}.pivoted .card,${P} .card.item{right:0;width:330px}
 ${P} .sheet,${P} .sheet.find{top:0;right:0;bottom:0;width:348px;max-height:none;padding-left:10px;box-sizing:border-box;${set(`${side} 0 0/18px 100% no-repeat,${FULL} 17px 0/calc(100% - 17px) 100% no-repeat`)}}
-${P} .gd{padding:22px 22px 20px}${P} .gd.hello{bottom:0;${top(T3)}}${P} .viewList{max-height:calc(100dvh - var(--h) - 82px)}${P} .dayBar{padding:18px 14px 14px}
+${P} .awards{padding:0}${P} .awCap{width:min(680px,100%);padding:20px 28px calc(20px + env(safe-area-inset-bottom,0px));${top(T)}}${P} .awCap h2{padding-right:12px}${P} .awCap .gold{padding-right:200px;font-size:15px}#awNat{display:none}${P} .awRow{right:22px;bottom:calc(6px + env(safe-area-inset-bottom,0px));margin:0}
+${P} .gd{padding:22px 22px 20px}${P} .gd.hello{bottom:0;${top(T3)}}${P} .viewList{max-height:calc(calc(var(--vh)*100) - var(--h) - 82px)}${P} .dayBar{padding:18px 14px 14px}
 ${P} .tour{right:0;bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}${P} .tour::after{display:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.append(st);
+  { const d = document.createElement('div'); d.id = 'awNat'; d.className = 'native'; d.innerHTML = paper.art('wattle') + '<b>Golden wattle</b><i>Acacia pycnantha</i>'; el('awards').firstChild.prepend(d); }
   const box = document.querySelector('.gd'); if (box) { const d = document.createElement('div'); d.id = 'gdNat'; d.innerHTML = paper.art('gum'); d.setAttribute('aria-hidden', 'true'); box.prepend(d); } }

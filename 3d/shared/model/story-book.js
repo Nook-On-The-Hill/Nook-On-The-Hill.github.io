@@ -20,7 +20,7 @@ const storyBook = (() => {
   { const was = setView; setView = v => { was(v); if (v === 'up') dress(); }; }
   // how far a tap is from a book on the screen, and how near counts. The hikes book asks here too, so one tap opens only the nearer one
   const c = new THREE.Vector3(), off = (o, x, y) => { const r = renderer.domElement.getBoundingClientRect(); o.getWorldPosition(c); const far = c.distanceTo(camera.position); c.project(camera); return {d: c.z < 1 ? Math.hypot((c.x + 1) / 2 * r.width + r.left - x, (1 - c.y) / 2 * r.height + r.top - y) : 1e9, near: Math.max(24, .15 / far / Math.tan(camera.fov * Math.PI / 360) * r.height / 2)}; };
-  const nearer = (x, y) => off(g, x, y).d < off(hb, x, y).d, hit = (x, y) => { if (on || hikesBook.on || fly || tourRun || panelOpen() || !(view === 'up' || (walk && camera.position.y > U + .5))) return false; const q = off(g, x, y); return q.d < q.near && nearer(x, y); };
+  const nearer = (x, y) => off(g, x, y).d < off(hb, x, y).d, hit = (x, y) => { if (on || hikesBook.on || fly || tourRun || panelOpen() || !(view === 'up' || (walk && camera.position.y > U + .5))) return false; const q = off(g, x, y); return q.d < q.near && nearer(x, y) && !(typeof natureBook !== 'undefined' && natureBook.nearer(x, y)) && !(typeof flipbook !== 'undefined' && flipbook.nearer && flipbook.nearer(x, y)); };
   { let d = null; const cv = renderer.domElement; cv.addEventListener('pointerdown', e => { d = e.isPrimary && !e.button ? [e.clientX, e.clientY, performance.now()] : null; }); cv.addEventListener('pointerup', e => { if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 7 && performance.now() - d[2] < 400 && hit(e.clientX, e.clientY)) open(); d = null; }); }
 
   // ---- the button on the Book Nook card, and the guest's search
