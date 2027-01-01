@@ -18,7 +18,7 @@ const nestSoft = /[?&]nonest\b/.test(location.search) ? null : (() => { const T 
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, dx = (w1(i, j) - 0.5) * 15, dy = (w2(i, j) - 0.5) * 15; im.data[o] = 255 * (f1(i + dx, j + dy) * 0.5 + f2(i + dy, j + dx) * 0.5); im.data[o + 1] = 255 * (g1(i, j + dy * 0.2) * 0.6 + g2(i, j) * 0.4); im.data[o + 2] = 255 * ((Math.sin(i / S * 6.28318 * 64) * Math.sin(j / S * 6.28318 * 64) * 0.5 + 0.5) * 0.6 + f1(i, j) * 0.2 + f2(i, j) * 0.2); im.data[o + 3] = 255; }
   x.putImageData(im, 0, 0); const wool = new T.CanvasTexture(cv); wool.wrapS = wool.wrapT = T.RepeatWrapping; wool.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 128; const x2 = cv2.getContext('2d'), i2 = x2.createImageData(128, 128); for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) { const o = (j * 128 + i) * 4; i2.data[o] = i2.data[o + 1] = i2.data[o + 2] = 255 * (b1(i * 4, j * 4) * 0.6 + b2(i * 4, j * 4) * 0.4); i2.data[o + 3] = 255; } x2.putImageData(i2, 0, 0); const blot = new T.CanvasTexture(cv2); blot.wrapS = blot.wrapT = T.RepeatWrapping;
   // 3. the light pictures
-  const V = () => new T.Vector3(), all = {wool: {value: wool}, blot: {value: blot}, mixer: {value: new T.Vector3(1, 0, 0)}, mul: {value: V()}, amb: {value: V()}, lift: {value: V()}, sat: {value: 1}, fFilm: {value: 0}, fEdge: {value: 0}, fTS: {value: V()}, fTL: {value: V()}, glowK: {value: 0}, cp: {value: [0, 1, 2, 3].map(() => new T.Vector4(0, -99, 0, 1))}, ck: {value: [0, 0, 0, 0]}}, loads = [];
+  const V = () => new T.Vector3(), all = {wool: {value: wool}, blot: {value: blot}, mixer: {value: new T.Vector3(1, 0, 0)}, mul: {value: V()}, amb: {value: V()}, lift: {value: V()}, sat: {value: 1}, fFilm: {value: 0}, fEdge: {value: 0}, fTS: {value: V()}, fTL: {value: V()}, glowK: {value: 0}, cp: {value: [0, 1, 2, 3].map(() => new T.Vector4(0, -99, 0, 1))}, ck: {value: [0, 0, 0, 0]}, gone: {value: new T.Vector2(-99, -99)}}, loads = [];
   floors.forEach(f => { f.uni = Object.assign({LO: {value: V().fromArray(f.D.lo)}, SZ: {value: V().fromArray(f.D.size)}}, all); [0, 1, 2].forEach(k => { const t = new T.DataTexture(new Uint8Array([90, 85, 78, 255]), 1, 1); t.needsUpdate = true; f.uni['L' + k] = {value: t}; });
     f.D.light.forEach((src, k) => loads.push(new Promise((yes, no) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.generateMipmaps = false; t.minFilter = t.magFilter = T.LinearFilter; t.format = T.RGBFormat; t.needsUpdate = true; f.uni['L' + k].value = t; f.D.light[k] = ''; yes(); }; let tries = 0; i.onerror = () => { if (tries++ < 2) setTimeout(() => { i.src = src + '?again=' + tries; }, 1500 * tries); else no(); }; i.src = src; }))); }); const ready = Promise.all(loads);
   // the brick and terrazzo patterns are the ones the house already uses
@@ -27,11 +27,11 @@ const nestSoft = /[?&]nonest\b/.test(location.search) ? null : (() => { const T 
 #ifdef PIC
  attribute vec2 aT; varying vec2 tU;
 #endif
- uniform vec3 LO, SZ, mixer; varying vec3 P, N, C, V; varying vec2 A; varying float K, onA; void main(){ P = position * SZ + LO; N = normal; C = aC; onA = step(15.5, aK); K = aK - onA * 16.; A = aU;
+ uniform vec3 LO, SZ, mixer; uniform vec2 gone; varying vec3 P, N, C, V; varying vec2 A; varying float K, onA; void main(){ P = position * SZ + LO; N = normal; C = aC; onA = step(15.5, aK); K = aK - onA * 16.; A = aU;
 #ifdef PIC
  tU = aT;
 #endif
- vec3 q = a0 * a0 * mixer.x + a1 * a1 * mixer.y + a2 * a2 * mixer.z; V = q * 3.; gl_Position = projectionMatrix * modelViewMatrix * vec4(P, 1.); }`;
+ vec3 q = a0 * a0 * mixer.x + a1 * a1 * mixer.y + a2 * a2 * mixer.z; V = q * 3.; gl_Position = projectionMatrix * modelViewMatrix * vec4(P, 1.); if (P.y < 2.9 && ((P.z < gone.x && abs(N.z) > .9) || (P.x < gone.y && P.z < -1.37 && abs(N.x) > .9))) gl_Position = vec4(2., 2., 2., 1.); }`;   // gone: see below
   const fs = `uniform sampler2D wool, blot, L0, L1, L2; uniform vec3 mixer, mul, lift, amb; uniform float sat, glowK, fFilm, fEdge, ck[4]; uniform vec3 fTS, fTL; uniform vec4 cp[4]; varying vec3 P, N, C, V; varying vec2 A; varying float K, onA;
 #ifdef PIC
  uniform sampler2D pic; varying vec2 tU;
@@ -86,6 +86,7 @@ ${hash}
   // 4. follow the day, dusk and night button, easing from one to the next
   const LOOK = {day: [[1, 0, 0], [1, .99, .965], [.03, .026, .022], .98, 0, [.17, .16, .145]], dusk: [[0, 1, 0], [.98, .955, .91], [.035, .028, .026], .92, .8, [.12, .1, .085]], night: [[0, 0, 1], [.95, .92, .88], [.026, .022, .034], .94, 1, [.07, .058, .055]]}; let now = null; const e3 = (u, a, k) => { u.x += (a[0] - u.x) * k; u.y += (a[1] - u.y) * k; u.z += (a[2] - u.z) * k; };
   const tick = snap => { under.forEach(([u, k]) => { k.value = .55 * (1 - Math.min((u.k || 0) * 2.5, 1)); }); const q = LOOK[mode] || LOOK.day; if (now === mode && !snap && tick.left <= 0) return; if (now !== mode) tick.left = 90; const k = now === null || snap ? 1 : 0.07; now = mode; tick.left--; e3(all.mixer.value, q[0], k); e3(all.mul.value, q[1], k); e3(all.lift.value, q[2], k); e3(all.amb.value, q[5], k); all.sat.value += (q[3] - all.sat.value) * k; all.glowK.value += (q[4] - all.glowK.value) * k; }; tick.left = 0;
-  { const was = showHouse; showHouse = () => { was(); tick(); }; }
+  // downstairs, the bathroom's own tiled walls step aside when you look from behind them, as the brick outside them does (Benj, 1 Jan 2027). Done where the corners are placed, so it costs a phone nothing
+  { const was = showHouse; showHouse = () => { was(); tick(); const down = view === 'down' && !walk; all.gone.value.set(down && camera.position.z < -3 ? -2.86 : -99, down && camera.position.x < -1.9 ? -1.67 : -99); }; }
   const show = on => { swap.forEach(f => f(on)); tick(true); }; ready.then(() => show(true), () => {}); made.forEach(o => { o.visible = false; });
   return {ready, made, show, food: {vs: tv, fs: tf}, uni: all, tick, pics: floors.map(f => f.D.pics.filter(p => p.map).length + '/' + f.D.pics.length).join(' ')}; })();
