@@ -30,7 +30,7 @@ const NOOK = {
   leaveOutDots: [],
   // This version's own words for a dot, by name. Anything not here is the same as the website version
   dotWords: {
-    'Southern lights': {t: 'Southern lights', img: 'southern-lights', by: 'Will Hudsen', alt: 'Purple and green southern lights over the Nook at night', at: '50% 60%', d: 'Every so often the southern lights appear here. They\u2019re rare, so we can\u2019t promise them, and a camera picks up far more colour than your eyes will. On a clear, moonless night the Milky Way puts on a show of its own.'},
+    'Southern lights': {t: 'Southern lights', img: 'southern-lights', alt: 'Purple and green southern lights over the Nook at night', at: '50% 60%', d: 'Every so often the southern lights appear here. They\u2019re rare, so we can\u2019t promise them, and a camera picks up far more colour than your eyes will. On a clear, moonless night the Milky Way puts on a show of its own.'},
     'Pond': {d: 'Follow the creek down to the pond at the bottom of the garden. A deck of old timber sleepers sits right at the water\u2019s edge, a good spot for a quiet coffee. Please keep little ones close by the water.'},
     'The old gum': {d: 'When the biggest tree on the block died, we kept it standing. An arborist carved three hollows into it for wildlife, and a pair of cockatoos came to inspect them within a day. The binoculars are under the TV if you\u2019d like a closer look.'},
     'Reading sofa': {d: 'A velvet sofa under the skylight, with books at your elbow and more overhead. Pour a wine, put your feet up and lose an afternoon. Please shut the skylight before you head out.'},
@@ -55,6 +55,7 @@ const NOOK = {
   },
   // The parts to load. Keep them in this order, because later parts build on earlier ones.
   parts: [
+    'stay-link',    // Reads the guest's own link, keeps it on their phone and clears it from the address bar
     'soft-test',    // TEST ONLY: switches for the softer look (?soft)
     'house',        // The hill, garden beds, creek, house, rooms and furniture
     'shaders-first', // Gets the shaders ready early, all together, while the rest is built. Must follow the house
@@ -175,6 +176,7 @@ const NOOK = {
     'nature-plates',  // The nature guide's own drawings
     'painted-plates', // The same plants and animals as watercolours, where they have been painted
     'nature-guide',  // The nature guide itself, and tapping a plant in the garden
+    'your-stay',    // The staying guest's own welcome, the hamper tag and the Your stay page
     'unseen',       // Leaves out what is hidden behind the walls, just while each picture is drawn
     'fewer-things', // on phones, still pieces are drawn together
     'rests',        // on phones, short rests behind open cards, and a steady pace
@@ -209,6 +211,8 @@ const NOOK = {
     'detail-choice', // Higher detail or the lighter view: the line in the Menu, and the watch kept on how smoothly it runs
     'graphics-reset', // If the phone takes its graphics back, the page opens afresh once
     'picture-menu', // The Menu as a page of little watercolours, with the settings in a small row below
+    'photo-thanks', // Who took the bird photos, in one small list at the end of the Menu. Their free licences ask for it
+    'more-photos',  // Three photos on eight of the markers, to swipe through
     'fire-danger',  // Today's fire danger rating in the weather card, and a line on a Total Fire Ban day
   ]
 };

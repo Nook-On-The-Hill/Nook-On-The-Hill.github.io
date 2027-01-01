@@ -13,7 +13,8 @@
   // ---- Open the doors. Shut at first with the garden hushed behind the glass, then both swing out and the morning comes in
   { const leaves = () => G.wL.children.filter(o => o.type === 'Group' && Math.abs(o.position.z - 2.93) < .03 && Math.abs(Math.abs(o.position.x) - .91) < .03);
     const put = (kit, k) => kit.doors.forEach(d => { d.o.rotation.y = d.y * k; d.o.updateMatrix(); d.o.updateMatrixWorld(true); });
-    let kept = null; const pair = () => { if (kept) return kept; const kit = {doors: leaves().map(o => ({o, y: o.rotation.y}))}; kit.cut = LM.lift(kit.doors.map(d => d.o), new T.Box3(V3(-1.3, F, 2.8), V3(1.3, 2.7, 4)), (v, k) => { const side = Math.sign(kit.doors[k].o.position.x); return -side * v.x > .004 && -side * v.x < .93 && Math.abs(v.z) < .1 && v.y > F + .004 && v.y < 2.6; }); return kept = kit; };
+    // the hinge edge sits at exactly 0, so the reach starts just before it. Otherwise the hinge side and both rails stay behind, open
+    let kept = null; const pair = () => { if (kept) return kept; const kit = {doors: leaves().map(o => ({o, y: o.rotation.y}))}; kit.cut = LM.lift(kit.doors.map(d => d.o), new T.Box3(V3(-1.3, F, 2.8), V3(1.3, 2.7, 4)), (v, k) => { const side = Math.sign(kit.doors[k].o.position.x); return -side * v.x > -.006 && -side * v.x < .93 && Math.abs(v.z) < .1 && v.y > F + .004 && v.y < 2.6; }); return kept = kit; };
     // the same two doors, shut for the rain and the storm, and opened again after
     let shut = false; LM.shutDoors = on => { if (on === shut) return; shut = on; const kit = pair(); if (on) { LM.apart(kit.cut); put(kit, 0); } else { put(kit, 1); LM.whole(kit.cut); } };
     LM.add({id: 'doors', spot: 'Grampians view', secs: 14, say: 8.5, line: 'Open the doors and the Grampians are right in front of you.', note: 'Please keep these doors shut in strong wind.',
