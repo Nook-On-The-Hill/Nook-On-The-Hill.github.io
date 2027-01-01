@@ -38,7 +38,7 @@ ${P}.night #tNat svg{box-sizing:border-box;padding:6px;background:#F8EFDB;border
   // A tour stop with only a few words would leave the lower left empty, so there its photo sits under the words and the drawing stands beside them both
   // With bigger writing a card can grow right up the screen. Then the photo steps out, and if that isn't enough the words slide, so the cross always stays clear under the top buttons
   { const say = tourEl.querySelector('.tourSay'), fit = () => { const low = innerHeight < 521, TOP = low ? 60 : 132; tourEl.classList.remove('brief', 'full'); say.style.maxHeight = ''; const pic = el('tourPic'), w = el('tourBy').textContent ? el('tourBy') : el('tourW'); if (!tourRun || tourRun.moving || innerWidth > 619 && !low) return;
-      if (pic.offsetHeight && !low) tourEl.classList.toggle('brief', pic.offsetTop + pic.offsetHeight - (w.offsetTop + w.offsetHeight) > 42);
+      if (pic.offsetHeight && !low && !tourEl.classList.contains('short')) tourEl.classList.toggle('brief', pic.offsetTop + pic.offsetHeight - (w.offsetTop + w.offsetHeight) > 42);
       if (tourEl.offsetHeight <= innerHeight - TOP) return; tourEl.classList.remove('brief'); tourEl.classList.add('full'); const over = tourEl.offsetHeight - (innerHeight - TOP); if (over > 0) say.style.maxHeight = say.offsetHeight - over + 'px'; say.scrollTop = 0; };
     const was = tourMoving; tourMoving = on => { was(on); fit(); }; addEventListener('resize', fit); }
   if (document.fonts) document.fonts.load('16px "Nook Hand"', 'aK0'); }
