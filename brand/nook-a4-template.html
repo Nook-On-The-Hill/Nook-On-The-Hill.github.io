@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Nook A4 document template</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+/* Nook A4 document template, version 1.0, 2 January 2027.
+   Copy this file, keep the <style> block as it is, and replace the words in <body>.
+   Make the PDF with Chrome: Print, Save as PDF, A4, no browser headers and footers. */
+@font-face{font-family:"Roboto Slab";src:url("../fire/roboto-slab.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@page{size:A4;margin:18mm 18mm 20mm}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0 auto;max-width:174mm;padding:18mm 0;background:#fff;color:#231d19;font:10.5pt/1.5 "Roboto Slab",Georgia,serif}
+@media print{body{max-width:none;padding:0}}
+.head{padding-bottom:6mm;border-bottom:1.5pt solid #b26e3f;margin-bottom:6mm}
+.head img{display:block;width:30mm;height:auto}
+h1{font-size:26pt;line-height:1.05;font-weight:600;margin:5mm 0 0}
+.sub{margin:2mm 0 0;font-size:11pt}
+h2{font-size:15pt;line-height:1.2;font-weight:600;margin:7mm 0 2mm;break-after:avoid}
+h3{font-size:11pt;line-height:1.3;font-weight:600;margin:4mm 0 1mm;color:#b26e3f;break-after:avoid}
+p,ul,ol{margin:0 0 3mm}ul,ol{padding-left:6mm}li{margin-bottom:1.5mm;break-inside:avoid}
+a{color:#231d19;text-decoration:none}
+table{width:100%;border-collapse:collapse;margin:0 0 4mm;font-size:9.5pt}
+th{text-align:left;font-weight:600;background:#f3e4d0;padding:2mm 2.5mm;border-bottom:.75pt solid #b26e3f}
+td{padding:2mm 2.5mm;border-bottom:.5pt solid #d9c4ab;vertical-align:top}
+tr{break-inside:avoid}
+.box{background:#f3e4d0;border-left:2.5pt solid #b26e3f;padding:3mm 4mm;margin:0 0 4mm;break-inside:avoid}
+.box p:last-child{margin-bottom:0}
+.foot{margin-top:8mm;padding-top:3mm;border-top:.75pt solid #d9c4ab;font-size:8.5pt}
+.foot p{margin:0 0 1mm}
+</style>
+</head>
+<body>
+<div class="head">
+  <img src="nook-logo-timber.svg" alt="Nook On The Hill">
+  <h1>Nook A4 document template</h1>
+  <p class="sub">How every Nook policy, procedure and guest PDF should look.</p>
+</div>
+
+<h2>The rules</h2>
+<ul>
+  <li><b>Page:</b> A4 portrait, margins 18 mm at the top and sides and 20 mm at the bottom.</li>
+  <li><b>Logo:</b> the Timber NOOK logo, 30 mm wide, top left of the first page only.</li>
+  <li><b>Type:</b> Roboto Slab throughout. Title 26 pt, headings 15 pt, subheadings 11 pt in Timber, body 10.5 pt.</li>
+  <li><b>Colours:</b> Steel #231D19 for text, Timber #B26E3F for the rule under the title and subheadings, Calm #F3E4D0 for boxes and table headings.</li>
+  <li><b>Footer:</b> the last lines of the document give the Nook's name and address, the version, the date and the next review date.</li>
+  <li><b>Words:</b> plain English, short sentences, Australian spelling, no em dashes and no Oxford commas.</li>
+</ul>
+
+<h2>A heading looks like this</h2>
+<p>Body text sits under it in Steel. Keep paragraphs to two or three sentences and put one idea in each.</p>
+<h3>A subheading looks like this</h3>
+<p>Use subheadings to break a section into parts a reader can scan.</p>
+
+<div class="box"><p><b>A box is for the one thing a reader must not miss.</b> Use one or two in a document, not one on every page.</p></div>
+
+<h2>A table looks like this</h2>
+<table>
+  <tr><th>Colour</th><th>Hex</th><th>Used for</th></tr>
+  <tr><td>Steel</td><td>#231D19</td><td>All text</td></tr>
+  <tr><td>Timber</td><td>#B26E3F</td><td>Logo, subheadings, the rule under the title</td></tr>
+  <tr><td>Calm</td><td>#F3E4D0</td><td>Boxes and table headings</td></tr>
+</table>
+
+<div class="foot">
+  <p>Nook On The Hill, 32 Pioneer Lane, Halls Gap, Victoria 3381. nookonthehill.com.au</p>
+  <p>Version 1.0, 2 January 2027. Next review January 2028.</p>
+</div>
+</body>
+</html>
