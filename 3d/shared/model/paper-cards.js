@@ -42,7 +42,7 @@ const paper = (() => {
 .paper .tour .tourSay{grid-column:1;grid-row:1/3;min-height:0}.paper .tour #tNat{grid-column:2;grid-row:1;margin-top:-38px}#tNat svg{width:116px;height:104px}.paper .tour .tourPic{grid-column:2;grid-row:2;width:116px;height:80px;min-height:0;margin-top:8px;align-self:end}.paper .tour.nopic{grid-template-columns:minmax(0,1fr) 116px}.paper .tour .tourGo,.paper .tour.nopic .tourGo{grid-column:1/-1;grid-row:3;margin-top:14px}.paper .tour.moving .tourSay{grid-row:1}.paper .tour.moving .tourGo{grid-row:2;grid-column:1}
 .paper .tourX{top:-72px;right:8px;background:var(--pg);border-radius:50%}}
 @media (max-height:520px){.paper .tour #tNat,.paper .tour:not(.moving) #tNat{display:none}.paper .tour{bottom:26px}.paper .tourSay h2{font-size:20px;margin-right:34px}}
-@media (min-width:620px) and (min-height:521px){.paper .tour.noplate:not(.moving){grid-template-columns:168px minmax(0,1fr)}}@media (prefers-reduced-motion:reduce){.paper .tour:not(.moving) #tNat{animation:none}}`;
+@media (min-width:620px) and (min-height:521px){body.paper .tour.noplate:not(.moving):not(.end) .tourGo{margin-right:150px}body.paper .tour.moving .tourGo{margin-right:166px}.paper .tour.noplate:not(.moving){grid-template-columns:168px minmax(0,1fr)}}@media (prefers-reduced-motion:reduce){.paper .tour:not(.moving) #tNat{animation:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   // ---- the tour
   const tn = document.createElement('div'); tn.id = 'tNat'; tn.className = 'native'; tourEl.insertBefore(tn, el('tourX')); let at = -1;
