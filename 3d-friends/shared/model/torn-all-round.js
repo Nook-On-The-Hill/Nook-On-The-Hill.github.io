@@ -20,6 +20,8 @@ ${P} .tour{-webkit-mask:none!important;mask:none!important;width:min(680px,calc(
 ${P} .awCap{${big}}
 #rvCard::before{${big}}#td{${big}}}
 @media (min-width:760px) and (min-height:521px){${P} .sheet{${big};width:416px;box-sizing:border-box;padding:0 12px}body.paper.site .sheet{top:104px;max-height:calc(100vh - 188px);max-height:calc(calc(var(--vh)*100) - 188px)}}
+/* a tall card on a phone stops below the top row, so its cross never sits under another button */
+@media (max-width:619px) and (min-height:521px){${P} .card:not(.bird):not(.item){max-height:calc(calc(var(--vh)*100) - 14px - var(--h) - 16px);overflow:auto}}
 @media (max-height:520px){${P} .card,${P} .pivoted .card,${P}.pivoted .card,${P} .card.item{${torn(977, 14, 'tl')};padding-left:28px}${P} .card #cNat.in{display:none!important}.papered .tools{visibility:hidden!important}}
 ${P} .card:not(.bird):not(.item) #cNat.in{width:98px;margin-left:10px}${P} .card #cNat svg{width:94px;height:80px}${P} .gd h2,${P} .card h2,${P} .tour h2{text-wrap:balance}
 .under{visibility:hidden!important}`; document.head.append(st);

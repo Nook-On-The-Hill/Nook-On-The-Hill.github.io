@@ -19,7 +19,7 @@ const duskSky = (() => { const T = THREE, S = spring.sky, tint = (hex, to, k) =>
   // Live Weather, Watch a day, the bath, the campfire and the tour all paint their sky from the time of day
   { const was = lightFor; lightFor = alt => dress(was(alt), alt); }
   let glow = 0, hand = false; { const was = paintSky; paintSky = (ms, ...a) => { const s = sunAt(ms); west = s.az > 180; hand = false; const r = was(ms, ...a); west = true; deep = step01(-1, -6.5, s.alt); morn = s.az < 180 ? step01(-6, -1, s.alt) * step01(14, 5, s.alt) : 0; glow = west && s.az > 180 ? eve(s.alt) * (s.alt > 0 ? step01(9, 1, s.alt) * .4 + .6 : 1) : 0; return r; }; }
-  { const was = skyColours; skyColours = l => { was(l); deep = 0; if (!l) glow = 0; hand = l === DUSK.sky; if (hand) glow = 1; else if (l && (l === moods0('first') || l === moods0('gold') || l === moods0('rain'))) glow = l === moods0('gold') ? .3 : 0; else if (l && l.gold) glow = .3 * l.gold; morn = l && l === moods0('first') ? 1 : 0; }; }
+  { const was = skyColours; skyColours = l => { was(l); deep = 0; if (!l) glow = 0; hand = l === DUSK.sky; if (hand) glow = 1; else if (l && (l === moods0('first') || l === moods0('gold') || l === moods0('rain'))) glow = l === moods0('gold') ? .62 : l === moods0('first') ? .4 : 0; else if (l && l.gold) glow = .3 * l.gold; morn = l && l === moods0('first') ? 1 : 0; }; }
   function moods0(k) { return typeof moods !== 'undefined' && moods.MOOD[k].sky; }
   // the land under it: see eve in garden-felt.js. It comes on with the glow and fades as night settles in. First light only gets a soft warm band above the ridge
   let morn = 0, deep = 0, F = null, begun = false; { const was = showHouse;   // the plants' part loads after this one, so it is looked up on the first picture
