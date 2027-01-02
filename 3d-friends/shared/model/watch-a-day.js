@@ -1,5 +1,5 @@
 // ===== Watch a day =====
-// Dawn to stars in 40 seconds, on the sun's real path for today. The weather stays fine. It ends back on the spring day.
+// Dawn to stars in about 80 seconds, slowest from late afternoon into night (Benj, 2 January 2027), on the sun's real path for today. The weather stays fine. It ends back on the spring day.
 const DAY_LEN = 40;
 // When each bird visits, in seconds of play. The order follows the hours our own listener hears them most.
 const VISITS = [['magpie', 0.5, 6], ['sulphur', 1.4, 9], ['galah', 4.5, 12.5], ['spinebill', 6.8, 13], ['fairywren', 9.5, 16], ['rosella', 12.5, 20.5], ['magpie', 15.5, 22.5]];
@@ -44,7 +44,9 @@ function dayPaint() { const d = dayRun, min = d.plan.at(d.s), t = clock(min), he
   const wait = finger ? 85 : 30, now = performance.now(), hold = now - d.lit < wait, was = litTurn; paintSky(d.plan.start + min * 6e4, daySwap); if (hold && mode === d.mode) litTurn = was; else d.lit = now; d.mode = mode;
   daySl.value = d.s; daySl.style.setProperty('--v', d.s / DAY_LEN * 100 + '%'); if (d.txt !== t) { d.txt = t; el('dayT').textContent = t; daySl.setAttribute('aria-valuetext', t); }
   const say = min < d.plan.up - 12 ? 'First light' : here.length ? here.join(' and ') : min > d.plan.dn + 45 ? 'The birds are asleep' : min > d.plan.dn - 25 ? 'The birds go to roost' : ''; if (d.say !== say) { d.say = say; el('dayW').textContent = say; } }
-function dayStep(ms) { const d = dayRun; if (!d) return; const dt = lim((ms - d.last) / 1000, 0, 0.1); d.last = ms; if (d.on) { d.s = Math.min(d.s + dt, DAY_LEN); d.hold = d.s >= DAY_LEN ? (d.hold || 0) + dt : 0; if (d.hold > 2) dayEnd(); }
+// how fast the hours go by: an easy morning, then the evening takes its time
+const dayPace = s => .6 - .2 * step01(14, 18, s) + .2 * step01(32, 35, s);
+function dayStep(ms) { const d = dayRun; if (!d) return; const dt = lim((ms - d.last) / 1000, 0, 0.1); d.last = ms; if (d.on) { d.s = Math.min(d.s + dt * dayPace(d.s), DAY_LEN); d.hold = d.s >= DAY_LEN ? (d.hold || 0) + dt : 0; if (d.hold > 9.5) dayEnd(); }
   if (d.on && !d.held) { const k = Math.exp(-dt * 1.4); d.yaw *= k; d.tip *= k; } fly = null; fireK = step01(16, 18.5, d.s); dayPaint(); }
 // the ride has the last word on the camera. Dragging turns your head, and it drifts back while the day plays
 { const was = birdLife; birdLife = ms => { dayStep(ms); was(ms); }; const b = stayOnBlock; stayOnBlock = () => { if (!dayRun) { b(); return; } const w = dayAim(camera, dayRun.s); controls.target.set(w[4], w[5], w[6]); camera.rotateOnWorldAxis(UPV, dayRun.yaw); camera.rotateX(dayRun.tip); camera.updateMatrixWorld(); }; }

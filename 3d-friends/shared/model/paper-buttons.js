@@ -40,7 +40,7 @@ ${P}.sheet .ask:focus-within{outline:0;${frame(heavy, 14, 2)}}
 ${all(SMALL + ',' + LONG)}{background:none!important;border:1px solid transparent!important;border-radius:14px;box-shadow:none!important;color:#1c1a18!important;filter:drop-shadow(0 2px 3px rgba(60,38,20,.36))}
 ${all(SMALL)}{${frame(sm(S.cream), 16, 4)}}${all(LONG)}{${frame(lg(S.cream), 18, 4)}}
 ${P}.exit{${frame(sm(S.cream), 16, 4)}}${P}.play:not(.share){rotate:-3deg}${P}.play.tourB{rotate:2.4deg}${P}.snd{rotate:2deg}${P}.safe{rotate:-1.6deg}${P}#birdB{rotate:-2.6deg}${P}#skyB{rotate:2.8deg}${P}.tools .share{rotate:-2deg}
-${P}.safe{${frame(sm(S.red), 16, 4)};color:#fff!important}${P}.tools .round[aria-expanded=true],${P}#momB[aria-expanded=true]{${frame(sm(G), 16, 4)};color:#fbf1dc!important}
+${P}.safe{${frame(sm(S.red), 16, 4)};color:#fff!important}@media (min-width:351px){body.paper.safeWord .safe{${frame(lg(S.red), 18, 4)}}}${P}.tools .round[aria-expanded=true],${P}#momB[aria-expanded=true]{${frame(sm(G), 16, 4)};color:#fbf1dc!important}
 ${P}.book:not(#tourBook){${frame(sm('#A04E24'), 16, 4)};color:#fff!important}
 ${P}.askPill{overflow:visible}${P}.askPill button{background:none!important;color:inherit!important}${P}.askPill #findB[aria-expanded=true]{text-decoration:underline;text-decoration-thickness:1.500px;text-underline-offset:5px}
 ${P}.rated{background:${lg(S.cream)} center/100% 100% no-repeat;border-radius:0}

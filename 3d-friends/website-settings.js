@@ -12,8 +12,9 @@ const NOOK = {
   share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
   // The address a plan is sent with. Empty means this page's own address, which is right for testing. Live, it is /explore, once that page passes plans on
   twoDays: {link: 'https://nookonthehill.com.au/explore'},
-  // Where a friend's notes go. The tab shows only when the address has ?friends in it
-  tellLink: 'https://script.google.com/macros/s/AKfycbzSyip9-NUsm97LQh0iIxU7Dl4xdPFFlnncCn653134kfRCZ3jRQtJ67gN21ikqt0C_Mw/exec',
+  // "Tell Benj", for friends trying this out. It shows only when the address has ?friends in it, or ?friends=walkers to keep a group apart. Notes go to this address, a private Google Sheet of Benj's.
+  // Empty means nothing is sent, and the card says so
+  tellLink: '',
   // Where the Book buttons go. While it is empty, the buttons say so.
   book: {link: 'https://nookonthehill.com.au/book'},
   // The guest rating, shown under the Book button and at the end of the tour. Copied from the booking page on 26 December 2026, so change it here when that changes. Leave it out and nothing is shown
@@ -122,6 +123,7 @@ const NOOK = {
     'tea-hands',    // the two hands that hold the mug
     'tea-walk',     // a cuppa in the garden, from the kettle to the bench
     'light-load',   // simpler rooms from across the garden
+    'bare-feet',    // The two bare feet over the water in Feet in the pond
     'feet-in-pond', // feet in the pond, from the end of the deck
     'picnic',       // A picnic on the rug, out on the open grass
     'sunshower',    // Rain with the sun out, over the pond and garden
@@ -145,6 +147,7 @@ const NOOK = {
     'pond-frogs',   // After dark: frogs calling at the pond, by season
     'boobook',      // A boobook calling from the trees after dark
     'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
+    'light-moths',  // Small moths round the pergola's string lights, at dusk and after dark
     'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
     'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
     'soft-shade',   // Computers only: spots that see less sky get less of its light. Take out this line to switch it off
@@ -194,7 +197,12 @@ const NOOK = {
     'picture-menu', // The Menu as a page of little watercolours, with the settings in a small row below
     'photo-thanks', // Who took the bird photos, in one small list at the end of the Menu. Their free licences ask for it
     'more-photos',  // Three photos on eight of the markers, to swipe through
+    'short-cards',  // On a phone a room card opens short, with the rest behind Read more
+    'long-evening', // Watch a day: the warm late afternoon, and goodnight at the end
+    'quiet-slips',  // A moment's words sit on a small torn slip near the bottom
+    'near-dots',    // On a phone, only the nearest handful of markers inside, and none under the buttons
+    'tour-dusk',    // Firelight at the tour's last stop, and a bird at three of the others
+    'quieter',      // Fewer app words and prompts, paper joysticks, the tea ring on the Menu, and kangaroos that look up
     'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day
-    'tell-benj',    // Friends only: the Tell Benj tab, its card and three questions
   ]
 };
