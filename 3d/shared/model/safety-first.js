@@ -1,0 +1,32 @@
+// ===== Safety first, in the staying guests' guide =====
+// Three small things. The pretend fire says "Check the fire pit rules first" the whole time it is on show, with today's fire danger, and a tap opens the Fire pit card. The red Safety card starts with a way straight to each part. The red button says what it is whenever there is room.
+// None of the safety advice is written here. It lives in guest-help.js and finder-list.js, in Benj's words.
+{ const st = document.createElement('style'); st.textContent = `
+#fireW{position:fixed;z-index:31;left:calc(env(safe-area-inset-left,0px) + var(--edge));top:calc(env(safe-area-inset-top,0px) + 14px + var(--h) + 12px);display:none;box-sizing:border-box;min-height:52px;max-width:calc(100vw - var(--edge)*2);padding:11px 22px 13px 20px;border:0;color:#1c1a18;font:inherit;line-height:1.2;text-align:left;cursor:pointer;background:${paper.GRAIN},#FBF3E1;${tornAllRound.torn(311, 10)}}
+.byFire:not(.toasting) #fireW{display:block}#fireW b{display:block;font-size:18px;font-weight:400;text-decoration:underline;text-decoration-thickness:1.4px;text-underline-offset:4px}#fireW small{display:block;margin-top:3px;font-size:15px;color:#4a423b}#fireW:focus-visible b{text-decoration-thickness:3px}
+#sheetIn .jumps{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}#sheetIn .jumps .act,#sheetIn a.act.ring{margin:0;min-height:46px;font-size:17px}#sheetIn a.act.ring{display:inline-flex;align-items:center;margin:0 0 14px;text-decoration:none;color:inherit}#sheetIn h3[tabindex]{outline:0;scroll-margin-top:96px}
+#safe b{display:none;font-weight:400;font-size:16px;line-height:1}@media (min-width:351px){.safeWord{--safeW:88px}.safeWord .snd{right:calc(var(--edge) + var(--safeW) + var(--gap))!important}.safeWord #menuPick{right:calc(var(--edge) + var(--safeW) + var(--gap))}.safeWord #safe b{display:block}.safeWord #safe svg{width:15px;height:15px;flex:none}}`; document.head.append(st);
+
+  // ---- the line on the pretend fire
+  const w = document.createElement('button'); w.type = 'button'; w.id = 'fireW'; w.className = 'laid'; w.innerHTML = '<b>Check the fire pit rules first</b><small></small>'; el('tools').before(w);
+  const today = () => { const q = fireDanger.now, t = q && q.today; return !fireDanger.state ? 'Checking today\u2019s fire danger\u2026' : t && t.rating ? 'Fire danger today: ' + t.rating[0].toUpperCase() + t.rating.slice(1) : q && q.sure && t ? 'Today\u2019s fire danger hasn\u2019t been rated yet' : 'Today\u2019s fire danger rating can\u2019t be loaded'; };
+  const said = () => { const s = w.lastChild, x = today(); if (s.textContent !== x) { s.textContent = x; s.hidden = !x; } };
+  w.onclick = () => { lightFire.finish(); lightFire.finish(); let n = 0; const t = setInterval(() => { if (!lightFire.run && !document.body.classList.contains('byFire')) { clearInterval(t); setTimeout(() => goItem(byKey('firepit')), 400); } else if (++n > 60) clearInterval(t); }, 100); };
+
+  // ---- the Safety card
+  const was = PANELS.safety[1]; PANELS.safety[1] = to => { was(to); const heads = [...to.querySelectorAll('h3')], part = s => heads.find(h => h.textContent === s), jumps = document.createElement('div'); jumps.className = 'jumps';
+    const b = (say, go) => { const q = document.createElement('button'); q.type = 'button'; q.className = 'act alt'; q.textContent = say; q.onclick = go; jumps.append(q); }, to1 = s => { const h = part(s); h.tabIndex = -1; b(s, () => { h.scrollIntoView({block: 'start', behavior: still ? 'auto' : 'smooth'}); h.focus({preventScroll: true}); }); };
+    to1('Fire or smoke in the house'); to1('Bushfire'); b('Fire pit rules', () => goItem(byKey('firepit'))); to.querySelector('.sos').after(jumps);
+    // the two numbers in the steps, as buttons that say who answers. The steps themselves are untouched
+    const ring = (s, tel, say) => { const a = document.createElement('a'); a.className = 'act alt ring'; a.href = 'tel:' + tel; a.textContent = say; let n = part(s).nextElementSibling; while (n && n.tagName !== 'OL') n = n.nextElementSibling; n.after(a); };
+    ring('Fire or smoke in the house', '0402240939', 'Call Benj'); ring('Bushfire', '1800226226', 'Call the VicEmergency Hotline'); };
+
+  // ---- the red button: a word beside the cross on the everyday screens, where the top row has room for it. In the moments it stays a small cross
+  const red = el('safe'), b = document.createElement('b'); b.textContent = 'Safety'; red.append(b); el('menuPick').after(red);   // next after the Menu for anyone on a keyboard too
+  const cl = document.body.classList, seen = q => q && getComputedStyle(q).display !== 'none', place = () => { said(); const on = !cl.contains('byFire') && (seen(el('menuPick')) || seen(el('back'))); if (cl.contains('safeWord') !== on) cl.toggle('safeWord', on); };
+  new MutationObserver(place).observe(document.body, {attributes: true, attributeFilter: ['class']}); setInterval(said, 5000); place();
+
+  // ---- closing a card with Escape or its cross puts the keyboard back where it was
+  let from = null; { const o = openPanel; openPanel = (k, quiet) => { const a = document.activeElement; if (!panel && a && a !== document.body && !sheet.contains(a)) from = a; o(k, quiet); }; }
+  const home = () => { const f = from; from = null; if (!panel && f && f.isConnected && f.getClientRects().length && (document.activeElement === document.body || sheet.contains(document.activeElement))) f.focus({preventScroll: true}); };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && panel) setTimeout(home); }, true); el('sheetX').addEventListener('click', () => setTimeout(home)); }
