@@ -28,7 +28,7 @@ section{padding:38px 0}section.soft{background:var(--soft)}
 
 <style>
 .top{background:#231d19;color:#f3e4d0;padding:22px 0 28px}
-.top .name{margin:0;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#d9c4ab}
+.logo{display:block;width:116px;height:auto}.logo.paper{display:none}
 .top h1{font-size:40px;line-height:1.05;font-weight:600;margin:8px 0 12px}
 .top p{margin:0 0 18px;font-size:16px}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
@@ -37,7 +37,8 @@ section{padding:38px 0}section.soft{background:var(--soft)}
 .doc{display:none}
 </style>
 <header class="top"><div class="in">
-  <p class="name">Nook On The Hill</p>
+  <img class="logo web" src="../brand/nook-logo-calm.svg" alt="Nook On The Hill" width="116" height="40">
+  <img class="logo paper" src="../brand/nook-logo-timber.svg" alt="" width="116" height="40">
   <h1>Before you arrive</h1>
   <p>The handy details for your stay, and a few of our favourite things to do nearby.</p>
   <ul class="jump">
@@ -157,9 +158,9 @@ footer p{margin:0 0 12px}footer a{color:#f3e4d0}
   body{font-size:10.5pt;line-height:1.5;background:#fff;color:#231d19}
   .in{max-width:none;padding:0}
   .top{background:none;color:#231d19;padding:0 0 6mm;border-bottom:1.5pt solid #b26e3f;margin-bottom:6mm}
-  .top .name{color:#b26e3f;font-size:8.5pt}
-  .top h1{font-size:26pt;margin:2mm 0 0}
-  .top p:not(.name),.jump,.print,.doc{display:none}
+  .logo.web{display:none}.logo.paper{display:block;width:30mm}
+  .top h1{font-size:26pt;margin:5mm 0 0}
+  .top p,.jump,.print,.doc{display:none}
   section{padding:0 0 5mm}section.soft{background:none}
   h2{font-size:15pt;margin:4mm 0 2mm;color:#231d19;break-after:avoid}
   h3{font-size:11pt;margin:3mm 0 1mm;color:#b26e3f;break-after:avoid}
@@ -172,7 +173,7 @@ footer p{margin:0 0 12px}footer a{color:#f3e4d0}
 <footer><div class="in">
   <button class="print" type="button" onclick="window.print()">Print or save as PDF</button>
   <p>Any questions at all, just sing out. Benj, <a href="tel:+61402240939">0402 240 939</a> (call, text or WhatsApp) or stay@nookonthehill.com.au</p>
-  <p>Updated 2 January 2027.</p>
+  <p>Nook On The Hill, 32 Pioneer Lane, Halls Gap, Victoria 3381. Updated 2 January 2027.</p>
   <p>We acknowledge that Nook On The Hill sits on Djab Wurrung country and pay our respects to elders past, present and emerging.</p>
 </div></footer>
 </body>
