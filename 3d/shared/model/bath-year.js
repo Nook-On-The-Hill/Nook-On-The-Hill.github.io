@@ -78,7 +78,7 @@ const bathYear = (() => { const T = THREE, K = runBath.kit, deck = K.deck, RD = 
 
   // ---- every picture, once the bath has painted itself. d is the bath's own run
   function paint(d) { const r = run, dt = d.dt || 0, s = d.s, b = extras.bath, q = S[r.i], wine = kit.cup; r.clock += dt; if (s >= END) { r.t += dt; d.slow = true; }
-    for (const at of CLICKS) if (r.was < at && s >= at && r.was > 1) click(); if (r.was < END && s >= END) { box.classList.add('on'); ways.classList.add('on'); if (!r.told) { r.told = true; r.words.push([K.QUOTE, 8], ['Tap the candle, the taps or the wine.<br>Drag to look around.', 7, true]); } } r.was = s;
+    for (const at of CLICKS) if (r.was < at && s >= at && r.was > 1) click(); if (r.was < END && s >= END) { box.classList.add('on'); ways.classList.add('on'); if (!r.told) { r.told = true; r.words.push([K.QUOTE, 8], [TAP + ' the candle, the taps or the wine.<br>Drag to look around.', 7, true]); } } r.was = s;
     // the lamps
     if (q.id === 'winter') Object.keys(OFF).forEach(k => { own[k] = 1 - ease((s - OFF[k]) / .5); });
     // the candle: one in winter, both the rest of the year

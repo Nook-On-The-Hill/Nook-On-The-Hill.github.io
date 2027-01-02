@@ -4,6 +4,8 @@ const WEATHER_URL = NOOK.weatherLink || '';
 // The link returns {now: {at, t, f, h, w, g, d, rr, solar, uv}, days: [{date, max, min, hum, rain, gust, wind}]}. days is a record, newest first, not a forecast.
 // Any value can be missing. A missing value is left out, never shown as 0 and never guessed.
 const WX_EVERY = 600000, WX_OLD = 60, wxNum = v => typeof v === 'number' && isFinite(v) ? v : null, has = v => v !== null;
+// the day before today at the Nook, as 2027-01-01
+const wxYesterday = () => { const d = new Date(new Date().toLocaleDateString('en-CA', {timeZone: 'Australia/Melbourne'}) + 'T12:00:00Z'); return new Date(d - 864e5).toISOString().slice(0, 10); };
 const dayName = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'}), min12 = s => { const m = /(\d+):(\d+) (am|pm)/.exec(s); return (m[1] % 12 + (m[3] === 'pm' ? 12 : 0)) * 60 + +m[2]; };
 const windWord = w => w < 6 ? 'barely a breeze' : w < 20 ? 'a light breeze' : w < 39 ? 'a good wind' : 'blowing hard', COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], fromWord = d => COMPASS[Math.round(((d % 360) + 360) % 360 / 45) % 8];
 let wxNow = null, wxDays = [], wxOn = false,   // wxOn: false is the spring day the guide opens on, true is Live Weather
