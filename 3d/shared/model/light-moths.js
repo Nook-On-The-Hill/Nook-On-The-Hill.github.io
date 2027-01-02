@@ -1,0 +1,18 @@
+// ===== Moths at the string lights =====
+// At dusk and after dark a few small moths circle the bulbs over the pergola table (Benj, 2 January 2027). They took over from the pale drifting dots at dusk, which read as specks on the lens.
+// One set of points, one draw. They stay close to their bulb, glow only as much as it lights them, and stay home in rain or wind. small-visitors.js still has the one that lands.
+const lightMoths = (() => { const T = THREE, N = finger ? 16 : 24; let pts = null, k = 0, last = 0, t = 0; const U = {uT: {value: 0}, uK: {value: 0}, uP: {value: 1}};
+  function make() { const o = extras.glow.fest.find(q => q.isPoints); if (!o) return null; const A = o.geometry.attributes.position, p = [], s = []; for (let i = 0; i < N; i++) { const b = Math.floor((i + .5) * A.count / N * 7.31) % A.count; p.push(A.getX(b), A.getY(b), A.getZ(b)); s.push((i * .6180) % 1, (i * .7548) % 1, (i * .5698) % 1); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aS', new T.Float32BufferAttribute(s, 3));
+    pts = new T.Points(g, new T.ShaderMaterial({transparent: true, depthWrite: false, fog: false, uniforms: U,
+      vertexShader: `attribute vec3 aS; uniform float uT, uP; varying float vA, vF, vL; varying vec2 vR;
+        vec3 way(float t){ float r = .11 + .25 * aS.y; return vec3(sin(t * (1.3 + aS.x) + aS.z * 40.) * r + .09 * sin(t * 3.7 + aS.y * 30.), -.06 + .13 * sin(t * (1.9 + aS.z) + aS.x * 50.) + .05 * sin(t * 5.1), cos(t * (1.1 + aS.y * .9) + aS.x * 40.) * r + .08 * cos(t * 4.3 + aS.z * 20.)); }
+        void main(){ vec3 o = way(uT); vec4 e = viewMatrix * vec4(position + o, 1.), f = viewMatrix * vec4(position + way(uT + .05), 1.); float d = -e.z; vec2 v = f.xy - e.xy; vR = length(v) > .0001 ? normalize(v) : vec2(0., 1.); vF = abs(sin(uT * (24. + 9. * aS.z) + aS.x * 60.)); vL = 1. / (1. + 9. * dot(o, o));
+          vA = smoothstep(.5, 1., d) * smoothstep(16., 9., d); gl_PointSize = max(uP * .075 / max(d, .4), 4.); gl_Position = projectionMatrix * e; }`,
+      fragmentShader: `uniform float uK; varying float vA, vF, vL; varying vec2 vR; float egg(vec2 p, vec2 c, vec2 r, float a){ p -= c; p = mat2(cos(a), -sin(a), sin(a), cos(a)) * p; return length(p / r); }
+        void main(){ vec2 p = vec2(gl_PointCoord.x, 1. - gl_PointCoord.y) * 2. - 1.; p = vec2(p.x * vR.y - p.y * vR.x, dot(p, vR)); vec2 q = vec2(abs(p.x) / (.34 + .66 * vF), p.y);
+          float w = min(egg(q, vec2(.46, .16), vec2(.47, .25), .42), egg(q, vec2(.32, -.22), vec2(.33, .25), -.5)), b = egg(p, vec2(0., -.02), vec2(.09, .40), 0.), a = max(1. - smoothstep(.86, 1.04, w), 1. - smoothstep(.8, 1.1, b)); if (a < .02) discard;
+          vec3 c = mix(vec3(.50, .39, .28), vec3(1., .87, .64), vL) * (.86 + .14 * cos(q.x * 16.)); c = mix(c, c * .55, 1. - smoothstep(.8, 1.1, b)); gl_FragColor = vec4(c, a * vA * uK); }`})); pts.frustumCulled = false; pts.renderOrder = 8; pts.raycast = () => {}; pts.visible = false; scene.add(pts); return pts; }
+  const want = () => (mode === 'dusk' || mode === 'night') && wx.rain < .05 && wx.wind < 1.4 && !document.body.classList.contains('building') ? 1 : 0;
+  const was = birdLife; birdLife = ms => { was(ms); const dt = lim((ms - last) / 1000, 0, .1); last = ms; const w = want(); if (!w && k < .01) { if (pts) pts.visible = false; k = 0; return; } if (!pts && !make()) return; k += (w - k) * Math.min(1, dt * 1.6); if (!still) t += dt; U.uT.value = t; U.uK.value = k; U.uP.value = renderer.domElement.height / Math.tan(camera.fov * Math.PI / 360) / 2; pts.visible = true; };
+  return {get pts() { return pts; }, get on() { return !!(pts && pts.visible); }}; })();

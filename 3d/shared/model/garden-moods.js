@@ -3,11 +3,11 @@
 const moods = (() => { const T = THREE, D = PURE.day, K = PURE.dusk;
   const MOOD = {
     first: {base: 'dusk', name: 'First light', light: Object.assign({}, K, {hemi: [.62, 0xEBDCDD, 0xE6C4A4], sun: [.50, 0xFFB79A, -24, 11, -40], fill: .16, near0: 9, far0: 150, halo: .4, house: .45, inside: .7, fog: 0xF1D6C6, far: 0x584A4C, near: 0x4A3B26, foot: 0x453C28, haze: 0xCFA58E}),
-      sky: [[1, .83, .74], [.94, .84, .82], [.62, .74, .86], [1, .90, .86], [1, .66, .50]], look: [[1.02, .985, .95], [.060, .044, .046], .96, [.55, .34, .27], .35]},
+      sky: [[1, .71, .52], [.93, .69, .68], [.47, .55, .76], [1, .78, .70], [1, .58, .38]], look: [[1.02, .985, .95], [.060, .044, .046], .96, [.55, .34, .27], .35]},
     rain: {base: 'day', name: 'After rain', wet: .85, bow: 1, light: Object.assign({}, D, {hemi: [.80, 0xE6EEEE, 0xD5CDB4], sun: [.60, 0xFFEBC4, -22, 13, -40], near0: 20, far0: 175, fog: 0xD3DDD8, far: 0x4F646E, near: 0x41513F, foot: 0x4A5C3C, haze: 0xA9BABB}),
       sky: [[.90, .91, .85], [.66, .77, .81], [.46, .60, .70], [.97, .97, .95], [1, .93, .76]], look: [[.95, 1, .98], [.018, .028, .030], 1.18, [.18, .17, .12], 0]},
     gold: {base: 'day', name: 'Golden hour', light: Object.assign({}, D, {hemi: [.64, 0xFBE3CC, 0xE8BE90], sun: [.86, 0xFFC27A, -16, 15, 40], near0: 30, far0: 210, fog: 0xF3D3A4, far: 0x6A6872, near: 0x54503A, foot: 0x54502E, haze: 0xD2A983}),
-      sky: [[1, .84, .58], [.90, .84, .74], [.48, .68, .82], [1, .92, .78], [1, .70, .34]], look: [[1.06, .965, .90], [.058, .032, .034], .98, [.62, .42, .18], 0]}};
+      sky: [[1, .74, .42], [.95, .78, .60], [.41, .60, .79], [1, .84, .62], [1, .62, .26]], look: [[1.06, .965, .90], [.058, .032, .034], .98, [.62, .42, .18], 0]}};
   const ORDER = ['day', 'rain', 'gold', 'dusk', 'night', 'storm', 'first'], NAME = {day: 'Day', dusk: 'Dusk', night: 'Night', storm: 'Storm'}; Object.keys(MOOD).forEach(k => { NAME[k] = MOOD[k].name; });
   let now = mode, mine = false, bowK = 0; const felt = v => { if (gardenFelt) gardenFelt.mood = v; };
   // the rainbow sits opposite the sun, as a real one does, so it is only there when the sun is behind you

@@ -16,7 +16,7 @@
   // ---- the Safety card
   const was = PANELS.safety[1]; PANELS.safety[1] = to => { was(to); const heads = [...to.querySelectorAll('h3')], part = s => heads.find(h => h.textContent === s), jumps = document.createElement('div'); jumps.className = 'jumps';
     const b = (say, go) => { const q = document.createElement('button'); q.type = 'button'; q.className = 'act alt'; q.textContent = say; q.onclick = go; jumps.append(q); }, to1 = s => { const h = part(s); h.tabIndex = -1; b(s, () => { h.scrollIntoView({block: 'start', behavior: still ? 'auto' : 'smooth'}); h.focus({preventScroll: true}); }); };
-    to1('Fire or smoke in the house'); to1('Bushfire'); b('Fire pit rules', () => goItem(byKey('firepit'))); to.querySelector('.sos').after(jumps);
+    to1('Fire or smoke in the house'); to1('Bushfire'); b('Fire pit rules', () => goItem(byKey('firepit'))); { const p = document.createElement('p'); p.className = 'smell'; p.textContent = 'Smell smoke and not sure? Check the VicEmergency app. If you see flames or feel unsafe, call 000.'; to.querySelector('.sos').after(p, jumps); }
     // the two numbers in the steps, as buttons that say who answers. The steps themselves are untouched
     const ring = (s, tel, say) => { const a = document.createElement('a'); a.className = 'act alt ring'; a.href = 'tel:' + tel; a.textContent = say; let n = part(s).nextElementSibling; while (n && n.tagName !== 'OL') n = n.nextElementSibling; n.after(a); };
     ring('Fire or smoke in the house', '0402240939', 'Call Benj'); ring('Bushfire', '1800226226', 'Call the VicEmergency Hotline'); };
