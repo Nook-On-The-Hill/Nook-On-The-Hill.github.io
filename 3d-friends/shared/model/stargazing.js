@@ -2,7 +2,7 @@
 // Tap the timber box: the bird guide slides off, the catch clicks and the lid lifts. Take a head torch, walk out into the dark garden by its red light, switch it off and let your eyes adjust.
 // Then look around. Fine ink lines draw themselves between the stars you look at, and each one found goes on a sky page in the notebook.
 // Everything is where it really is over Halls Gap (see real-sky.js), so what is up changes with the seasons. Always night, whatever the light was, and the old light comes back after.
-// No Aboriginal sky stories here. Those need permission from the right people first.
+// Aboriginal sky stories may be suggested since 2 January 2027. A story itself is only told here once the people it belongs to have said yes.
 const stargazing = (() => { const T = THREE, KEEP = 'nook.sky', Rd = Math.PI / 180, mix = (a, b, k) => a + (b - a) * k; let run = null, sky = null;
   // name, the stars its lines join ('A-B-C' carries on, a comma starts again, letters are Bayer names in con), how close you need to look (degrees), a few words, and where to look when it is not up
   const FINDS = [
