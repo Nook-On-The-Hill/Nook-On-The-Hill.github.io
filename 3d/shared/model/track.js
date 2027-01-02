@@ -10,5 +10,9 @@
   // Says hello until the page answers, because the website's script can arrive after the 3D. What was used before then is kept and passed on
   if (inside) [0, 1000, 3000, 6000, 12000, 25000].forEach(t => setTimeout(() => { if (!heard) post('hello', 'page'); }, t));
   addEventListener('message', e => { if (!inside || e.source !== parent || e.origin !== from || !e.data || e.data.nook3d !== 1) return; if (e.data.ok === 'ready' && !heard) { heard = true; waiting.splice(0).forEach(w => post(...w)); } if (e.data.ok === 'book') clearTimeout(bookT); });
+  // A plain link, because window.open didn't get through from inside the frame when checked (2 January 2027)
+  const leave = u => { const a = document.createElement('a'); a.href = u; a.target = '_top'; a.dataset.plain = '1'; a.hidden = true; document.body.append(a); a.click(); a.remove(); };
   // Book: once the page has said it is listening, it counts the tap and goes to the book page itself. If it doesn't answer, or was never there, the link does it
-  NOOK.trackBook = (e, link, stop) => { if (!inside || e.metaKey || e.ctrlKey || e.shiftKey) return; post('book', stop || 'page'); if (!heard) return; e.preventDefault(); clearTimeout(bookT); bookT = setTimeout(() => window.open(link, '_top'), 500); }; }
+  NOOK.trackBook = (e, link, stop) => { if (!inside || e.metaKey || e.ctrlKey || e.shiftKey) return; post('book', stop || 'page'); if (!heard) return; e.preventDefault(); clearTimeout(bookT); bookT = setTimeout(() => leave(link), 500); };
+  // Dates picked in the 3D: the website is asked to open the checkout itself, so its own notes about the visit go along. If it doesn't know how yet, the link does it half a second later
+  NOOK.trackDates = (e, link, from, to) => { if (!inside || !heard || e.metaKey || e.ctrlKey || e.shiftKey) return; post('dates', from + ' ' + to); e.preventDefault(); clearTimeout(bookT); bookT = setTimeout(() => leave(link), 500); }; }
