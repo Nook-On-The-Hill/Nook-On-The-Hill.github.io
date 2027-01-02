@@ -24,9 +24,11 @@
   // ---- the red button: a word beside the cross on the everyday screens, where the top row has room for it. In the moments it stays a small cross
   const red = el('safe'), b = document.createElement('b'); b.textContent = 'Safety'; red.append(b); el('menuPick').after(red);   // next after the Menu for anyone on a keyboard too
   const cl = document.body.classList, seen = q => q && getComputedStyle(q).display !== 'none', place = () => { said(); const on = !cl.contains('byFire') && (seen(el('menuPick')) || seen(el('back'))); if (cl.contains('safeWord') !== on) cl.toggle('safeWord', on); };
-  new MutationObserver(place).observe(document.body, {attributes: true, attributeFilter: ['class']}); setInterval(said, 5000); place();
+  new MutationObserver(place).observe(document.body, {attributes: true, attributeFilter: ['class']}); setInterval(said, 5000); place(); }
 
-  // ---- closing a card with Escape or its cross puts the keyboard back where it was
-  let from = null; { const o = openPanel; openPanel = (k, quiet) => { const a = document.activeElement; if (!panel && a && a !== document.body && !sheet.contains(a)) from = a; o(k, quiet); }; }
-  const home = () => { const f = from; from = null; if (!panel && f && f.isConnected && f.getClientRects().length && (document.activeElement === document.body || sheet.contains(document.activeElement))) f.focus({preventScroll: true}); };
-  addEventListener('keydown', e => { if (e.key === 'Escape' && panel) setTimeout(home); }, true); el('sheetX').addEventListener('click', () => setTimeout(home)); }
+// ===== The red cross keeps its corner =====
+// In the moments it used to jump to the top left, with Back on the right, the other way round from every other screen. Now Back is on the left and the red cross stays top right, so there is one place to look for help.
+{ const IN = '.stargazing,.trying,.reviewing,.waking,.lookingup,.cupping,.paddling,.bathing,.picnicking,.byFire,.showering,.glassing,.rainyin,.building', at = `body:not(.site):not(.leafing):is(${IN})`, side = s => `calc(env(safe-area-inset-${s},0px) + var(--edge,14px))`, st = document.createElement('style');
+  st.textContent = `${at}:not(#x#x) #safe{left:auto!important;right:${side('right')}!important;top:calc(env(safe-area-inset-top,0px) + var(--edge,14px))!important}
+${at}:not(#x#x) :is(#wakeX,#bathX,#fireX,#cupX,#bnDone,#sgX,#tdX,#tryX,#rvX,#skX,#pondX,#picX,#shwX,#rnyX){right:auto!important;left:${side('left')}!important}
+${at} :is(#sndB,#icB){translate:38px 0}body:not(.site):is(.glassing,.stargazing) :is(#bnBook,#sgBook){top:calc(env(safe-area-inset-top,0px) + var(--edge,14px) + 60px)!important}`; document.head.append(st); }

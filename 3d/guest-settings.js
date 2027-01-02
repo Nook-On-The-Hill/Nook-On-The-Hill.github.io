@@ -19,7 +19,7 @@ const NOOK = {
     {hello: 'Welcome to the Nook', lit: [], w: 'Take the tour, or have a look around yourself.'},
     // One card. The rest is said in a line, when it is useful (little-lines.js)
     {h: 'Have a look around', w: matchMedia('(pointer: coarse)').matches ? 'Drag to turn, pinch to get closer and tap anything that catches your eye.' : 'Drag to turn, scroll to get closer and click anything that catches your eye.'},
-    {stay: true, lit: [['safe']], h: 'In an emergency', w: 'Tap the red button for help.'},
+    {stay: true, lit: [['safe']], h: 'In an emergency', w: (matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click') + ' the red button for help.'},
   ]},
   // This version's own words for a tour stop, by its heading. Anything not here is the same as the website version
   tourWords: {
@@ -30,6 +30,7 @@ const NOOK = {
   leaveOutDots: [],
   // This version's own words for a dot, by name. Anything not here is the same as the website version
   dotWords: {
+    'Outdoor bath': {d: 'A cast-iron clawfoot bath on its own timber deck in the garden. Turn the taps on and mix hot and cold until it feels right, then lie back and watch the sun drop behind the ranges, or wait for the stars. Pull the plug when you\u2019re done.'},
     'Southern lights': {t: 'Southern lights', img: 'southern-lights', alt: 'Purple and green southern lights over the Nook at night', at: '50% 60%', d: 'Every so often the southern lights appear here. They\u2019re rare, so we can\u2019t promise them, and a camera picks up far more colour than your eyes will. On a clear, moonless night the Milky Way puts on a show of its own.'},
     'Pond': {d: 'Follow the creek down to the pond at the bottom of the garden. A deck of old timber sleepers sits right at the water\u2019s edge, a good spot for a quiet coffee. Please keep little ones close by the water.'},
     'The old gum': {d: 'When the biggest tree on the block died, we kept it standing. An arborist carved three hollows into it for wildlife, and a pair of cockatoos came to inspect them within a day. The binoculars are under the TV if you\u2019d like a closer look.'},
@@ -222,6 +223,8 @@ const NOOK = {
     'tour-dusk',    // Firelight at the tour's last stop, and a bird at three of the others
     'quieter',      // Fewer app words and prompts, paper joysticks, the tea ring on the Menu, and kangaroos that look up
     'fire-danger',  // Today's fire danger rating in the weather card, and a line on a Total Fire Ban day
+    'good-to-know', // More on the Arriving and Outdoor bath cards
+    'easy-keys',    // For a keyboard: the welcome card first, your place kept when a card closes, and arrows that turn the Nook. The model also holds still while you read or point
     'safety-first', // The fire pit rules on the pretend fire, a quicker Safety card, and a word on the red button
   ]
 };

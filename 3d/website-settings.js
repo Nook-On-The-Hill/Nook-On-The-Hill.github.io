@@ -31,7 +31,7 @@ const NOOK = {
     {h: 'Have a look around', w: matchMedia('(pointer: coarse)').matches ? 'Drag to turn, pinch to get closer and tap anything that catches your eye.' : 'Drag to turn, scroll to get closer and click anything that catches your eye.'},
   ]},
   // How the hamper is described to someone who hasn't booked yet
-  itemWords: {hamper: {t: 'The welcome hamper', w: 'Every stay comes with a hamper of local food and wine. Tap something on the board to meet who made it, then drag it to spin.'}},
+  itemWords: {hamper: {t: 'The welcome hamper', w: 'Every stay comes with a hamper of local food and wine. ' + (matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click') + ' something on the board to meet who made it, then drag it to spin.'}},
   // Dots to leave out, by name. For example ['Solar roof'].
   leaveOutDots: ['Water tank'],
   // No southern lights in this version's night sky, just the Milky Way. They are too rare to promise
@@ -207,6 +207,8 @@ const NOOK = {
     'near-dots',    // On a phone, only the nearest handful of markers inside, and none under the buttons
     'tour-dusk',    // Firelight at the tour's last stop, and a bird at three of the others
     'quieter',      // Fewer app words and prompts, paper joysticks, the tea ring on the Menu, and kangaroos that look up
+    'good-to-know', // The plain facts on one card, at the end of the Menu
+    'easy-keys',    // For a keyboard: the welcome card first, your place kept when a card closes, and arrows that turn the Nook. The model also holds still while you read or point
     'fire-danger',  // On Live Weather, says why the fire can't be lit on a Total Fire Ban day
   ]
 };
