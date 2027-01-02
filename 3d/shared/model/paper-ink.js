@@ -6,6 +6,7 @@
 @font-face{font-family:"Nook Hand";${src};size-adjust:126%;ascent-override:88%;descent-override:34%;line-gap-override:0%}
 @font-face{font-family:"Nook Hand";${src};size-adjust:158%;ascent-override:70%;descent-override:27%;line-gap-override:0%;unicode-range:U+30-39}
 @font-face{font-family:"Nook Hand";${src};size-adjust:156%;ascent-override:70%;descent-override:27%;line-gap-override:0%;unicode-range:U+4B}
+@font-face{font-family:"Nook Hand";${src};size-adjust:176%;ascent-override:63%;descent-override:24%;line-gap-override:0%;unicode-range:U+2E}
 ${P}{--pen:"Nook Hand","Bradley Hand",cursive;--tilt:var(--pen);font-family:var(--pen);font-synthesis:none;-webkit-text-stroke:.22px currentColor;color:#1c1a18}
 ${P} :is(button,input,select,h2,h3,b,i,small,p,span,a,div,li,label){letter-spacing:0;font-style:normal}
 ${P} :is(b,strong,h2,h3,button,.exit,.call){-webkit-text-stroke-width:.4px}

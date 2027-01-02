@@ -24,7 +24,7 @@ const NOOK = {
   // This version's own words for a tour stop, by its heading. Anything not here is the same as the website version
   tourWords: {
     'Kitchen and hamper': 'Your hamper of local food is waiting on the bench, with one wine on the chopping board and one in the fridge. There is an oven, a cooktop, coffee and tea too. For anything else, tap \u201cWhere is the\u2026?\u201d once the tour is over.',
-    'Campfire at sunset': 'Sit on the old timber bench while the sun drops behind the ranges. Firewood is included, for the nights when fires are allowed.',
+    'Campfire at sunset': 'Put another log on. The stars are on their way. Firewood is included, for the nights when fires are allowed.',
   },
   // Dots to leave out, by name. For example ['Solar roof'].
   leaveOutDots: [],
@@ -35,7 +35,7 @@ const NOOK = {
     'The old gum': {d: 'When the biggest tree on the block died, we kept it standing. An arborist carved three hollows into it for wildlife, and a pair of cockatoos came to inspect them within a day. The binoculars are under the TV if you\u2019d like a closer look.'},
     'Reading sofa': {d: 'A velvet sofa under the skylight, with books at your elbow and more overhead. Pour a wine, put your feet up and lose an afternoon. Please shut the skylight before you head out.'},
     'Spiral stair': {d: 'Handmade, with oak steps from an old Melbourne warehouse and an ironbark rail all the way up. It\u2019s the only way to the loft and the bathroom is downstairs, so please check you\u2019re comfortable on stairs. Leave the step lights on overnight. The switch is by the side door.'},
-    'Lounge': {d: 'Sink into the sofa with the garden right outside the glass. The bricks came from an old bakery in Murtoa. There\u2019s Starlink Wi-Fi, Netflix and a Sonos for your own music.'},
+    'Lounge': {d: 'Sink into the sofa with the garden right outside the glass. The bricks came from an old bakery in Murtoa. There\u2019s fast Wi-Fi, a TV for films and a speaker for your own music.'},
     'Kitchen': {d: 'Everything you need for a proper dinner, with a dishwasher for afterwards. The timber walls and drawers were once a school basketball court.'},
     'Table': {t: 'Table', d: 'Pull up a stool for breakfast with the ranges in front of you. It\u2019s just as good at sunset.'},
     'Stairs up': {d: 'Follow the ironbark rail up to your bed and the Book Nook, past a little shelf of Harry Potter books. Leave the step lights on overnight. The switch is by the side door.'},
@@ -144,6 +144,7 @@ const NOOK = {
     'tea-hands',    // the two hands that hold the mug
     'tea-walk',     // a cuppa in the garden, from the kettle to the bench
     'light-load',   // simpler rooms from across the garden
+    'bare-feet',    // The two bare feet over the water in Feet in the pond
     'feet-in-pond', // feet in the pond, from the end of the deck
     'picnic',       // A picnic on the rug, out on the open grass
     'sunshower',    // Rain with the sun out, over the pond and garden
@@ -167,6 +168,7 @@ const NOOK = {
     'pond-frogs',   // After dark: frogs calling at the pond, by season
     'boobook',      // A boobook calling from the trees after dark
     'small-visitors', // A dragonfly at the pond by day, a moth or two at the string lights by night, in season
+    'light-moths',  // Small moths round the pergola's string lights, at dusk and after dark
     'blue-bees',    // Blue-banded bees on the red grevilleas, on warm sunny days in season
     'leaf-shade',   // Soft leaf shade on the paths, by day when the sun is out
     'soft-shade',   // Computers only: spots that see less sky get less of its light. Take out this line to switch it off
@@ -213,6 +215,12 @@ const NOOK = {
     'picture-menu', // The Menu as a page of little watercolours, with the settings in a small row below
     'photo-thanks', // Who took the bird photos, in one small list at the end of the Menu. Their free licences ask for it
     'more-photos',  // Three photos on eight of the markers, to swipe through
+    'short-cards',  // On a phone a room card opens short, with the rest behind Read more
+    'long-evening', // Watch a day: the warm late afternoon, and goodnight at the end
+    'quiet-slips',  // A moment's words sit on a small torn slip near the bottom
+    'near-dots',    // On a phone, only the nearest handful of markers inside, and none under the buttons
+    'tour-dusk',    // Firelight at the tour's last stop, and a bird at three of the others
+    'quieter',      // Fewer app words and prompts, paper joysticks, the tea ring on the Menu, and kangaroos that look up
     'fire-danger',  // Today's fire danger rating in the weather card, and a line on a Total Fire Ban day
     'safety-first', // The fire pit rules on the pretend fire, a quicker Safety card, and a word on the red button
   ]

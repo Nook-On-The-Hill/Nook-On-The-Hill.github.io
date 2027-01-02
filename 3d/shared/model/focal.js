@@ -57,4 +57,4 @@ ${P}#dots .dot{font-family:inherit}
     const look = () => spots.forEach(s => { const w = BEST[where][s.id]; if (!w) return; const x = s.v.x - eye.x, z = s.v.z - eye.z, r = Math.hypot(x, z), t = Math.abs(Math.atan2(Math.sin(Math.atan2(x, z) - a0), Math.cos(Math.atan2(x, z) - a0))); if (r < (home ? .9 : 1.8) || r > (home ? 6 : 15) || t > (s.id === 'Loft bed' ? Math.max(wide, 2) : wide) || (!home && s.id !== 'Front door' && through(eye, s.v))) return; const k = w - Math.min(t / WIDE, 1.6) * 1.5 - r / (home ? 6 : 13) - (s === last && s.id !== 'Loft bed' ? .7 : 0); if (k > top) { top = k; hit = s; } }); look();
     if (!hit && home) { const r = Math.hypot(d.x, d.z) || 1, x = eye.x + d.x / r * 1.9, z = eye.z + d.z / r * 1.9; if (Math.abs(x) > W / 2 || z < (where === 'up' ? -L / 2 : -1.4)) { wide = Math.PI; look(); } }
     if (!hit) return false; last = hit; const x = hit.v.x - eye.x, z = hit.v.z - eye.z, r = Math.hypot(x, z); d.set(x / r, lim((hit.v.y - eye.y) / r, -.3, .06), z / r).normalize(); return hit.id; };
-  return {face, flow, room, get now() { return now; }}; })();
+  return {face, flow, room, worth: BEST, get now() { return now; }}; })();
