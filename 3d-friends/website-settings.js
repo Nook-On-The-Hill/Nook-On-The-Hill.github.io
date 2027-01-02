@@ -16,6 +16,9 @@ const NOOK = {
   tellLink: 'https://script.google.com/macros/s/AKfycbzSyip9-NUsm97LQh0iIxU7Dl4xdPFFlnncCn653134kfRCZ3jRQtJ67gN21ikqt0C_Mw/exec',
   // Where the Book buttons go. While it is empty, the buttons say so.
   book: {link: 'https://nookonthehill.com.au/book'},
+  // Pick your dates, a paper calendar inside the 3D (dates.js). link is the NookOS address that says which nights are free. While it is empty, Book goes to the booking page as before.
+  // pay is the Lodgify checkout, which takes the dates and shows the price. No price is ever shown here
+  nights: {link: '', pay: 'https://checkout.lodgify.com/nookonthehill/en/?currency=AUD&arrival={from}&departure={to}&adults=2#/449094'},
   // The guest rating, shown under the Book button and at the end of the tour. Copied from the booking page on 26 December 2026, so change it here when that changes. Leave it out and nothing is shown
   rating: {score: '5.0', reviews: 117},
   // The website this can sit inside. Only these pages are told what was used.
@@ -179,6 +182,7 @@ const NOOK = {
     'moment-quotes', // One line from a real review, partway through each Nook moment
     'bird-cards',   // Each bird's card as a page from a field guide
     'torn-all-round', // Loose paper torn on all four sides, clear of the buttons
+    'dates',        // Pick your dates: a paper calendar, then straight to the checkout
     'two-days',     // Hearts on the moments, the plan for a stay, and the envelope it arrives in
     'paper-heads',  // Headings: a fatter nib over a sweep of wattle-yellow paint
     'paper-moves',  // Pages slide, lists slip down like a pinned note, and both make a small paper sound
