@@ -12,6 +12,9 @@ const NOOK = {
   share: {link: 'https://nookonthehill.com.au/explore', title: 'Explore the Nook', words: 'Have a look around Nook On The Hill in 3D'},
   // The address a plan is sent with. Empty means this page's own address, which is right for testing. Live, it is /explore, once that page passes plans on
   twoDays: {link: 'https://nookonthehill.com.au/explore'},
+  // "Tell Benj", for friends trying this out. It shows only when the address has ?friends in it, or ?friends=walkers to keep a group apart. Notes go to this address, a private Google Sheet of Benj's.
+  // Empty means nothing is sent, and the card says so
+  tellLink: '',
   // Where the Book buttons go. While it is empty, the buttons say so.
   book: {link: 'https://nookonthehill.com.au/book'},
   // The guest rating, shown under the Book button and at the end of the tour. Copied from the booking page on 26 December 2026, so change it here when that changes. Leave it out and nothing is shown

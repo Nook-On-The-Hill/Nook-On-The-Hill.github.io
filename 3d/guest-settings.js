@@ -214,5 +214,6 @@ const NOOK = {
     'photo-thanks', // Who took the bird photos, in one small list at the end of the Menu. Their free licences ask for it
     'more-photos',  // Three photos on eight of the markers, to swipe through
     'fire-danger',  // Today's fire danger rating in the weather card, and a line on a Total Fire Ban day
+    'safety-first', // The fire pit rules on the pretend fire, a quicker Safety card, and a word on the red button
   ]
 };
